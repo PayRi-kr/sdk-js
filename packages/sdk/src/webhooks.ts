@@ -1,6 +1,6 @@
-import { PayriError, PayriWebhookError } from './errors.js';
+import { PayriWebhookError } from './errors.js';
 import { base64ToBytes, importSecret, signWebhook, timingSafeEqualBytes } from './internal/webhook-crypto.js';
-import type { LicenseIssueEvent, LicenseIssueResponse, NonLicenseIssueEvent, PayriWebhookEvent } from './types/webhooks.js';
+import type { PayriWebhookEvent } from './types/webhooks.js';
 
 /** 기본 웹훅 타임스탬프 허용 오차입니다. */
 export const DEFAULT_WEBHOOK_TOLERANCE_SECONDS = 300;
@@ -17,8 +17,7 @@ export interface WebhookOptions {
 }
 
 export interface HandleWebhookOptions extends WebhookOptions {
-  onEvent?: (event: NonLicenseIssueEvent) => void | Promise<void>;
-  onLicenseIssue?: (event: LicenseIssueEvent) => LicenseIssueResponse | Promise<LicenseIssueResponse>;
+  onEvent?: (event: PayriWebhookEvent) => void | Promise<void>;
 }
 
 export interface WebhookHandlerOptions extends Omit<HandleWebhookOptions, 'payload' | 'headers'> {}
@@ -93,17 +92,6 @@ export class Webhooks {
       throw error;
     }
 
-    if (event.type === 'license.issue') {
-      if (!options.onLicenseIssue) throw new PayriError('license.issue 이벤트를 처리할 onLicenseIssue가 필요합니다.');
-      const response = await options.onLicenseIssue(event);
-      validateLicenseIssueResponse(response);
-      return jsonResult(200, {
-        key: response.key,
-        ...(response.expiresAt !== undefined ? { expiresAt: response.expiresAt } : {}),
-        ...(response.maxActivations !== undefined ? { maxActivations: response.maxActivations } : {}),
-      });
-    }
-
     await options.onEvent?.(event);
     return jsonResult(200, { received: true });
   }
@@ -118,18 +106,6 @@ export class Webhooks {
       });
       return new Response(result.body, { status: result.status, headers: result.headers });
     };
-  }
-}
-
-function validateLicenseIssueResponse(response: LicenseIssueResponse): void {
-  if (typeof response?.key !== 'string' || response.key.length < 1 || response.key.length > 256) {
-    throw new PayriError('라이선스 발급 key는 1자 이상 256자 이하여야 합니다.');
-  }
-  if (response.expiresAt !== undefined && response.expiresAt !== null && (typeof response.expiresAt !== 'string' || !Number.isFinite(Date.parse(response.expiresAt)))) {
-    throw new PayriError('라이선스 expiresAt은 ISO 8601 날짜 문자열이어야 합니다. 생략하거나 null이면 요청 설정을 그대로 사용합니다.');
-  }
-  if (response.maxActivations !== undefined && response.maxActivations !== null && (!Number.isInteger(response.maxActivations) || response.maxActivations < 0)) {
-    throw new PayriError('라이선스 maxActivations은 0 이상의 정수 또는 null이어야 합니다. null은 무제한이며 생략하면 상품 설정을 유지합니다.');
   }
 }
 

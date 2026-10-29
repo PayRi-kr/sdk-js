@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  PayriError,
   PayriWebhookError,
   Webhooks,
-  type LicenseIssueResponse,
   type OrderRefundedEvent,
   type Subscription,
   type SubscriptionCreatedEvent,
@@ -18,52 +16,13 @@ const SECRET = 'whsec_dGVzdHNlY3JldA==';
 const ROTATED_SECRET = 'whsec_bmV3c2VjcmV0';
 const NOW = 1_700_000_000;
 
-const licenseIssueResponses: Array<{
-  label: string;
-  response: LicenseIssueResponse;
-  expected: Record<string, unknown>;
-}> = [
-  {
-    label: 'null values',
-    response: { key: 'license-key', expiresAt: null, maxActivations: null },
-    expected: { key: 'license-key', expiresAt: null, maxActivations: null },
-  },
-  {
-    label: 'zero activation limit',
-    response: { key: 'license-key', maxActivations: 0 },
-    expected: { key: 'license-key', maxActivations: 0 },
-  },
-  {
-    label: 'omitted optional values',
-    response: { key: 'license-key' },
-    expected: { key: 'license-key' },
-  },
-  {
-    label: 'valid date and activation limit',
-    response: { key: 'license-key', expiresAt: '2027-10-15T00:00:00.000Z', maxActivations: 3 },
-    expected: { key: 'license-key', expiresAt: '2027-10-15T00:00:00.000Z', maxActivations: 3 },
-  },
-];
-
 function eventPayload(type: string = 'order.paid'): string {
   return JSON.stringify({
     id: 'evt_1',
     type,
     createdAt: '2026-01-01T00:00:00.000Z',
     mode: 'live',
-    data: type === 'license.issue'
-      ? {
-          mode: 'live',
-          licenseId: 'lic_1',
-          orderId: 'ord_1',
-          productId: 'prod_1',
-          planId: null,
-          interval: null,
-          buyer: { email: 'buyer@example.test', name: null },
-          maxActivations: 3,
-          expiresAt: null,
-        }
-      : type === 'subscription.created' || type === 'subscription.updated' || type === 'subscription.payment_failed'
+    data: type === 'subscription.created' || type === 'subscription.updated' || type === 'subscription.payment_failed'
         ? {
             id: 'sub_1',
             productId: 'prod_1',
@@ -104,6 +63,30 @@ function eventPayload(type: string = 'order.paid'): string {
           }
       : type === 'webhook.test'
         ? { endpointId: 'we_1', mode: 'live', sentAt: '2026-01-01T00:00:00.000Z' }
+        : type === 'entitlement.updated'
+          ? {
+              access: { export: true, projects: 10 },
+              buyerEmail: 'buyer@example.test',
+              currentPeriodEnd: '2026-02-01T00:00:00.000Z',
+              customerRef: 'user_123',
+              id: 'ent_1',
+              mode: 'live',
+              planId: 'plan_1',
+              productId: 'prod_1',
+              source: { id: 'sub_1', type: 'subscription' },
+              status: 'active',
+              updatedAt: '2026-01-01T00:00:00.000Z',
+              validUntil: '2026-02-01T00:00:00.000Z',
+            }
+          : type === 'plan.updated'
+            ? {
+                access: { export: true, projects: 10 },
+                mode: 'live',
+                pastDueGraceHours: 72,
+                planId: 'plan_1',
+                productId: 'prod_1',
+                updatedAt: '2026-01-01T00:00:00.000Z',
+              }
         : type === 'order.refunded'
           ? {
               id: 'ord_1', productId: 'prod_1', productName: '상품', checkoutSessionId: null,
@@ -224,6 +207,32 @@ describe('Webhooks', () => {
     }
   });
 
+  it('parses entitlement.updated data with a narrowed event type', async () => {
+    const payload = eventPayload('entitlement.updated');
+    const headers = await signedHeaders(payload);
+    const event = await Webhooks.constructEvent({ payload, headers, secret: SECRET, nowSeconds: NOW });
+    if (event.type === 'entitlement.updated') {
+      expect(event.data.access).toEqual({ export: true, projects: 10 });
+      expect(event.data.source).toEqual({ id: 'sub_1', type: 'subscription' });
+      expect(event.data.validUntil).toBe('2026-02-01T00:00:00.000Z');
+    } else {
+      throw new Error('Expected entitlement.updated');
+    }
+  });
+
+  it('parses plan.updated data with a narrowed event type', async () => {
+    const payload = eventPayload('plan.updated');
+    const headers = await signedHeaders(payload);
+    const event = await Webhooks.constructEvent({ payload, headers, secret: SECRET, nowSeconds: NOW });
+    if (event.type === 'plan.updated') {
+      expect(event.data.planId).toBe('plan_1');
+      expect(event.data.access).toEqual({ export: true, projects: 10 });
+      expect(event.data.pastDueGraceHours).toBe(72);
+    } else {
+      throw new Error('Expected plan.updated');
+    }
+  });
+
   it('accepts any matching signature during secret rotation', async () => {
     const payload = eventPayload();
     const headers = await signedHeaders(payload, {
@@ -289,6 +298,38 @@ describe('Webhooks', () => {
     expect(result).toEqual({ status: 200, headers: { 'content-type': 'application/json' }, body: '{"received":true}' });
   });
 
+  it('acknowledges a legacy license.issue payload through onEvent', async () => {
+    const payload = JSON.stringify({
+      id: 'evt_legacy',
+      type: 'license.issue',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      mode: 'live',
+      data: {
+        mode: 'live',
+        licenseId: 'lic_1',
+        orderId: 'ord_1',
+        productId: 'prod_1',
+        planId: null,
+        interval: null,
+        buyer: { email: 'buyer@example.test', name: null },
+        maxActivations: 3,
+        expiresAt: null,
+      },
+    });
+    const headers = await signedHeaders(payload);
+    let receivedType: string | undefined;
+    const result = await Webhooks.handle({
+      payload,
+      headers,
+      secret: SECRET,
+      nowSeconds: NOW,
+      onEvent: (event) => { receivedType = event.type as string; },
+    });
+    expect(receivedType).toBe('license.issue');
+    expect(result.status).toBe(200);
+    expect(JSON.parse(result.body)).toEqual({ received: true });
+  });
+
   it('acks ordinary events and awaits onEvent', async () => {
     const payload = eventPayload('webhook.test');
     const headers = await signedHeaders(payload);
@@ -307,39 +348,6 @@ describe('Webhooks', () => {
     expect(received).toBe('webhook.test');
     expect(testEvent?.data).toEqual({ endpointId: 'we_1', mode: 'live', sentAt: '2026-01-01T00:00:00.000Z' });
     expect(result).toEqual({ status: 200, headers: { 'content-type': 'application/json' }, body: '{"received":true}' });
-  });
-
-  it.each(licenseIssueResponses)('accepts $label in a license.issue response', async ({ response, expected }) => {
-    const payload = eventPayload('license.issue');
-    const headers = await signedHeaders(payload);
-    const result = await Webhooks.handle({
-      payload,
-      headers,
-      secret: SECRET,
-      nowSeconds: NOW,
-      onLicenseIssue: () => response,
-    });
-    expect(result.status).toBe(200);
-    expect(JSON.parse(result.body)).toEqual(expected);
-  });
-
-  it('accepts echoed license.issue request values including null and preserves them in the response', async () => {
-    const request = JSON.parse(eventPayload('license.issue')) as { data: { maxActivations: number | null } };
-    request.data.maxActivations = null;
-    const payload = JSON.stringify(request);
-    const headers = await signedHeaders(payload);
-    const result = await Webhooks.handle({
-      payload,
-      headers,
-      secret: SECRET,
-      nowSeconds: NOW,
-      onLicenseIssue: (event) => ({
-        key: 'license-key',
-        expiresAt: event.data.expiresAt,
-        maxActivations: event.data.maxActivations,
-      }),
-    });
-    expect(JSON.parse(result.body)).toEqual({ key: 'license-key', expiresAt: null, maxActivations: null });
   });
 
   it('parses an order.refunded event with its refund record', async () => {
@@ -362,17 +370,6 @@ describe('Webhooks', () => {
       reason: null,
       refundedAt: '2026-01-02T00:00:00.000Z',
     });
-  });
-
-  it('requires a license.issue callback and validates its response', async () => {
-    const payload = eventPayload('license.issue');
-    const headers = await signedHeaders(payload);
-    const base = { payload, headers, secret: SECRET, nowSeconds: NOW };
-    await expect(Webhooks.handle(base)).rejects.toBeInstanceOf(PayriError);
-    await expect(Webhooks.handle({ ...base, onLicenseIssue: () => ({ key: '' }) })).rejects.toThrow(/key/);
-    await expect(Webhooks.handle({ ...base, onLicenseIssue: () => ({ key: 'x', expiresAt: 'invalid' }) })).rejects.toThrow(/expiresAt/);
-    await expect(Webhooks.handle({ ...base, onLicenseIssue: () => ({ key: 'x', maxActivations: -1 }) })).rejects.toThrow(/maxActivations/);
-    await expect(Webhooks.handle({ ...base, onLicenseIssue: () => ({ key: 'x', maxActivations: 1.5 }) })).rejects.toThrow(/maxActivations/);
   });
 
   it('turns verification failures into a 400 response and propagates callback errors', async () => {

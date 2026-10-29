@@ -30,8 +30,11 @@ export type SubscriptionEndedData = components['schemas']['V1WebhookData_subscri
 /** 구독 결제 실패 이벤트 data입니다. */
 export type SubscriptionPaymentFailedData = components['schemas']['V1WebhookData_subscription_payment_failed'];
 
-/** 라이선스 발급 이벤트 data의 형태입니다. */
-export type LicenseIssueData = components['schemas']['V1WebhookData_license_issue'];
+/** 권한 변경 웹훅 data의 형태입니다. */
+export type EntitlementUpdatedData = components['schemas']['V1WebhookData_entitlement_updated'];
+
+/** 플랜 변경 웹훅 data의 형태입니다. */
+export type PlanUpdatedData = components['schemas']['V1WebhookData_plan_updated'];
 
 /** 웹훅 테스트 이벤트 data의 형태입니다. */
 export type WebhookTestData = components['schemas']['V1WebhookData_webhook_test'];
@@ -75,8 +78,11 @@ export type RefundOnHoldEvent = components['schemas']['V1WebhookEnvelope_refund_
 /** 환불 요청 철회 이벤트입니다. */
 export type RefundWithdrawnEvent = components['schemas']['V1WebhookEnvelope_refund_withdrawn'];
 
-/** 라이선스 발급 이벤트입니다. */
-export type LicenseIssueEvent = components['schemas']['V1WebhookEnvelope_license_issue'];
+/** 권한 변경 이벤트입니다. */
+export type EntitlementUpdatedEvent = components['schemas']['V1WebhookEnvelope_entitlement_updated'];
+
+/** 플랜 권한 변경 이벤트입니다. */
+export type PlanUpdatedEvent = components['schemas']['V1WebhookEnvelope_plan_updated'];
 
 /** 웹훅 연결 테스트 이벤트입니다. */
 export type WebhookTestEvent = components['schemas']['V1WebhookEnvelope_webhook_test'];
@@ -94,7 +100,8 @@ export type PayriWebhookEvent =
   | RefundRejectedEvent
   | RefundOnHoldEvent
   | RefundWithdrawnEvent
-  | LicenseIssueEvent
+  | EntitlementUpdatedEvent
+  | PlanUpdatedEvent
   | WebhookTestEvent;
 
 /** SDK가 처리하는 웹훅 이벤트 이름입니다. */
@@ -103,9 +110,6 @@ export type PayriWebhookEventType = PayriWebhookEvent['type'];
 /** 이벤트 이름에 맞는 웹훅 봉투 타입입니다. */
 export type WebhookEventByType<T extends PayriWebhookEventType> = Extract<PayriWebhookEvent, { type: T }>;
 
-/** 라이선스 발급 요청을 제외한 웹훅 이벤트입니다. */
-export type NonLicenseIssueEvent = Exclude<PayriWebhookEvent, LicenseIssueEvent>;
-
 /** 환불 요청 처리 관련 웹훅 이벤트입니다. */
 export type RefundRequestWebhookEvent =
   | RefundRequestedEvent
@@ -113,6 +117,3 @@ export type RefundRequestWebhookEvent =
   | RefundRejectedEvent
   | RefundOnHoldEvent
   | RefundWithdrawnEvent;
-
-/** 라이선스 발급 응답입니다. 만료일 생략·null은 요청 설정을 따르고, maxActivations 생략은 상품 설정을 유지하며 null은 무제한입니다. */
-export type LicenseIssueResponse = components['schemas']['V1LicenseIssueResponse'];

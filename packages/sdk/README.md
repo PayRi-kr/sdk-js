@@ -14,9 +14,9 @@ npm install @payri/sdk
 
 | 클라이언트 | 사용 위치 | 용도 |
 | --- | --- | --- |
-| `Payri` | 비밀 API 키를 보관하는 서버 | 상품·체크아웃·주문·구독·환불 요청·라이선스 관리 |
+| `Payri` | 비밀 API 키를 보관하는 서버 | 상품·체크아웃·주문·구독·권한·환불 요청·라이선스 관리 |
 | `PayriLicensing` | 브라우저·데스크톱 앱 | API 키 없이 제품 라이선스를 확인하고 활성화 |
-| `Webhooks` | 웹훅을 받는 서버 | 원본 요청 서명 검증, 이벤트 처리, 라이선스 발급 응답 |
+| `Webhooks` | 웹훅을 받는 서버 | 원본 요청 서명 검증과 이벤트 처리 |
 
 ## 빠른 시작
 
@@ -41,6 +41,22 @@ export async function createCheckoutSession() {
 ```
 
 API 키는 비밀 키이므로 서버 환경 변수에만 보관하고 브라우저나 앱에는 넣지 말아주세요.
+
+## 권한 확인
+
+서버에서 `payri.entitlements.list()`를 호출해 고객 권한을 확인해주세요.
+
+```ts
+import { Payri } from '@payri/sdk';
+
+const payri = new Payri({ apiKey: process.env.PAYRI_API_KEY! });
+const result = await payri.entitlements.list({ customerRef: 'user_123' });
+const entitlements = result.data;
+```
+
+`validUntil`이 `null`이거나 현재 시각보다 뒤에 있으면 이용 가능한 것으로 판단할 수 있습니다.
+
+권한 변경은 `entitlement.updated` 웹훅으로도 받을 수 있습니다.
 
 ## 문서
 

@@ -44,6 +44,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/entitlements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 권한 목록 조회
+         * @description API 키의 환경과 상품 범위 안에서 고객별 구독·단건 권한을 계산해 조회해요.
+         */
+        get: operations["EntitlementsV1Controller_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/entitlements/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 권한 상세 조회
+         * @description 권한 식별자로 현재 권한 범위와 유효 상태를 조회해요.
+         */
+        get: operations["EntitlementsV1Controller_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/licenses": {
         parameters: {
             query?: never;
@@ -486,7 +526,7 @@ export interface paths {
     };
 }
 export interface webhooks {
-    "license.issue": {
+    "entitlement.updated": {
         parameters: {
             query?: never;
             header?: never;
@@ -496,10 +536,10 @@ export interface webhooks {
         get?: never;
         put?: never;
         /**
-         * license.issue
-         * @description 판매자가 발급한 라이선스 키가 필요한 상품의 결제 뒤 동기 발급을 요청해요. 응답 처리가 5회 모두 실패하면 라이선스 상태를 failed로 바꿔요. 본문과 data의 mode는 test 또는 live예요.
+         * entitlement.updated
+         * @description 구독 또는 구독에 묶이지 않은 단건 주문의 권한이 바뀌면 보내요. 본문과 data의 mode는 test 또는 live예요.
          */
-        post: operations["webhook_license_issue"];
+        post: operations["webhook_entitlement_updated"];
         delete?: never;
         options?: never;
         head?: never;
@@ -540,6 +580,26 @@ export interface webhooks {
          * @description 부분 또는 전체 환불이 확정되면 보내요. 본문과 data의 mode는 test 또는 live예요.
          */
         post: operations["webhook_order_refunded"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "plan.updated": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * plan.updated
+         * @description 상품의 권한 범위 JSON 또는 결제 실패 유예 시간이 바뀌면 플랜별로 보내요. 본문과 data의 mode는 test 또는 live예요.
+         */
+        post: operations["webhook_plan_updated"];
         delete?: never;
         options?: never;
         head?: never;
@@ -959,6 +1019,11 @@ export interface components {
             /** @description 세션에 사전 입력한 구매자 정보예요. */
             customer: components["schemas"]["V1CheckoutCustomer"];
             /**
+             * @description 셀러 서비스의 고객 ID예요.
+             * @example null
+             */
+            customerRef: string | null;
+            /**
              * @description 세션 생성 후 30분이 되는 만료 시각이에요.
              * @example 2026-10-15T00:30:00.000Z
              */
@@ -1003,6 +1068,11 @@ export interface components {
              */
             successUrl: string | null;
             /**
+             * @description 세션에 설정된 무료 체험 일수예요.
+             * @example null
+             */
+            trialDays: number | null;
+            /**
              * @description 구매자가 열 결제 페이지 URL이에요.
              * @example https://payri.kr/checkout/cs_123
              */
@@ -1016,6 +1086,11 @@ export interface components {
             cancelUrl?: string;
             /** @description 구매자 사전 입력 정보예요. */
             customer?: components["schemas"]["V1CheckoutCustomerDto"];
+            /**
+             * @description 셀러 서비스에서 구매자를 식별하는 ID예요. 앞뒤 공백은 제거돼요.
+             * @example user_123
+             */
+            customerRef?: string;
             /**
              * @description 구독 상품의 결제 주기예요.
              * @example monthly
@@ -1046,6 +1121,109 @@ export interface components {
              * @example https://shop.example.com/complete
              */
             successUrl?: string;
+            /**
+             * @description 구독 상품의 무료 체험 일수예요. 1~30일로 설정할 수 있어요.
+             * @example 14
+             */
+            trialDays?: number;
+        };
+        V1EntitlementPageResponse: {
+            /** @description 페이지에 포함된 권한 목록이에요. */
+            data: components["schemas"]["V1EntitlementResponse"][];
+            /**
+             * @description 페이지 크기예요.
+             * @example 20
+             */
+            limit: number;
+            /**
+             * @description 현재 페이지 번호예요.
+             * @example 1
+             */
+            page: number;
+            /**
+             * @description 조건에 맞는 전체 항목 수예요.
+             * @example 1
+             */
+            total: number;
+        };
+        V1EntitlementResponse: {
+            /**
+             * @description 상품 또는 플랜에서 현재 적용되는 권한 범위 JSON이에요.
+             * @example {
+             *       "export": true,
+             *       "projects": 10
+             *     }
+             */
+            access: {
+                [key: string]: unknown;
+            };
+            /**
+             * @description 구매자 이메일 주소예요.
+             * @example buyer@example.com
+             */
+            buyerEmail: string;
+            /**
+             * @description 현재 구독 주기의 종료 시각이에요. 단건 권한이면 null이에요.
+             * @example null
+             */
+            currentPeriodEnd: string | null;
+            /**
+             * @description 셀러 서비스의 고객 식별자예요.
+             * @example user_123
+             */
+            customerRef: string | null;
+            /**
+             * @description 권한 식별자예요.
+             * @example ent_sub_123
+             */
+            id: string;
+            /**
+             * @description test 또는 live 결제 환경이에요.
+             * @example live
+             * @enum {string}
+             */
+            mode: "live" | "test";
+            /**
+             * @description 구독 플랜 식별자예요. 단건 권한이면 null이에요.
+             * @example plan_pro
+             */
+            planId: string | null;
+            /**
+             * @description 상품 식별자예요.
+             * @example prod_123
+             */
+            productId: string;
+            /** @description 권한을 계산한 구독 또는 주문이에요. */
+            source: components["schemas"]["V1EntitlementSource"];
+            /**
+             * @description 계산된 권한 상태예요.
+             * @example active
+             * @enum {string}
+             */
+            status: "active" | "past_due" | "expired" | "revoked";
+            /**
+             * @description 권한 원본이 마지막으로 변경된 시각이에요.
+             * @example 2026-10-15T00:00:00.000Z
+             */
+            updatedAt: string;
+            /**
+             * @description 권한이 유효한 마지막 시각이에요. 기한 없는 단건 권한이면 null이에요.
+             * @example null
+             */
+            validUntil: string | null;
+        };
+        V1EntitlementSource: {
+            /**
+             * @description 원본 구독 또는 주문 식별자예요.
+             * @example sub_123
+             */
+            id: string;
+            /**
+             * @description 권한이 시작된 원본 유형이에요.
+             * @example subscription
+             * @enum {string}
+             */
+            type: "subscription" | "order";
         };
         V1ImmediateCancelPreview: {
             /** @description 즉시 해지가 불가능한 이유예요. */
@@ -1254,7 +1432,7 @@ export interface components {
              * @example active
              * @enum {string}
              */
-            status: "active" | "expired" | "revoked" | "pending" | "not_found";
+            status: "active" | "expired" | "revoked" | "not_found";
         };
         V1LicenseDeactivateRequestDto: {
             /**
@@ -1277,82 +1455,6 @@ export interface components {
              * @example prod_123
              */
             productId: string;
-        };
-        V1LicenseIssueBuyer: {
-            /**
-             * @description 구매자 이메일 주소예요.
-             * @example buyer@example.com
-             */
-            email: string;
-            /**
-             * @description 구매자 이름이에요.
-             * @example 홍길동
-             */
-            name: string;
-        };
-        V1LicenseIssueRequestData: {
-            /** @description 라이선스 구매자 정보예요. */
-            buyer: components["schemas"]["V1LicenseIssueBuyer"];
-            /**
-             * @description 라이선스 만료 시각이에요.
-             * @example null
-             */
-            expiresAt: string | null;
-            /**
-             * @description 구독 라이선스의 결제 주기예요.
-             * @example null
-             * @enum {string|null}
-             */
-            interval: "monthly" | "yearly" | null;
-            /**
-             * @description 발급 대기 중인 라이선스 식별자예요.
-             * @example lic_123
-             */
-            licenseId: string;
-            /**
-             * @description 라이선스의 최대 활성화 수예요. 무제한이면 null이에요.
-             * @example null
-             */
-            maxActivations: number | null;
-            /**
-             * @description test 또는 live 이벤트 환경을 알려줘요.
-             * @example live
-             * @enum {string}
-             */
-            mode: "live" | "test";
-            /**
-             * @description 라이선스 발급을 요청한 주문 식별자예요.
-             * @example ord_123
-             */
-            orderId: string;
-            /**
-             * @description 구독 라이선스의 플랜 식별자예요.
-             * @example null
-             */
-            planId: string | null;
-            /**
-             * @description 라이선스 발급 대상 상품 식별자예요.
-             * @example prod_123
-             */
-            productId: string;
-        };
-        V1LicenseIssueResponse: {
-            /**
-             * Format: date-time
-             * @description 발급한 키의 만료 시각이에요. 생략하거나 null이면 요청 data.expiresAt을 그대로 써요. 구독 라이선스는 갱신 때 주기 말로 다시 연장돼요.
-             * @example 2027-10-15T00:00:00.000Z
-             */
-            expiresAt?: string | null;
-            /**
-             * @description 발급한 라이선스 키예요. 1자 이상 256자 이하 문자열이어야 해요. 요청 data에 key를 더해 그대로 돌려줘도 돼요. key·expiresAt·maxActivations 외 필드는 무시해요.
-             * @example VENDOR-12345-ABCDE
-             */
-            key: string;
-            /**
-             * @description 발급한 키의 최대 활성화 수예요. null이면 무제한이고, 생략하면 요청 data.maxActivations(상품 설정)를 그대로 써요. 0도 무제한으로 받지만 null을 권장해요.
-             * @example null
-             */
-            maxActivations?: number | null;
         };
         V1LicensePageResponse: {
             /** @description 페이지에 포함된 라이선스 목록이에요. */
@@ -1462,7 +1564,7 @@ export interface components {
              * @example active
              * @enum {string}
              */
-            status: "active" | "pending" | "expired" | "revoked";
+            status: "active" | "expired" | "revoked";
         };
         V1LicenseSigningKey: {
             /**
@@ -1656,6 +1758,11 @@ export interface components {
              */
             currency: "KRW";
             /**
+             * @description 셀러 서비스의 고객 ID예요.
+             * @example null
+             */
+            customerRef: string | null;
+            /**
              * @description 주문 식별자예요.
              * @example ord_123
              */
@@ -1757,6 +1864,38 @@ export interface components {
              */
             planId: string;
         };
+        V1PlanUpdatedWebhookData: {
+            /**
+             * @description 새 권한 범위 JSON이에요.
+             * @example {
+             *       "export": true,
+             *       "projects": 10
+             *     }
+             */
+            access: {
+                [key: string]: unknown;
+            };
+            /**
+             * @description 결제 실패 뒤 권한 유예 시간이에요.
+             * @example 72
+             */
+            pastDueGraceHours: number;
+            /**
+             * @description 변경된 플랜 식별자예요. 단건 상품이면 null이에요.
+             * @example plan_pro
+             */
+            planId: string | null;
+            /**
+             * @description 상품 식별자예요.
+             * @example prod_123
+             */
+            productId: string;
+            /**
+             * @description 상품이 마지막으로 수정된 시각이에요.
+             * @example 2026-10-15T00:00:00.000Z
+             */
+            updatedAt: string;
+        };
         V1PortalSessionResponse: {
             /**
              * @description 토큰 만료 시각이에요.
@@ -1809,7 +1948,7 @@ export interface components {
              * @example payri
              * @enum {string|null}
              */
-            licenseIssuance: "payri" | "seller_server" | "pool" | "shared" | "manual" | null;
+            licenseIssuance: "payri" | "pool" | null;
             /**
              * @description 라이선스 최대 활성화 수예요. 무제한이면 null이에요.
              * @example null
@@ -1825,7 +1964,7 @@ export interface components {
              * @example file
              * @enum {string}
              */
-            type: "file" | "license" | "link";
+            type: "file" | "license" | "link" | "service";
         };
         V1ProductPageResponse: {
             /** @description 페이지에 포함된 상품 목록이에요. */
@@ -1865,6 +2004,16 @@ export interface components {
             rateBps: number | null;
         };
         V1ProductPlan: {
+            /**
+             * @description 플랜 권한 범위 JSON이에요.
+             * @example {
+             *       "export": true,
+             *       "projects": 10
+             *     }
+             */
+            access: {
+                [key: string]: unknown;
+            } | null;
             /**
              * @description 금액 통화를 알려줘요.
              * @example KRW
@@ -1910,6 +2059,15 @@ export interface components {
             yearlyAmount: number | null;
         };
         V1ProductPricing: {
+            /**
+             * @description 단건 상품 권한 범위 JSON이에요.
+             * @example {
+             *       "downloads": 5
+             *     }
+             */
+            access: {
+                [key: string]: unknown;
+            } | null;
             /**
              * @description 단건 상품의 결제 금액이에요.
              * @example 5000
@@ -2022,6 +2180,11 @@ export interface components {
              * @example 디지털 가이드
              */
             name: string;
+            /**
+             * @description 결제 실패 뒤 권한 유예 시간을 시간 단위로 알려줘요.
+             * @example 72
+             */
+            pastDueGraceHours: number;
             /** @description 상품 가격과 구독 플랜 정보예요. */
             pricing: components["schemas"]["V1ProductPricing"];
             /** @description 상품 환불 정책이에요. */
@@ -2333,7 +2496,7 @@ export interface components {
              * @example plan_changed
              * @enum {string}
              */
-            kind: "created" | "plan_changed" | "plan_change_scheduled" | "billing_interval_changed" | "billing_interval_change_scheduled" | "cancel_scheduled" | "cancel_resumed" | "period_renewed" | "period_extended" | "price_change_scheduled" | "price_change_consented";
+            kind: "created" | "plan_changed" | "plan_change_scheduled" | "billing_interval_changed" | "billing_interval_change_scheduled" | "cancel_scheduled" | "cancel_resumed" | "period_renewed" | "period_extended" | "price_change_scheduled" | "price_change_consented" | "pass_continued";
             /**
              * @description 변경과 연결된 주문 식별자예요.
              * @example null
@@ -2387,7 +2550,7 @@ export interface components {
              * @example renewed
              * @enum {string|null}
              */
-            type: "created" | "renewed" | "upgraded" | "downgrade_scheduled" | "downgrade_applied" | "interval_changed" | "cancel_scheduled" | "cancel_undone" | "ended" | "refunded" | "canceled_with_refund" | "comp_upgraded" | "period_extended" | "payment_failed" | "price_change_noticed" | "price_change_consented" | null;
+            type: "created" | "renewed" | "upgraded" | "downgrade_scheduled" | "downgrade_applied" | "interval_changed" | "cancel_scheduled" | "cancel_undone" | "ended" | "refunded" | "canceled_with_refund" | "comp_upgraded" | "period_extended" | "payment_failed" | "price_change_noticed" | "price_change_consented" | "pass_continued" | null;
         };
         V1SubscriptionListAmounts: {
             /**
@@ -2543,6 +2706,11 @@ export interface components {
              */
             cancelAtPeriodEnd: boolean;
             /**
+             * @description 1회권 이어가기를 시작할 수 있는 시각이에요.
+             * @example null
+             */
+            continuableFrom: string | null;
+            /**
              * @description 금액 통화를 알려줘요.
              * @example KRW
              * @enum {string}
@@ -2559,11 +2727,16 @@ export interface components {
              */
             currentPeriodStart: string;
             /**
+             * @description 셀러 서비스의 고객 ID예요.
+             * @example null
+             */
+            customerRef: string | null;
+            /**
              * @description 구독 종료 사유예요.
              * @example null
              * @enum {string|null}
              */
-            endReason: "canceled" | "refunded" | "payment_failed" | "product_unavailable" | "plan_unavailable" | "pg_canceled" | "price_increase_declined" | null;
+            endReason: "canceled" | "refunded" | "payment_failed" | "product_unavailable" | "plan_unavailable" | "pg_canceled" | "price_increase_declined" | "pass_expired" | null;
             /**
              * @description 구독이 종료된 시각이에요.
              * @example null
@@ -2582,6 +2755,12 @@ export interface components {
              * @enum {string}
              */
             mode: "live" | "test";
+            /**
+             * @description 1회권을 만든 출처예요. 쿠폰 또는 체험이고 일반 구독은 null이에요.
+             * @example null
+             * @enum {string|null}
+             */
+            passSource: "coupon" | "trial" | null;
             /**
              * @description 결제 실패 상태가 시작된 시각이에요.
              * @example null
@@ -2668,8 +2847,8 @@ export interface components {
              */
             message: string;
         };
-        /** license.issue webhook data */
-        V1WebhookData_license_issue: components["schemas"]["V1LicenseIssueRequestData"] & {
+        /** entitlement.updated webhook data */
+        V1WebhookData_entitlement_updated: components["schemas"]["V1EntitlementResponse"] & {
             /**
              * @description 이벤트의 결제 환경이에요.
              * @enum {string}
@@ -2693,6 +2872,14 @@ export interface components {
             mode: "live" | "test";
             /** @description 주문 환불의 상세 정보예요. */
             refund: components["schemas"]["V1OrderRefundDetail"];
+        };
+        /** plan.updated webhook data */
+        V1WebhookData_plan_updated: components["schemas"]["V1PlanUpdatedWebhookData"] & {
+            /**
+             * @description 이벤트의 결제 환경이에요.
+             * @enum {string}
+             */
+            mode: "live" | "test";
         };
         /** refund.approved webhook data */
         V1WebhookData_refund_approved: components["schemas"]["V1RefundRequestResponse"] & {
@@ -2810,15 +2997,15 @@ export interface components {
              */
             mode: "live" | "test";
         };
-        /** license.issue webhook envelope */
-        V1WebhookEnvelope_license_issue: {
+        /** entitlement.updated webhook envelope */
+        V1WebhookEnvelope_entitlement_updated: {
             /**
              * Format: date-time
              * @description 이벤트가 생성된 시각이에요.
              */
             createdAt: string;
-            /** @description 라이선스 발급을 요청하는 이벤트 데이터예요. */
-            data: components["schemas"]["V1WebhookData_license_issue"];
+            /** @description 권한 변경 이벤트 데이터예요. */
+            data: components["schemas"]["V1WebhookData_entitlement_updated"];
             /**
              * @description 이벤트를 유일하게 구분해요.
              * @example evt_123
@@ -2834,7 +3021,7 @@ export interface components {
              * @constant
              * @enum {string}
              */
-            type: "license.issue";
+            type: "entitlement.updated";
         };
         /** order.paid webhook envelope */
         V1WebhookEnvelope_order_paid: {
@@ -2887,6 +3074,32 @@ export interface components {
              * @enum {string}
              */
             type: "order.refunded";
+        };
+        /** plan.updated webhook envelope */
+        V1WebhookEnvelope_plan_updated: {
+            /**
+             * Format: date-time
+             * @description 이벤트가 생성된 시각이에요.
+             */
+            createdAt: string;
+            /** @description 플랜 권한 설정 변경 이벤트 데이터예요. */
+            data: components["schemas"]["V1WebhookData_plan_updated"];
+            /**
+             * @description 이벤트를 유일하게 구분해요.
+             * @example evt_123
+             */
+            id: string;
+            /**
+             * @description 이벤트의 결제 환경이에요.
+             * @enum {string}
+             */
+            mode: "live" | "test";
+            /**
+             * @description 구독한 웹훅 이벤트 이름이에요.
+             * @constant
+             * @enum {string}
+             */
+            type: "plan.updated";
         };
         /** refund.approved webhook envelope */
         V1WebhookEnvelope_refund_approved: {
@@ -3206,6 +3419,7 @@ export interface operations {
                      *         "name": "홍길동",
                      *         "phone": null
                      *       },
+                     *       "customerRef": "user_123",
                      *       "expiresAt": "2026-10-15T00:30:00.000Z",
                      *       "id": "cs_123",
                      *       "metadata": {
@@ -3216,6 +3430,7 @@ export interface operations {
                      *       "productId": "prod_123",
                      *       "status": "open",
                      *       "successUrl": "https://shop.example.com/complete",
+                     *       "trialDays": null,
                      *       "url": "https://payri.kr/checkout/cs_123"
                      *     }
                      */
@@ -3376,6 +3591,7 @@ export interface operations {
                      *         "name": "홍길동",
                      *         "phone": null
                      *       },
+                     *       "customerRef": "user_123",
                      *       "expiresAt": "2026-10-15T00:30:00.000Z",
                      *       "id": "cs_123",
                      *       "metadata": {
@@ -3386,10 +3602,368 @@ export interface operations {
                      *       "productId": "prod_123",
                      *       "status": "open",
                      *       "successUrl": "https://shop.example.com/complete",
+                     *       "trialDays": null,
                      *       "url": "https://payri.kr/checkout/cs_123"
                      *     }
                      */
                     "application/json": components["schemas"]["V1CheckoutSessionResponse"];
+                };
+            };
+            /** @description 요청 값이 올바르지 않아요. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "VALIDATION_FAILED",
+                     *       "details": {
+                     *         "fields": [
+                     *           {
+                     *             "field": "productId",
+                     *             "message": "필수 값이에요."
+                     *           }
+                     *         ]
+                     *       },
+                     *       "message": "요청 필드를 확인해 주세요.",
+                     *       "statusCode": 400
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description API 키가 없거나 올바르지 않아요. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_INVALID",
+                     *       "message": "API 키가 없거나 올바르지 않아요.",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_SCOPE_MISSING",
+                     *       "details": {
+                     *         "required": [
+                     *           "orders:read"
+                     *         ]
+                     *       },
+                     *       "message": "요청에 필요한 권한이 없어요.",
+                     *       "statusCode": 403
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청한 리소스를 찾을 수 없어요. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "NOT_FOUND",
+                     *       "message": "요청한 리소스를 찾을 수 없어요.",
+                     *       "statusCode": 404
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 현재 상태에서 처리할 수 없거나 멱등키 충돌이 있어요. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "IDEMPOTENCY_KEY_CONFLICT",
+                     *       "message": "같은 Idempotency-Key 를 다른 요청에 사용할 수 없어요.",
+                     *       "statusCode": 409
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 호출 한도를 초과했어요. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "RATE_LIMITED",
+                     *       "message": "잠시 후 다시 시도해 주세요.",
+                     *       "statusCode": 429
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청을 처리하는 중 오류가 발생했어요. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "INTERNAL_ERROR",
+                     *       "message": "요청을 처리하는 중 오류가 발생했어요.",
+                     *       "statusCode": 500
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    EntitlementsV1Controller_list: {
+        parameters: {
+            query?: {
+                /** @description 조회할 페이지 번호예요. */
+                page?: number;
+                /** @description 페이지마다 조회할 항목 수예요. */
+                limit?: number;
+                /** @description 셀러 서비스의 고객 ID로 권한을 좁혀요. */
+                customerRef?: string;
+                /** @description 상품 식별자로 권한을 좁혀요. */
+                productId?: string;
+                /** @description 구독 플랜 식별자로 권한을 좁혀요. 단건 권한은 planId가 없어요. */
+                planId?: string;
+                /** @description 계산된 권한 상태로 결과를 좁혀요. */
+                status?: "active" | "past_due" | "expired" | "revoked";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 요청 결과를 반환해요. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": [
+                     *         {
+                     *           "access": {
+                     *             "export": true,
+                     *             "projects": 10
+                     *           },
+                     *           "buyerEmail": "buyer@example.com",
+                     *           "currentPeriodEnd": "2026-11-12T00:00:00.000Z",
+                     *           "customerRef": "user_123",
+                     *           "id": "ent_sub_123",
+                     *           "mode": "test",
+                     *           "planId": "plan_pro",
+                     *           "productId": "prod_123",
+                     *           "source": {
+                     *             "id": "sub_123",
+                     *             "type": "subscription"
+                     *           },
+                     *           "status": "active",
+                     *           "updatedAt": "2026-10-15T00:00:00.000Z",
+                     *           "validUntil": "2026-11-15T00:00:00.000Z"
+                     *         }
+                     *       ],
+                     *       "limit": 20,
+                     *       "page": 1,
+                     *       "total": 1
+                     *     }
+                     */
+                    "application/json": components["schemas"]["V1EntitlementPageResponse"];
+                };
+            };
+            /** @description 요청 값이 올바르지 않아요. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "VALIDATION_FAILED",
+                     *       "details": {
+                     *         "fields": [
+                     *           {
+                     *             "field": "productId",
+                     *             "message": "필수 값이에요."
+                     *           }
+                     *         ]
+                     *       },
+                     *       "message": "요청 필드를 확인해 주세요.",
+                     *       "statusCode": 400
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description API 키가 없거나 올바르지 않아요. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_INVALID",
+                     *       "message": "API 키가 없거나 올바르지 않아요.",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_SCOPE_MISSING",
+                     *       "details": {
+                     *         "required": [
+                     *           "orders:read"
+                     *         ]
+                     *       },
+                     *       "message": "요청에 필요한 권한이 없어요.",
+                     *       "statusCode": 403
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청한 리소스를 찾을 수 없어요. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "NOT_FOUND",
+                     *       "message": "요청한 리소스를 찾을 수 없어요.",
+                     *       "statusCode": 404
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 현재 상태에서 처리할 수 없거나 멱등키 충돌이 있어요. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "IDEMPOTENCY_KEY_CONFLICT",
+                     *       "message": "같은 Idempotency-Key 를 다른 요청에 사용할 수 없어요.",
+                     *       "statusCode": 409
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 호출 한도를 초과했어요. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "RATE_LIMITED",
+                     *       "message": "잠시 후 다시 시도해 주세요.",
+                     *       "statusCode": 429
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청을 처리하는 중 오류가 발생했어요. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "INTERNAL_ERROR",
+                     *       "message": "요청을 처리하는 중 오류가 발생했어요.",
+                     *       "statusCode": 500
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    EntitlementsV1Controller_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 권한 식별자예요. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 요청 결과를 반환해요. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "access": {
+                     *         "export": true,
+                     *         "projects": 10
+                     *       },
+                     *       "buyerEmail": "buyer@example.com",
+                     *       "currentPeriodEnd": "2026-11-12T00:00:00.000Z",
+                     *       "customerRef": "user_123",
+                     *       "id": "ent_sub_123",
+                     *       "mode": "test",
+                     *       "planId": "plan_pro",
+                     *       "productId": "prod_123",
+                     *       "source": {
+                     *         "id": "sub_123",
+                     *         "type": "subscription"
+                     *       },
+                     *       "status": "active",
+                     *       "updatedAt": "2026-10-15T00:00:00.000Z",
+                     *       "validUntil": "2026-11-15T00:00:00.000Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["V1EntitlementResponse"];
                 };
             };
             /** @description 요청 값이 올바르지 않아요. */
@@ -3527,7 +4101,7 @@ export interface operations {
                 /** @description 페이지마다 조회할 항목 수예요. */
                 limit?: number;
                 /** @description 라이선스 상태로 결과를 좁혀요. */
-                status?: "active" | "expired" | "revoked" | "pending" | "failed";
+                status?: "active" | "expired" | "revoked";
                 /** @description 상품 식별자로 라이선스를 좁혀요. */
                 productId?: string;
                 /** @description 라이선스 키로 결과를 좁혀요. */
@@ -4273,6 +4847,8 @@ export interface operations {
                 limit?: number;
                 /** @description 구매자 이메일로 주문을 찾아요. */
                 buyerEmail?: string;
+                /** @description 셀러 서비스의 고객 ID로 주문을 좁혀요. */
+                customerRef?: string;
                 /** @description 주문 상태로 결과를 좁혀요. */
                 status?: "pending" | "paid" | "failed" | "refunded";
                 /** @description 상품 식별자로 주문을 좁혀요. */
@@ -4310,6 +4886,7 @@ export interface operations {
                      *           "coupon": null,
                      *           "createdAt": "2026-10-15T00:00:00.000Z",
                      *           "currency": "KRW",
+                     *           "customerRef": "user_123",
                      *           "id": "ord_123",
                      *           "metadata": {
                      *             "campaign": "fall"
@@ -4496,6 +5073,7 @@ export interface operations {
                      *       "coupon": null,
                      *       "createdAt": "2026-10-15T00:00:00.000Z",
                      *       "currency": "KRW",
+                     *       "customerRef": "user_123",
                      *       "id": "ord_123",
                      *       "metadata": {
                      *         "campaign": "fall"
@@ -4684,6 +5262,7 @@ export interface operations {
                      *       "coupon": null,
                      *       "createdAt": "2026-10-15T00:00:00.000Z",
                      *       "currency": "KRW",
+                     *       "customerRef": "user_123",
                      *       "id": "ord_123",
                      *       "metadata": {
                      *         "campaign": "fall"
@@ -5053,7 +5632,11 @@ export interface operations {
                      *           "listed": true,
                      *           "mode": "test",
                      *           "name": "디지털 가이드",
+                     *           "pastDueGraceHours": 72,
                      *           "pricing": {
+                     *             "access": {
+                     *               "downloads": 5
+                     *             },
                      *             "amount": 10000,
                      *             "currency": "KRW",
                      *             "interval": null,
@@ -5254,7 +5837,11 @@ export interface operations {
                      *       "listed": true,
                      *       "mode": "test",
                      *       "name": "디지털 가이드",
+                     *       "pastDueGraceHours": 72,
                      *       "pricing": {
+                     *         "access": {
+                     *           "downloads": 5
+                     *         },
                      *         "amount": 10000,
                      *         "currency": "KRW",
                      *         "interval": null,
@@ -6372,6 +6959,8 @@ export interface operations {
                 limit?: number;
                 /** @description 구매자 이메일로 구독을 찾아요. */
                 buyerEmail?: string;
+                /** @description 셀러 서비스의 고객 ID로 구독을 좁혀요. */
+                customerRef?: string;
                 /** @description 구독의 공개 상태로 결과를 좁혀요. 결제가 밀린 채 해지를 예약한 구독도 past_due 로 조회돼요. */
                 status?: "active" | "past_due" | "ended";
                 /** @description 상품 식별자로 구독을 좁혀요. */
@@ -6398,14 +6987,17 @@ export interface operations {
                      *           "buyerEmail": "buyer@example.com",
                      *           "buyerName": "홍길동",
                      *           "cancelAtPeriodEnd": false,
+                     *           "continuableFrom": null,
                      *           "currency": "KRW",
                      *           "currentPeriodEnd": "2026-11-01T00:00:00.000Z",
                      *           "currentPeriodStart": "2026-10-01T00:00:00.000Z",
+                     *           "customerRef": "user_123",
                      *           "endReason": null,
                      *           "endedAt": null,
                      *           "history": [],
                      *           "id": "sub_123",
                      *           "mode": "test",
+                     *           "passSource": null,
                      *           "pastDueSince": null,
                      *           "pendingPriceChange": null,
                      *           "planId": "plan_basic",
@@ -6589,14 +7181,17 @@ export interface operations {
                      *       "buyerEmail": "buyer@example.com",
                      *       "buyerName": "홍길동",
                      *       "cancelAtPeriodEnd": false,
+                     *       "continuableFrom": null,
                      *       "currency": "KRW",
                      *       "currentPeriodEnd": "2026-11-01T00:00:00.000Z",
                      *       "currentPeriodStart": "2026-10-01T00:00:00.000Z",
+                     *       "customerRef": "user_123",
                      *       "endReason": null,
                      *       "endedAt": null,
                      *       "history": [],
                      *       "id": "sub_123",
                      *       "mode": "test",
+                     *       "passSource": null,
                      *       "pastDueSince": null,
                      *       "pendingPriceChange": null,
                      *       "planId": "plan_basic",
@@ -6787,14 +7382,17 @@ export interface operations {
                      *         "buyerEmail": "buyer@example.com",
                      *         "buyerName": "홍길동",
                      *         "cancelAtPeriodEnd": true,
+                     *         "continuableFrom": null,
                      *         "currency": "KRW",
                      *         "currentPeriodEnd": "2026-11-01T00:00:00.000Z",
                      *         "currentPeriodStart": "2026-10-01T00:00:00.000Z",
+                     *         "customerRef": "user_123",
                      *         "endReason": null,
                      *         "endedAt": null,
                      *         "history": [],
                      *         "id": "sub_123",
                      *         "mode": "test",
+                     *         "passSource": null,
                      *         "pastDueSince": null,
                      *         "pendingPriceChange": null,
                      *         "planId": "plan_basic",
@@ -7138,7 +7736,7 @@ export interface operations {
             };
         };
     };
-    webhook_license_issue: {
+    webhook_entitlement_updated: {
         parameters: {
             query?: never;
             header: {
@@ -7154,24 +7752,22 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["V1WebhookEnvelope_license_issue"];
+                "application/json": components["schemas"]["V1WebhookEnvelope_entitlement_updated"];
             };
         };
         responses: {
-            /** @description 라이선스 키를 동기 응답으로 전달해요. */
-            200: {
+            /** @description 이벤트를 수신했어요. */
+            "2XX": {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     /**
                      * @example {
-                     *       "expiresAt": "2027-10-15T00:00:00.000Z",
-                     *       "key": "VENDOR-12345-ABCDE",
-                     *       "maxActivations": 3
+                     *       "received": true
                      *     }
                      */
-                    "application/json": components["schemas"]["V1LicenseIssueResponse"];
+                    "application/json": Record<string, never>;
                 };
             };
         };
@@ -7229,6 +7825,42 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["V1WebhookEnvelope_order_refunded"];
+            };
+        };
+        responses: {
+            /** @description 이벤트를 수신했어요. */
+            "2XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "received": true
+                     *     }
+                     */
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    webhook_plan_updated: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 이벤트 ID예요. 본문 id와 같고 재시도에도 유지돼요. */
+                "webhook-id": string;
+                /** @description 서명 시각을 초 단위 문자열로 전달해요. */
+                "webhook-timestamp": string;
+                /** @description HMAC-SHA256 v1 서명 목록이에요. */
+                "webhook-signature": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V1WebhookEnvelope_plan_updated"];
             };
         };
         responses: {

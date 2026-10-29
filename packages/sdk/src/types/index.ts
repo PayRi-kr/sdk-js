@@ -6,4 +6,5 @@ export * from './subscriptions.js';
 export * from './portal-sessions.js';
 export * from './refund-requests.js';
 export * from './licenses.js';
+export * from './entitlements.js';
 export * from './webhooks.js';

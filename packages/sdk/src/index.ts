@@ -15,6 +15,7 @@ export { Subscriptions } from './resources/subscriptions.js';
 export { PortalSessions } from './resources/portal-sessions.js';
 export { RefundRequests } from './resources/refund-requests.js';
 export { Licenses } from './resources/licenses.js';
+export { Entitlements } from './resources/entitlements.js';
 
 export {
   PayriError,

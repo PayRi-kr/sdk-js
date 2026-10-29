@@ -20,6 +20,12 @@ import {
   type ScopeMissingErrorDetails,
   type RefundRequestWarningCode,
   type SubscriptionCancelBlockedReason,
+  type SubscriptionPassSource,
+  type SubscriptionEndReason,
+  type SubscriptionChangeKind,
+  type LicenseStatus,
+  type PayriKnownErrorCode,
+  type ApiKeyScope,
 } from '../src/index.js';
 
 type JsonRecord = Record<string, unknown>;
@@ -81,7 +87,7 @@ let licensePublicKey: string;
 
 function pathId(url: URL): string {
   const segments = url.pathname.split('/').filter(Boolean);
-  const index = segments.findIndex((segment) => ['sessions', 'orders', 'subscriptions', 'refund-requests', 'products', 'licenses'].includes(segment));
+  const index = segments.findIndex((segment) => ['sessions', 'orders', 'subscriptions', 'refund-requests', 'products', 'licenses', 'entitlements'].includes(segment));
   return segments[index + 1] ?? '';
 }
 
@@ -183,6 +189,8 @@ const sdkCalls: Record<string, SdkCall> = {
   CheckoutV1Controller_create: ({ payri, body, idempotencyKey }) =>
     payri.checkout.sessions.create(body as unknown as CreateCheckoutSessionParams, postOptions(idempotencyKey)),
   CheckoutV1Controller_get: ({ payri, url }) => payri.checkout.sessions.retrieve(pathId(url)),
+  EntitlementsV1Controller_list: ({ payri, url }) => payri.entitlements.list(queryParams(url) as never),
+  EntitlementsV1Controller_get: ({ payri, url }) => payri.entitlements.retrieve(pathId(url)),
   LicenseV1Controller_list: ({ payri, url }) => payri.licenses.list(queryParams(url) as never),
   LicenseV1Controller_get: ({ payri, url }) => payri.licenses.retrieve(pathId(url)),
   LicenseAppV1Controller_verify: ({ example, body, calls }) => {
@@ -284,9 +292,10 @@ describe('OpenAPI contract', () => {
     const excludedOperationIds = Object.keys(excludedOperations).sort();
     const covered = [...sdkOperationIds, ...excludedOperationIds].sort();
 
-    expect(specOperationIds).toHaveLength(24);
-    expect(sdkOperationIds).toHaveLength(22);
-    expect(Object.keys(spec.webhooks)).toHaveLength(13);
+    expect(specOperationIds).toHaveLength(26);
+    expect(sdkOperationIds).toHaveLength(24);
+    expect(Object.keys(spec.webhooks)).toHaveLength(14);
+    expect(Object.keys(spec.webhooks)).not.toContain('license.issue');
     expect(covered).toEqual(specOperationIds);
   });
 
@@ -352,26 +361,6 @@ describe('OpenAPI contract', () => {
     expect(event.type).toBe(type);
   });
 
-  it('routes the signed license.issue example to onLicenseIssue', async () => {
-    const item = spec.webhooks['license.issue'];
-    expect(item?.post).toBeDefined();
-    const payload = JSON.stringify(webhookExample(item!.post!));
-    const headers = await signedWebhookHeaders(payload);
-    let receivedType: string | undefined;
-    const result = await Webhooks.handle({
-      payload,
-      headers,
-      secret: WEBHOOK_SECRET,
-      nowSeconds: SIGNED_AT,
-      onLicenseIssue: async (event) => {
-        receivedType = event.type;
-        return { key: 'PAYRI-ISSUED-KEY' };
-      },
-    });
-    expect(receivedType).toBe('license.issue');
-    expect(result).toMatchObject({ status: 200, body: JSON.stringify({ key: 'PAYRI-ISSUED-KEY' }) });
-  });
-
   it('keeps generated error codes and scopes synchronized with the OpenAPI file', () => {
     const generated = readFileSync(new URL('../src/generated/spec-extensions.ts', import.meta.url), 'utf8');
     const expectedErrorCodes = Object.keys(spec['x-payri-error-catalog']).sort();
@@ -380,7 +369,7 @@ describe('OpenAPI contract', () => {
       ...Object.values(spec.webhooks).flatMap((item) => item.post === undefined ? [] : [item.post]),
     ];
     const expectedScopes = [...new Set(allOperations.flatMap((operation) => operation['x-payri-scope'] ?? []))].sort();
-    expect(expectedErrorCodes).toHaveLength(46);
+    expect(expectedErrorCodes).toHaveLength(49);
     expect(typeValues(generated, 'PayriKnownErrorCode')).toEqual(expectedErrorCodes);
     expect(typeValues(generated, 'ApiKeyScope')).toEqual(expectedScopes);
   });
@@ -395,6 +384,26 @@ describe('OpenAPI contract', () => {
     const additionalDetails: ApiErrorDetails = { traceId: 'trace_123' };
     const warningCode: RefundRequestWarningCode = 'POLICY_DECISION';
     const blockedReasonCode: SubscriptionCancelBlockedReason['code'] = 'ALREADY_ENDED';
+    const checkoutParams = {
+      productId: 'prod_123',
+      customerRef: 'user_123',
+      trialDays: 14,
+    } satisfies CreateCheckoutSessionParams;
+    const passSource: SubscriptionPassSource = 'coupon';
+    const trialPassSource: SubscriptionPassSource = 'trial';
+    // @ts-expect-error 구독 1회권 출처는 coupon 또는 trial입니다.
+    const invalidPassSource: SubscriptionPassSource = null;
+    void invalidPassSource;
+    const endReason: SubscriptionEndReason = 'pass_expired';
+    const changeKind: SubscriptionChangeKind = 'pass_continued';
+    const entitlementScope: ApiKeyScope = 'entitlements:read';
+    const trialOnlyCode: PayriKnownErrorCode = 'TRIAL_SUBSCRIPTION_ONLY';
+    const entitlementNotFoundCode: PayriKnownErrorCode = 'ENTITLEMENT_NOT_FOUND';
+    const subscriptionActiveCode: PayriKnownErrorCode = 'SUBSCRIPTION_ALREADY_ACTIVE';
+
+    // @ts-expect-error 서버 라이선스 상태에는 pending이 없습니다.
+    const removedLicenseStatus: LicenseStatus = 'pending';
+    void removedLicenseStatus;
 
     // @ts-expect-error 경고 코드는 명세 enum에 정의된 값만 사용할 수 있습니다.
     const invalidWarningCode: RefundRequestWarningCode = 'UNKNOWN_WARNING';
@@ -408,6 +417,14 @@ describe('OpenAPI contract', () => {
     expect(additionalDetails).toEqual({ traceId: 'trace_123' });
     expect(warningCode).toBe('POLICY_DECISION');
     expect(blockedReasonCode).toBe('ALREADY_ENDED');
+    expect(checkoutParams).toMatchObject({ customerRef: 'user_123', trialDays: 14 });
+    expect([passSource, trialPassSource]).toEqual(['coupon', 'trial']);
+    expect(endReason).toBe('pass_expired');
+    expect(changeKind).toBe('pass_continued');
+    expect(entitlementScope).toBe('entitlements:read');
+    expect([trialOnlyCode, entitlementNotFoundCode, subscriptionActiveCode]).toEqual([
+      'TRIAL_SUBSCRIPTION_ONLY', 'ENTITLEMENT_NOT_FOUND', 'SUBSCRIPTION_ALREADY_ACTIVE',
+    ]);
   });
 });
 

@@ -430,6 +430,14 @@
             ],
             "description": "세션에 사전 입력한 구매자 정보예요."
           },
+          "customerRef": {
+            "description": "셀러 서비스의 고객 ID예요.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "expiresAt": {
             "description": "세션 생성 후 30분이 되는 만료 시각이에요.",
             "example": "2026-10-15T00:30:00.000Z",
@@ -490,6 +498,14 @@
               "null"
             ]
           },
+          "trialDays": {
+            "description": "세션에 설정된 무료 체험 일수예요.",
+            "example": null,
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "url": {
             "description": "구매자가 열 결제 페이지 URL이에요.",
             "example": "https://payri.kr/checkout/cs_123",
@@ -500,8 +516,10 @@
           "id",
           "mode",
           "productId",
+          "trialDays",
           "status",
           "orderId",
+          "customerRef",
           "customer",
           "metadata",
           "successUrl",
@@ -526,6 +544,13 @@
               }
             ],
             "description": "구매자 사전 입력 정보예요."
+          },
+          "customerRef": {
+            "description": "셀러 서비스에서 구매자를 식별하는 ID예요. 앞뒤 공백은 제거돼요.",
+            "example": "user_123",
+            "maxLength": 255,
+            "minLength": 1,
+            "type": "string"
           },
           "interval": {
             "description": "구독 상품의 결제 주기예요.",
@@ -560,10 +585,181 @@
             "description": "결제 완료 후 구매자를 돌려보낼 URL이에요.",
             "example": "https://shop.example.com/complete",
             "type": "string"
+          },
+          "trialDays": {
+            "description": "구독 상품의 무료 체험 일수예요. 1~30일로 설정할 수 있어요.",
+            "example": 14,
+            "maximum": 30,
+            "minimum": 1,
+            "type": "number"
           }
         },
         "required": [
           "productId"
+        ],
+        "type": "object"
+      },
+      "V1EntitlementPageResponse": {
+        "properties": {
+          "data": {
+            "description": "페이지에 포함된 권한 목록이에요.",
+            "items": {
+              "$ref": "#/components/schemas/V1EntitlementResponse"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "description": "페이지 크기예요.",
+            "example": 20,
+            "type": "number"
+          },
+          "page": {
+            "description": "현재 페이지 번호예요.",
+            "example": 1,
+            "type": "number"
+          },
+          "total": {
+            "description": "조건에 맞는 전체 항목 수예요.",
+            "example": 1,
+            "type": "number"
+          }
+        },
+        "required": [
+          "page",
+          "limit",
+          "total",
+          "data"
+        ],
+        "type": "object"
+      },
+      "V1EntitlementResponse": {
+        "properties": {
+          "access": {
+            "additionalProperties": true,
+            "description": "상품 또는 플랜에서 현재 적용되는 권한 범위 JSON이에요.",
+            "example": {
+              "export": true,
+              "projects": 10
+            },
+            "type": "object"
+          },
+          "buyerEmail": {
+            "description": "구매자 이메일 주소예요.",
+            "example": "buyer@example.com",
+            "type": "string"
+          },
+          "currentPeriodEnd": {
+            "description": "현재 구독 주기의 종료 시각이에요. 단건 권한이면 null이에요.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "customerRef": {
+            "description": "셀러 서비스의 고객 식별자예요.",
+            "example": "user_123",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "description": "권한 식별자예요.",
+            "example": "ent_sub_123",
+            "type": "string"
+          },
+          "mode": {
+            "description": "test 또는 live 결제 환경이에요.",
+            "enum": [
+              "live",
+              "test"
+            ],
+            "example": "live",
+            "type": "string"
+          },
+          "planId": {
+            "description": "구독 플랜 식별자예요. 단건 권한이면 null이에요.",
+            "example": "plan_pro",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "productId": {
+            "description": "상품 식별자예요.",
+            "example": "prod_123",
+            "type": "string"
+          },
+          "source": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/V1EntitlementSource"
+              }
+            ],
+            "description": "권한을 계산한 구독 또는 주문이에요."
+          },
+          "status": {
+            "description": "계산된 권한 상태예요.",
+            "enum": [
+              "active",
+              "past_due",
+              "expired",
+              "revoked"
+            ],
+            "example": "active",
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "권한 원본이 마지막으로 변경된 시각이에요.",
+            "example": "2026-10-15T00:00:00.000Z",
+            "type": "string"
+          },
+          "validUntil": {
+            "description": "권한이 유효한 마지막 시각이에요. 기한 없는 단건 권한이면 null이에요.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "mode",
+          "customerRef",
+          "buyerEmail",
+          "productId",
+          "planId",
+          "status",
+          "validUntil",
+          "currentPeriodEnd",
+          "access",
+          "source",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "V1EntitlementSource": {
+        "properties": {
+          "id": {
+            "description": "원본 구독 또는 주문 식별자예요.",
+            "example": "sub_123",
+            "type": "string"
+          },
+          "type": {
+            "description": "권한이 시작된 원본 유형이에요.",
+            "enum": [
+              "subscription",
+              "order"
+            ],
+            "example": "subscription",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id"
         ],
         "type": "object"
       },
@@ -906,7 +1102,6 @@
               "active",
               "expired",
               "revoked",
-              "pending",
               "not_found"
             ],
             "example": "active",
@@ -955,143 +1150,6 @@
           "productId",
           "nonce",
           "activationId"
-        ],
-        "type": "object"
-      },
-      "V1LicenseIssueBuyer": {
-        "properties": {
-          "email": {
-            "description": "구매자 이메일 주소예요.",
-            "example": "buyer@example.com",
-            "type": "string"
-          },
-          "name": {
-            "description": "구매자 이름이에요.",
-            "example": "홍길동",
-            "type": "string"
-          }
-        },
-        "required": [
-          "email",
-          "name"
-        ],
-        "type": "object"
-      },
-      "V1LicenseIssueRequestData": {
-        "properties": {
-          "buyer": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/V1LicenseIssueBuyer"
-              }
-            ],
-            "description": "라이선스 구매자 정보예요."
-          },
-          "expiresAt": {
-            "description": "라이선스 만료 시각이에요.",
-            "example": null,
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "interval": {
-            "description": "구독 라이선스의 결제 주기예요.",
-            "enum": [
-              "monthly",
-              "yearly",
-              null
-            ],
-            "example": null,
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "licenseId": {
-            "description": "발급 대기 중인 라이선스 식별자예요.",
-            "example": "lic_123",
-            "type": "string"
-          },
-          "maxActivations": {
-            "description": "라이선스의 최대 활성화 수예요. 무제한이면 null이에요.",
-            "example": null,
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "mode": {
-            "description": "test 또는 live 이벤트 환경을 알려줘요.",
-            "enum": [
-              "live",
-              "test"
-            ],
-            "example": "live",
-            "type": "string"
-          },
-          "orderId": {
-            "description": "라이선스 발급을 요청한 주문 식별자예요.",
-            "example": "ord_123",
-            "type": "string"
-          },
-          "planId": {
-            "description": "구독 라이선스의 플랜 식별자예요.",
-            "example": null,
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "productId": {
-            "description": "라이선스 발급 대상 상품 식별자예요.",
-            "example": "prod_123",
-            "type": "string"
-          }
-        },
-        "required": [
-          "mode",
-          "licenseId",
-          "orderId",
-          "productId",
-          "planId",
-          "interval",
-          "buyer",
-          "maxActivations",
-          "expiresAt"
-        ],
-        "type": "object"
-      },
-      "V1LicenseIssueResponse": {
-        "properties": {
-          "expiresAt": {
-            "description": "발급한 키의 만료 시각이에요. 생략하거나 null이면 요청 data.expiresAt을 그대로 써요. 구독 라이선스는 갱신 때 주기 말로 다시 연장돼요.",
-            "example": "2027-10-15T00:00:00.000Z",
-            "format": "date-time",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "key": {
-            "description": "발급한 라이선스 키예요. 1자 이상 256자 이하 문자열이어야 해요. 요청 data에 key를 더해 그대로 돌려줘도 돼요. key·expiresAt·maxActivations 외 필드는 무시해요.",
-            "example": "VENDOR-12345-ABCDE",
-            "maxLength": 256,
-            "minLength": 1,
-            "type": "string"
-          },
-          "maxActivations": {
-            "description": "발급한 키의 최대 활성화 수예요. null이면 무제한이고, 생략하면 요청 data.maxActivations(상품 설정)를 그대로 써요. 0도 무제한으로 받지만 null을 권장해요.",
-            "example": null,
-            "minimum": 0,
-            "type": [
-              "integer",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "key"
         ],
         "type": "object"
       },
@@ -1249,7 +1307,6 @@
             "description": "라이선스 상태예요.",
             "enum": [
               "active",
-              "pending",
               "expired",
               "revoked"
             ],
@@ -1584,6 +1641,14 @@
             "example": "KRW",
             "type": "string"
           },
+          "customerRef": {
+            "description": "셀러 서비스의 고객 ID예요.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "id": {
             "description": "주문 식별자예요.",
             "example": "ord_123",
@@ -1730,6 +1795,7 @@
           "id",
           "mode",
           "productId",
+          "customerRef",
           "productName",
           "amount",
           "currency",
@@ -1777,6 +1843,50 @@
         "required": [
           "planId",
           "billingInterval"
+        ],
+        "type": "object"
+      },
+      "V1PlanUpdatedWebhookData": {
+        "properties": {
+          "access": {
+            "additionalProperties": true,
+            "description": "새 권한 범위 JSON이에요.",
+            "example": {
+              "export": true,
+              "projects": 10
+            },
+            "type": "object"
+          },
+          "pastDueGraceHours": {
+            "description": "결제 실패 뒤 권한 유예 시간이에요.",
+            "example": 72,
+            "type": "number"
+          },
+          "planId": {
+            "description": "변경된 플랜 식별자예요. 단건 상품이면 null이에요.",
+            "example": "plan_pro",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "productId": {
+            "description": "상품 식별자예요.",
+            "example": "prod_123",
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "상품이 마지막으로 수정된 시각이에요.",
+            "example": "2026-10-15T00:00:00.000Z",
+            "type": "string"
+          }
+        },
+        "required": [
+          "productId",
+          "planId",
+          "access",
+          "pastDueGraceHours",
+          "updatedAt"
         ],
         "type": "object"
       },
@@ -1866,10 +1976,7 @@
             "description": "라이선스 발급 방식이에요.",
             "enum": [
               "payri",
-              "seller_server",
               "pool",
-              "shared",
-              "manual",
               null
             ],
             "example": "payri",
@@ -1899,7 +2006,8 @@
             "enum": [
               "file",
               "license",
-              "link"
+              "link",
+              "service"
             ],
             "example": "file",
             "type": "string"
@@ -1984,6 +2092,18 @@
       },
       "V1ProductPlan": {
         "properties": {
+          "access": {
+            "additionalProperties": true,
+            "description": "플랜 권한 범위 JSON이에요.",
+            "example": {
+              "export": true,
+              "projects": 10
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "currency": {
             "description": "금액 통화를 알려줘요.",
             "enum": [
@@ -2050,12 +2170,24 @@
           "monthlyAmount",
           "yearlyAmount",
           "currency",
-          "tier"
+          "tier",
+          "access"
         ],
         "type": "object"
       },
       "V1ProductPricing": {
         "properties": {
+          "access": {
+            "additionalProperties": true,
+            "description": "단건 상품 권한 범위 JSON이에요.",
+            "example": {
+              "downloads": 5
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "amount": {
             "description": "단건 상품의 결제 금액이에요.",
             "example": 5000,
@@ -2110,7 +2242,8 @@
           "currency",
           "amount",
           "interval",
-          "plans"
+          "plans",
+          "access"
         ],
         "type": "object"
       },
@@ -2268,6 +2401,11 @@
             "example": "디지털 가이드",
             "type": "string"
           },
+          "pastDueGraceHours": {
+            "description": "결제 실패 뒤 권한 유예 시간을 시간 단위로 알려줘요.",
+            "example": 72,
+            "type": "number"
+          },
           "pricing": {
             "allOf": [
               {
@@ -2344,7 +2482,8 @@
           "stockLimit",
           "saleStartsAt",
           "saleEndsAt",
-          "displayOrder"
+          "displayOrder",
+          "pastDueGraceHours"
         ],
         "type": "object"
       },
@@ -2898,7 +3037,8 @@
               "period_renewed",
               "period_extended",
               "price_change_scheduled",
-              "price_change_consented"
+              "price_change_consented",
+              "pass_continued"
             ],
             "example": "plan_changed",
             "type": "string"
@@ -3047,6 +3187,7 @@
               "payment_failed",
               "price_change_noticed",
               "price_change_consented",
+              "pass_continued",
               null
             ],
             "example": "renewed",
@@ -3360,6 +3501,14 @@
             "example": false,
             "type": "boolean"
           },
+          "continuableFrom": {
+            "description": "1회권 이어가기를 시작할 수 있는 시각이에요.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "currency": {
             "description": "금액 통화를 알려줘요.",
             "enum": [
@@ -3378,6 +3527,14 @@
             "example": "2026-10-01T00:00:00.000Z",
             "type": "string"
           },
+          "customerRef": {
+            "description": "셀러 서비스의 고객 ID예요.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "endReason": {
             "description": "구독 종료 사유예요.",
             "enum": [
@@ -3388,6 +3545,7 @@
               "plan_unavailable",
               "pg_canceled",
               "price_increase_declined",
+              "pass_expired",
               null
             ],
             "example": null,
@@ -3427,6 +3585,19 @@
             ],
             "example": "test",
             "type": "string"
+          },
+          "passSource": {
+            "description": "1회권을 만든 출처예요. 쿠폰 또는 체험이고 일반 구독은 null이에요.",
+            "enum": [
+              "coupon",
+              "trial",
+              null
+            ],
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "pastDueSince": {
             "description": "결제 실패 상태가 시작된 시각이에요.",
@@ -3530,10 +3701,13 @@
           "mode",
           "testRenewalOutcome",
           "productId",
+          "customerRef",
           "productName",
           "buyerEmail",
           "buyerName",
           "planId",
+          "passSource",
+          "continuableFrom",
           "billingInterval",
           "amount",
           "currency",
@@ -3624,10 +3798,10 @@
         ],
         "type": "object"
       },
-      "V1WebhookData_license_issue": {
+      "V1WebhookData_entitlement_updated": {
         "allOf": [
           {
-            "$ref": "#/components/schemas/V1LicenseIssueRequestData"
+            "$ref": "#/components/schemas/V1EntitlementResponse"
           },
           {
             "properties": {
@@ -3646,7 +3820,7 @@
             "type": "object"
           }
         ],
-        "title": "license.issue webhook data"
+        "title": "entitlement.updated webhook data"
       },
       "V1WebhookData_order_paid": {
         "allOf": [
@@ -3701,6 +3875,30 @@
           }
         ],
         "title": "order.refunded webhook data"
+      },
+      "V1WebhookData_plan_updated": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/V1PlanUpdatedWebhookData"
+          },
+          {
+            "properties": {
+              "mode": {
+                "description": "이벤트의 결제 환경이에요.",
+                "enum": [
+                  "live",
+                  "test"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "mode"
+            ],
+            "type": "object"
+          }
+        ],
+        "title": "plan.updated webhook data"
       },
       "V1WebhookData_refund_approved": {
         "allOf": [
@@ -4024,7 +4222,7 @@
         ],
         "title": "webhook.test webhook data"
       },
-      "V1WebhookEnvelope_license_issue": {
+      "V1WebhookEnvelope_entitlement_updated": {
         "additionalProperties": false,
         "properties": {
           "createdAt": {
@@ -4033,8 +4231,8 @@
             "type": "string"
           },
           "data": {
-            "$ref": "#/components/schemas/V1WebhookData_license_issue",
-            "description": "라이선스 발급을 요청하는 이벤트 데이터예요."
+            "$ref": "#/components/schemas/V1WebhookData_entitlement_updated",
+            "description": "권한 변경 이벤트 데이터예요."
           },
           "id": {
             "description": "이벤트를 유일하게 구분해요.",
@@ -4050,10 +4248,10 @@
             "type": "string"
           },
           "type": {
-            "const": "license.issue",
+            "const": "entitlement.updated",
             "description": "구독한 웹훅 이벤트 이름이에요.",
             "enum": [
-              "license.issue"
+              "entitlement.updated"
             ],
             "type": "string"
           }
@@ -4065,7 +4263,7 @@
           "mode",
           "data"
         ],
-        "title": "license.issue webhook envelope",
+        "title": "entitlement.updated webhook envelope",
         "type": "object"
       },
       "V1WebhookEnvelope_order_paid": {
@@ -4154,6 +4352,50 @@
           "data"
         ],
         "title": "order.refunded webhook envelope",
+        "type": "object"
+      },
+      "V1WebhookEnvelope_plan_updated": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "description": "이벤트가 생성된 시각이에요.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/V1WebhookData_plan_updated",
+            "description": "플랜 권한 설정 변경 이벤트 데이터예요."
+          },
+          "id": {
+            "description": "이벤트를 유일하게 구분해요.",
+            "example": "evt_123",
+            "type": "string"
+          },
+          "mode": {
+            "description": "이벤트의 결제 환경이에요.",
+            "enum": [
+              "live",
+              "test"
+            ],
+            "type": "string"
+          },
+          "type": {
+            "const": "plan.updated",
+            "description": "구독한 웹훅 이벤트 이름이에요.",
+            "enum": [
+              "plan.updated"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "createdAt",
+          "mode",
+          "data"
+        ],
+        "title": "plan.updated webhook envelope",
         "type": "object"
       },
       "V1WebhookEnvelope_refund_approved": {
@@ -4639,7 +4881,7 @@
     "contact": {},
     "description": "PayRi 외부 API의 단일 계약이에요. 모든 시각은 ISO 8601 형식이고, 금액은 통화와 함께 원 단위 정수로 전달해요.\n\n## 인증과 환경 분리\n서버용 API 키는 'Authorization: Bearer <API 키>' 헤더로 보내요. 키는 발급할 때 정한 'live' 또는 'test' 환경에 고정돼요. test 키로 만든 결제 세션은 실제 PG를 호출하지 않으며 주문, 구독, 환불, 웹훅 데이터도 live 환경과 분리해요. API 키로 접근하는 리소스는 키의 환경과 상품 범위 안에서만 보여요.\n\n## 멱등 요청\nAPI 키가 필요한 모든 POST 요청에 'Idempotency-Key' 헤더를 보내요. 서버는 키와 요청 본문을 24시간 보관해요. 같은 키와 같은 본문을 다시 보내면 저장한 응답을 돌려줘요. 같은 키로 다른 본문을 보내면 '409 IDEMPOTENCY_KEY_CONFLICT'를 돌려줘요. '400 VALIDATION_FAILED' 응답은 멱등 키에 저장하지 않고, 같은 요청을 다시 검증해요. 라이선스 앱의 verify·activate·deactivate 요청은 이 규칙에서 제외해요.\n\n## 호출 제한\nAPI 키 요청은 키별 분당 300회까지 허용해요. 라이선스 앱 API는 IP별 분당 60회, 라이선스 키별 분당 30회까지 허용해요. 10분 안에 존재하지 않는 라이선스 키를 10회 조회하면 해당 IP의 조회를 15분 동안 차단해요. 제한 응답의 'Retry-After' 헤더를 확인해요.\n\n## 웹훅 검증\n웹훅 본문은 '{ id, type, createdAt, mode, data }' 형식이에요. 'webhook-id'는 본문 'id'와 같고, 'webhook-timestamp'는 서명 시각이에요. 수신한 원문 본문으로 'webhook-id.webhook-timestamp.rawBody'를 HMAC-SHA256 서명하고 'whsec_' 시크릿으로 'webhook-signature'의 'v1' 값을 검증해요. 재시도에도 이벤트 ID는 같지만 시각과 서명은 다시 계산해요.\n\n## 라이선스 앱 응답 서명\n라이선스 앱 요청에는 hex 또는 base64 형식의 'nonce'를 보내요. 디코딩한 값은 16바이트 이상이어야 하고, 32바이트 hex 사용을 권장해요. 응답의 원문 본문은 Ed25519로 서명하며 'Payri-Signature' 헤더에 'kid'와 서명을 담아요. 앱은 응답 서명, 요청 nonce 일치, 'issuedAt'이 현재 시각에서 5분 이내인지 모두 확인해요. 서명 검증 공개키는 API 키 없이 'GET /v1/licenses/signing-keys'에서 조회해요. 공개 라이선스 검증 API의 응답은 PII와 다른 기기 정보를 포함하지 않아요.\n\n모든 API 오류는 '{ statusCode, code, message, details? }' 형식이에요. 오류 메시지는 한국어로 제공해요.",
     "title": "PayRi API",
-    "version": "1"
+    "version": "2"
   },
   "jsonSchemaDialect": "https://spec.openapis.org/oas/3.1/dialect/base",
   "openapi": "3.1.0",
@@ -4671,6 +4913,7 @@
                     "customer": {
                       "email": "buyer@example.com"
                     },
+                    "customerRef": "user_123",
                     "productId": "prod_123",
                     "successUrl": "https://shop.example.com/complete"
                   }
@@ -4695,6 +4938,7 @@
                     "name": "홍길동",
                     "phone": null
                   },
+                  "customerRef": "user_123",
                   "expiresAt": "2026-10-15T00:30:00.000Z",
                   "id": "cs_123",
                   "metadata": {
@@ -4705,6 +4949,7 @@
                   "productId": "prod_123",
                   "status": "open",
                   "successUrl": "https://shop.example.com/complete",
+                  "trialDays": null,
                   "url": "https://payri.kr/checkout/cs_123"
                 },
                 "schema": {
@@ -4849,6 +5094,7 @@
           "RATE_LIMITED",
           "VALIDATION_FAILED",
           "PRODUCT_NOT_FOUND",
+          "TRIAL_SUBSCRIPTION_ONLY",
           "PRODUCT_ARCHIVED",
           "SOLD_OUT",
           "NOT_STARTED",
@@ -4857,6 +5103,7 @@
           "CHECKOUT_URL_INVALID",
           "RETURN_URL_NOT_ALLOWED",
           "METADATA_INVALID",
+          "SUBSCRIPTION_ALREADY_ACTIVE",
           "CHECKOUT_NOT_CONFIGURED",
           "IDEMPOTENCY_KEY_CONFLICT",
           "IDEMPOTENCY_IN_PROGRESS",
@@ -4869,6 +5116,7 @@
             "customer": {
               "email": "buyer@example.com"
             },
+            "customerRef": "user_123",
             "productId": "prod_123",
             "successUrl": "https://shop.example.com/complete"
           },
@@ -4886,6 +5134,7 @@
             "name": "홍길동",
             "phone": null
           },
+          "customerRef": "user_123",
           "expiresAt": "2026-10-15T00:30:00.000Z",
           "id": "cs_123",
           "metadata": {
@@ -4896,6 +5145,7 @@
           "productId": "prod_123",
           "status": "open",
           "successUrl": "https://shop.example.com/complete",
+          "trialDays": null,
           "url": "https://payri.kr/checkout/cs_123"
         },
         "x-payri-scope": [
@@ -4931,6 +5181,7 @@
                     "name": "홍길동",
                     "phone": null
                   },
+                  "customerRef": "user_123",
                   "expiresAt": "2026-10-15T00:30:00.000Z",
                   "id": "cs_123",
                   "metadata": {
@@ -4941,6 +5192,7 @@
                   "productId": "prod_123",
                   "status": "open",
                   "successUrl": "https://shop.example.com/complete",
+                  "trialDays": null,
                   "url": "https://payri.kr/checkout/cs_123"
                 },
                 "schema": {
@@ -5102,6 +5354,7 @@
             "name": "홍길동",
             "phone": null
           },
+          "customerRef": "user_123",
           "expiresAt": "2026-10-15T00:30:00.000Z",
           "id": "cs_123",
           "metadata": {
@@ -5112,10 +5365,518 @@
           "productId": "prod_123",
           "status": "open",
           "successUrl": "https://shop.example.com/complete",
+          "trialDays": null,
           "url": "https://payri.kr/checkout/cs_123"
         },
         "x-payri-scope": [
           "checkout:read"
+        ]
+      }
+    },
+    "/v1/entitlements": {
+      "get": {
+        "description": "API 키의 환경과 상품 범위 안에서 고객별 구독·단건 권한을 계산해 조회해요.",
+        "operationId": "EntitlementsV1Controller_list",
+        "parameters": [
+          {
+            "description": "조회할 페이지 번호예요.",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "example": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "페이지마다 조회할 항목 수예요.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "example": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "셀러 서비스의 고객 ID로 권한을 좁혀요.",
+            "in": "query",
+            "name": "customerRef",
+            "required": false,
+            "schema": {
+              "example": "user_123",
+              "type": "string"
+            }
+          },
+          {
+            "description": "상품 식별자로 권한을 좁혀요.",
+            "in": "query",
+            "name": "productId",
+            "required": false,
+            "schema": {
+              "example": "prod_123",
+              "type": "string"
+            }
+          },
+          {
+            "description": "구독 플랜 식별자로 권한을 좁혀요. 단건 권한은 planId가 없어요.",
+            "in": "query",
+            "name": "planId",
+            "required": false,
+            "schema": {
+              "example": "plan_pro",
+              "type": "string"
+            }
+          },
+          {
+            "description": "계산된 권한 상태로 결과를 좁혀요.",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "active",
+                "past_due",
+                "expired",
+                "revoked"
+              ],
+              "example": "active",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "access": {
+                        "export": true,
+                        "projects": 10
+                      },
+                      "buyerEmail": "buyer@example.com",
+                      "currentPeriodEnd": "2026-11-12T00:00:00.000Z",
+                      "customerRef": "user_123",
+                      "id": "ent_sub_123",
+                      "mode": "test",
+                      "planId": "plan_pro",
+                      "productId": "prod_123",
+                      "source": {
+                        "id": "sub_123",
+                        "type": "subscription"
+                      },
+                      "status": "active",
+                      "updatedAt": "2026-10-15T00:00:00.000Z",
+                      "validUntil": "2026-11-15T00:00:00.000Z"
+                    }
+                  ],
+                  "limit": 20,
+                  "page": 1,
+                  "total": 1
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/V1EntitlementPageResponse"
+                }
+              }
+            },
+            "description": "요청 결과를 반환해요."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "VALIDATION_FAILED",
+                  "details": {
+                    "fields": [
+                      {
+                        "field": "productId",
+                        "message": "필수 값이에요."
+                      }
+                    ]
+                  },
+                  "message": "요청 필드를 확인해 주세요.",
+                  "statusCode": 400
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "요청 값이 올바르지 않아요."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "API_KEY_INVALID",
+                  "message": "API 키가 없거나 올바르지 않아요.",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "API 키가 없거나 올바르지 않아요."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "API_KEY_SCOPE_MISSING",
+                  "details": {
+                    "required": [
+                      "orders:read"
+                    ]
+                  },
+                  "message": "요청에 필요한 권한이 없어요.",
+                  "statusCode": 403
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "요청한 리소스를 찾을 수 없어요.",
+                  "statusCode": 404
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "요청한 리소스를 찾을 수 없어요."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "IDEMPOTENCY_KEY_CONFLICT",
+                  "message": "같은 Idempotency-Key 를 다른 요청에 사용할 수 없어요.",
+                  "statusCode": 409
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "현재 상태에서 처리할 수 없거나 멱등키 충돌이 있어요."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "잠시 후 다시 시도해 주세요.",
+                  "statusCode": 429
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "호출 한도를 초과했어요."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "INTERNAL_ERROR",
+                  "message": "요청을 처리하는 중 오류가 발생했어요.",
+                  "statusCode": 500
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "요청을 처리하는 중 오류가 발생했어요."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "권한 목록 조회",
+        "tags": [
+          "권한"
+        ],
+        "x-payri-error-codes": [
+          "API_KEY_INVALID",
+          "API_KEY_IP_NOT_ALLOWED",
+          "API_KEY_SCOPE_MISSING",
+          "RATE_LIMITED",
+          "VALIDATION_FAILED",
+          "INTERNAL_ERROR"
+        ],
+        "x-payri-mode-isolated": true,
+        "x-payri-request-example": {
+          "headers": {
+            "Authorization": "Bearer <API key>"
+          },
+          "method": "GET",
+          "url": "https://api.payri.kr/v1/entitlements?customerRef=user_123&productId=prod_123&planId=plan_pro&status=active"
+        },
+        "x-payri-response-example": {
+          "data": [
+            {
+              "access": {
+                "export": true,
+                "projects": 10
+              },
+              "buyerEmail": "buyer@example.com",
+              "currentPeriodEnd": "2026-11-12T00:00:00.000Z",
+              "customerRef": "user_123",
+              "id": "ent_sub_123",
+              "mode": "test",
+              "planId": "plan_pro",
+              "productId": "prod_123",
+              "source": {
+                "id": "sub_123",
+                "type": "subscription"
+              },
+              "status": "active",
+              "updatedAt": "2026-10-15T00:00:00.000Z",
+              "validUntil": "2026-11-15T00:00:00.000Z"
+            }
+          ],
+          "limit": 20,
+          "page": 1,
+          "total": 1
+        },
+        "x-payri-scope": [
+          "entitlements:read"
+        ]
+      }
+    },
+    "/v1/entitlements/{id}": {
+      "get": {
+        "description": "권한 식별자로 현재 권한 범위와 유효 상태를 조회해요.",
+        "operationId": "EntitlementsV1Controller_get",
+        "parameters": [
+          {
+            "description": "권한 식별자예요.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "ent_sub_123",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "access": {
+                    "export": true,
+                    "projects": 10
+                  },
+                  "buyerEmail": "buyer@example.com",
+                  "currentPeriodEnd": "2026-11-12T00:00:00.000Z",
+                  "customerRef": "user_123",
+                  "id": "ent_sub_123",
+                  "mode": "test",
+                  "planId": "plan_pro",
+                  "productId": "prod_123",
+                  "source": {
+                    "id": "sub_123",
+                    "type": "subscription"
+                  },
+                  "status": "active",
+                  "updatedAt": "2026-10-15T00:00:00.000Z",
+                  "validUntil": "2026-11-15T00:00:00.000Z"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/V1EntitlementResponse"
+                }
+              }
+            },
+            "description": "요청 결과를 반환해요."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "VALIDATION_FAILED",
+                  "details": {
+                    "fields": [
+                      {
+                        "field": "productId",
+                        "message": "필수 값이에요."
+                      }
+                    ]
+                  },
+                  "message": "요청 필드를 확인해 주세요.",
+                  "statusCode": 400
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "요청 값이 올바르지 않아요."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "API_KEY_INVALID",
+                  "message": "API 키가 없거나 올바르지 않아요.",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "API 키가 없거나 올바르지 않아요."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "API_KEY_SCOPE_MISSING",
+                  "details": {
+                    "required": [
+                      "orders:read"
+                    ]
+                  },
+                  "message": "요청에 필요한 권한이 없어요.",
+                  "statusCode": 403
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "요청한 리소스를 찾을 수 없어요.",
+                  "statusCode": 404
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "요청한 리소스를 찾을 수 없어요."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "IDEMPOTENCY_KEY_CONFLICT",
+                  "message": "같은 Idempotency-Key 를 다른 요청에 사용할 수 없어요.",
+                  "statusCode": 409
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "현재 상태에서 처리할 수 없거나 멱등키 충돌이 있어요."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "잠시 후 다시 시도해 주세요.",
+                  "statusCode": 429
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "호출 한도를 초과했어요."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "INTERNAL_ERROR",
+                  "message": "요청을 처리하는 중 오류가 발생했어요.",
+                  "statusCode": 500
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "요청을 처리하는 중 오류가 발생했어요."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "권한 상세 조회",
+        "tags": [
+          "권한"
+        ],
+        "x-payri-error-codes": [
+          "API_KEY_INVALID",
+          "API_KEY_IP_NOT_ALLOWED",
+          "API_KEY_SCOPE_MISSING",
+          "RATE_LIMITED",
+          "ENTITLEMENT_NOT_FOUND",
+          "INTERNAL_ERROR"
+        ],
+        "x-payri-mode-isolated": true,
+        "x-payri-request-example": {
+          "headers": {
+            "Authorization": "Bearer <API key>"
+          },
+          "method": "GET",
+          "url": "https://api.payri.kr/v1/entitlements/ent_sub_123"
+        },
+        "x-payri-response-example": {
+          "access": {
+            "export": true,
+            "projects": 10
+          },
+          "buyerEmail": "buyer@example.com",
+          "currentPeriodEnd": "2026-11-12T00:00:00.000Z",
+          "customerRef": "user_123",
+          "id": "ent_sub_123",
+          "mode": "test",
+          "planId": "plan_pro",
+          "productId": "prod_123",
+          "source": {
+            "id": "sub_123",
+            "type": "subscription"
+          },
+          "status": "active",
+          "updatedAt": "2026-10-15T00:00:00.000Z",
+          "validUntil": "2026-11-15T00:00:00.000Z"
+        },
+        "x-payri-scope": [
+          "entitlements:read"
         ]
       }
     },
@@ -5158,9 +5919,7 @@
               "enum": [
                 "active",
                 "expired",
-                "revoked",
-                "pending",
-                "failed"
+                "revoked"
               ],
               "example": "active",
               "type": "string"
@@ -6301,6 +7060,16 @@
             }
           },
           {
+            "description": "셀러 서비스의 고객 ID로 주문을 좁혀요.",
+            "in": "query",
+            "name": "customerRef",
+            "required": false,
+            "schema": {
+              "example": "user_123",
+              "type": "string"
+            }
+          },
+          {
             "description": "주문 상태로 결과를 좁혀요.",
             "in": "query",
             "name": "status",
@@ -6376,6 +7145,7 @@
                       "coupon": null,
                       "createdAt": "2026-10-15T00:00:00.000Z",
                       "currency": "KRW",
+                      "customerRef": "user_123",
                       "id": "ord_123",
                       "metadata": {
                         "campaign": "fall"
@@ -6550,7 +7320,7 @@
             "Authorization": "Bearer <API key>"
           },
           "method": "GET",
-          "url": "https://api.payri.kr/v1/orders?page=1&limit=20&status=paid"
+          "url": "https://api.payri.kr/v1/orders?page=1&limit=20&status=paid&customerRef=user_123"
         },
         "x-payri-response-example": {
           "data": [
@@ -6565,6 +7335,7 @@
               "coupon": null,
               "createdAt": "2026-10-15T00:00:00.000Z",
               "currency": "KRW",
+              "customerRef": "user_123",
               "id": "ord_123",
               "metadata": {
                 "campaign": "fall"
@@ -6626,6 +7397,7 @@
                   "coupon": null,
                   "createdAt": "2026-10-15T00:00:00.000Z",
                   "currency": "KRW",
+                  "customerRef": "user_123",
                   "id": "ord_123",
                   "metadata": {
                     "campaign": "fall"
@@ -6808,6 +7580,7 @@
           "coupon": null,
           "createdAt": "2026-10-15T00:00:00.000Z",
           "currency": "KRW",
+          "customerRef": "user_123",
           "id": "ord_123",
           "metadata": {
             "campaign": "fall"
@@ -6894,6 +7667,7 @@
                   "coupon": null,
                   "createdAt": "2026-10-15T00:00:00.000Z",
                   "currency": "KRW",
+                  "customerRef": "user_123",
                   "id": "ord_123",
                   "metadata": {
                     "campaign": "fall"
@@ -7100,6 +7874,7 @@
           "coupon": null,
           "createdAt": "2026-10-15T00:00:00.000Z",
           "currency": "KRW",
+          "customerRef": "user_123",
           "id": "ord_123",
           "metadata": {
             "campaign": "fall"
@@ -7430,7 +8205,11 @@
                       "listed": true,
                       "mode": "test",
                       "name": "디지털 가이드",
+                      "pastDueGraceHours": 72,
                       "pricing": {
+                        "access": {
+                          "downloads": 5
+                        },
                         "amount": 10000,
                         "currency": "KRW",
                         "interval": null,
@@ -7634,7 +8413,11 @@
               "listed": true,
               "mode": "test",
               "name": "디지털 가이드",
+              "pastDueGraceHours": 72,
               "pricing": {
+                "access": {
+                  "downloads": 5
+                },
                 "amount": 10000,
                 "currency": "KRW",
                 "interval": null,
@@ -7710,7 +8493,11 @@
                   "listed": true,
                   "mode": "test",
                   "name": "디지털 가이드",
+                  "pastDueGraceHours": 72,
                   "pricing": {
+                    "access": {
+                      "downloads": 5
+                    },
                     "amount": 10000,
                     "currency": "KRW",
                     "interval": null,
@@ -7907,7 +8694,11 @@
           "listed": true,
           "mode": "test",
           "name": "디지털 가이드",
+          "pastDueGraceHours": 72,
           "pricing": {
+            "access": {
+              "downloads": 5
+            },
             "amount": 10000,
             "currency": "KRW",
             "interval": null,
@@ -9393,6 +10184,16 @@
             }
           },
           {
+            "description": "셀러 서비스의 고객 ID로 구독을 좁혀요.",
+            "in": "query",
+            "name": "customerRef",
+            "required": false,
+            "schema": {
+              "example": "user_123",
+              "type": "string"
+            }
+          },
+          {
             "description": "구독의 공개 상태로 결과를 좁혀요. 결제가 밀린 채 해지를 예약한 구독도 past_due 로 조회돼요.",
             "in": "query",
             "name": "status",
@@ -9430,14 +10231,17 @@
                       "buyerEmail": "buyer@example.com",
                       "buyerName": "홍길동",
                       "cancelAtPeriodEnd": false,
+                      "continuableFrom": null,
                       "currency": "KRW",
                       "currentPeriodEnd": "2026-11-01T00:00:00.000Z",
                       "currentPeriodStart": "2026-10-01T00:00:00.000Z",
+                      "customerRef": "user_123",
                       "endReason": null,
                       "endedAt": null,
                       "history": [],
                       "id": "sub_123",
                       "mode": "test",
+                      "passSource": null,
                       "pastDueSince": null,
                       "pendingPriceChange": null,
                       "planId": "plan_basic",
@@ -9614,7 +10418,7 @@
             "Authorization": "Bearer <API key>"
           },
           "method": "GET",
-          "url": "https://api.payri.kr/v1/subscriptions?page=1&limit=20&status=active"
+          "url": "https://api.payri.kr/v1/subscriptions?page=1&limit=20&status=active&customerRef=user_123"
         },
         "x-payri-response-example": {
           "data": [
@@ -9624,14 +10428,17 @@
               "buyerEmail": "buyer@example.com",
               "buyerName": "홍길동",
               "cancelAtPeriodEnd": false,
+              "continuableFrom": null,
               "currency": "KRW",
               "currentPeriodEnd": "2026-11-01T00:00:00.000Z",
               "currentPeriodStart": "2026-10-01T00:00:00.000Z",
+              "customerRef": "user_123",
               "endReason": null,
               "endedAt": null,
               "history": [],
               "id": "sub_123",
               "mode": "test",
+              "passSource": null,
               "pastDueSince": null,
               "pendingPriceChange": null,
               "planId": "plan_basic",
@@ -9690,14 +10497,17 @@
                   "buyerEmail": "buyer@example.com",
                   "buyerName": "홍길동",
                   "cancelAtPeriodEnd": false,
+                  "continuableFrom": null,
                   "currency": "KRW",
                   "currentPeriodEnd": "2026-11-01T00:00:00.000Z",
                   "currentPeriodStart": "2026-10-01T00:00:00.000Z",
+                  "customerRef": "user_123",
                   "endReason": null,
                   "endedAt": null,
                   "history": [],
                   "id": "sub_123",
                   "mode": "test",
+                  "passSource": null,
                   "pastDueSince": null,
                   "pendingPriceChange": null,
                   "planId": "plan_basic",
@@ -9877,14 +10687,17 @@
           "buyerEmail": "buyer@example.com",
           "buyerName": "홍길동",
           "cancelAtPeriodEnd": false,
+          "continuableFrom": null,
           "currency": "KRW",
           "currentPeriodEnd": "2026-11-01T00:00:00.000Z",
           "currentPeriodStart": "2026-10-01T00:00:00.000Z",
+          "customerRef": "user_123",
           "endReason": null,
           "endedAt": null,
           "history": [],
           "id": "sub_123",
           "mode": "test",
+          "passSource": null,
           "pastDueSince": null,
           "pendingPriceChange": null,
           "planId": "plan_basic",
@@ -9973,14 +10786,17 @@
                     "buyerEmail": "buyer@example.com",
                     "buyerName": "홍길동",
                     "cancelAtPeriodEnd": true,
+                    "continuableFrom": null,
                     "currency": "KRW",
                     "currentPeriodEnd": "2026-11-01T00:00:00.000Z",
                     "currentPeriodStart": "2026-10-01T00:00:00.000Z",
+                    "customerRef": "user_123",
                     "endReason": null,
                     "endedAt": null,
                     "history": [],
                     "id": "sub_123",
                     "mode": "test",
+                    "passSource": null,
                     "pastDueSince": null,
                     "pendingPriceChange": null,
                     "planId": "plan_basic",
@@ -10189,14 +11005,17 @@
             "buyerEmail": "buyer@example.com",
             "buyerName": "홍길동",
             "cancelAtPeriodEnd": true,
+            "continuableFrom": null,
             "currency": "KRW",
             "currentPeriodEnd": "2026-11-01T00:00:00.000Z",
             "currentPeriodStart": "2026-10-01T00:00:00.000Z",
+            "customerRef": "user_123",
             "endReason": null,
             "endedAt": null,
             "history": [],
             "id": "sub_123",
             "mode": "test",
+            "passSource": null,
             "pastDueSince": null,
             "pendingPriceChange": null,
             "planId": "plan_basic",
@@ -10482,10 +11301,10 @@
   ],
   "tags": [],
   "webhooks": {
-    "license.issue": {
+    "entitlement.updated": {
       "post": {
-        "description": "판매자가 발급한 라이선스 키가 필요한 상품의 결제 뒤 동기 발급을 요청해요. 응답 처리가 5회 모두 실패하면 라이선스 상태를 failed로 바꿔요. 본문과 data의 mode는 test 또는 live예요.",
-        "operationId": "webhook_license_issue",
+        "description": "구독 또는 구독에 묶이지 않은 단건 주문의 권한이 바뀌면 보내요. 본문과 data의 mode는 test 또는 live예요.",
+        "operationId": "webhook_entitlement_updated",
         "parameters": [
           {
             "description": "이벤트 ID예요. 본문 id와 같고 재시도에도 유지돼요.",
@@ -10523,81 +11342,89 @@
             "application/json": {
               "examples": {
                 "default": {
-                  "summary": "license.issue 이벤트 예시",
+                  "summary": "entitlement.updated 이벤트 예시",
                   "value": {
                     "createdAt": "2026-10-15T00:00:00.000Z",
                     "data": {
-                      "buyer": {
-                        "email": "buyer@example.com",
-                        "name": "홍길동"
+                      "access": {
+                        "export": true,
+                        "projects": 10
                       },
-                      "expiresAt": null,
-                      "interval": null,
-                      "licenseId": "lic_123",
-                      "maxActivations": null,
+                      "buyerEmail": "buyer@example.com",
+                      "currentPeriodEnd": "2026-11-12T00:00:00.000Z",
+                      "customerRef": "user_123",
+                      "id": "ent_sub_123",
                       "mode": "test",
-                      "orderId": "ord_123",
-                      "planId": null,
-                      "productId": "prod_123"
+                      "planId": "plan_pro",
+                      "productId": "prod_123",
+                      "source": {
+                        "id": "sub_123",
+                        "type": "subscription"
+                      },
+                      "status": "active",
+                      "updatedAt": "2026-10-15T00:00:00.000Z",
+                      "validUntil": "2026-11-15T00:00:00.000Z"
                     },
                     "id": "evt_123",
                     "mode": "test",
-                    "type": "license.issue"
+                    "type": "entitlement.updated"
                   }
                 }
               },
               "schema": {
-                "$ref": "#/components/schemas/V1WebhookEnvelope_license_issue"
+                "$ref": "#/components/schemas/V1WebhookEnvelope_entitlement_updated"
               }
             }
           },
           "required": true
         },
         "responses": {
-          "200": {
+          "2XX": {
             "content": {
               "application/json": {
                 "example": {
-                  "expiresAt": "2027-10-15T00:00:00.000Z",
-                  "key": "VENDOR-12345-ABCDE",
-                  "maxActivations": 3
+                  "received": true
                 },
                 "schema": {
-                  "$ref": "#/components/schemas/V1LicenseIssueResponse"
+                  "type": "object"
                 }
               }
             },
-            "description": "라이선스 키를 동기 응답으로 전달해요."
+            "description": "이벤트를 수신했어요."
           }
         },
         "security": [],
-        "summary": "license.issue",
+        "summary": "entitlement.updated",
         "x-payri-error-codes": [],
         "x-payri-mode-isolated": true,
         "x-payri-request-example": {
           "createdAt": "2026-10-15T00:00:00.000Z",
           "data": {
-            "buyer": {
-              "email": "buyer@example.com",
-              "name": "홍길동"
+            "access": {
+              "export": true,
+              "projects": 10
             },
-            "expiresAt": null,
-            "interval": null,
-            "licenseId": "lic_123",
-            "maxActivations": null,
+            "buyerEmail": "buyer@example.com",
+            "currentPeriodEnd": "2026-11-12T00:00:00.000Z",
+            "customerRef": "user_123",
+            "id": "ent_sub_123",
             "mode": "test",
-            "orderId": "ord_123",
-            "planId": null,
-            "productId": "prod_123"
+            "planId": "plan_pro",
+            "productId": "prod_123",
+            "source": {
+              "id": "sub_123",
+              "type": "subscription"
+            },
+            "status": "active",
+            "updatedAt": "2026-10-15T00:00:00.000Z",
+            "validUntil": "2026-11-15T00:00:00.000Z"
           },
           "id": "evt_123",
           "mode": "test",
-          "type": "license.issue"
+          "type": "entitlement.updated"
         },
         "x-payri-response-example": {
-          "expiresAt": "2027-10-15T00:00:00.000Z",
-          "key": "VENDOR-12345-ABCDE",
-          "maxActivations": 3
+          "received": true
         },
         "x-payri-scope": []
       }
@@ -10657,6 +11484,7 @@
                       "coupon": null,
                       "createdAt": "2026-10-15T00:00:00.000Z",
                       "currency": "KRW",
+                      "customerRef": "user_123",
                       "id": "ord_123",
                       "metadata": {
                         "campaign": "fall"
@@ -10722,6 +11550,7 @@
             "coupon": null,
             "createdAt": "2026-10-15T00:00:00.000Z",
             "currency": "KRW",
+            "customerRef": "user_123",
             "id": "ord_123",
             "metadata": {
               "campaign": "fall"
@@ -10807,6 +11636,7 @@
                       "coupon": null,
                       "createdAt": "2026-10-15T00:00:00.000Z",
                       "currency": "KRW",
+                      "customerRef": "user_123",
                       "id": "ord_123",
                       "metadata": {
                         "campaign": "fall"
@@ -10886,6 +11716,7 @@
             "coupon": null,
             "createdAt": "2026-10-15T00:00:00.000Z",
             "currency": "KRW",
+            "customerRef": "user_123",
             "id": "ord_123",
             "metadata": {
               "campaign": "fall"
@@ -10923,6 +11754,116 @@
           "id": "evt_123",
           "mode": "test",
           "type": "order.refunded"
+        },
+        "x-payri-response-example": {
+          "received": true
+        },
+        "x-payri-scope": []
+      }
+    },
+    "plan.updated": {
+      "post": {
+        "description": "상품의 권한 범위 JSON 또는 결제 실패 유예 시간이 바뀌면 플랜별로 보내요. 본문과 data의 mode는 test 또는 live예요.",
+        "operationId": "webhook_plan_updated",
+        "parameters": [
+          {
+            "description": "이벤트 ID예요. 본문 id와 같고 재시도에도 유지돼요.",
+            "in": "header",
+            "name": "webhook-id",
+            "required": true,
+            "schema": {
+              "example": "evt_123",
+              "type": "string"
+            }
+          },
+          {
+            "description": "서명 시각을 초 단위 문자열로 전달해요.",
+            "in": "header",
+            "name": "webhook-timestamp",
+            "required": true,
+            "schema": {
+              "example": "1792022400",
+              "type": "string"
+            }
+          },
+          {
+            "description": "HMAC-SHA256 v1 서명 목록이에요.",
+            "in": "header",
+            "name": "webhook-signature",
+            "required": true,
+            "schema": {
+              "example": "v1,base64...",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "default": {
+                  "summary": "plan.updated 이벤트 예시",
+                  "value": {
+                    "createdAt": "2026-10-15T00:00:00.000Z",
+                    "data": {
+                      "access": {
+                        "export": true,
+                        "projects": 10
+                      },
+                      "mode": "test",
+                      "pastDueGraceHours": 72,
+                      "planId": "plan_pro",
+                      "productId": "prod_123",
+                      "updatedAt": "2026-10-15T00:00:00.000Z"
+                    },
+                    "id": "evt_123",
+                    "mode": "test",
+                    "type": "plan.updated"
+                  }
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/V1WebhookEnvelope_plan_updated"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "2XX": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "received": true
+                },
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "이벤트를 수신했어요."
+          }
+        },
+        "security": [],
+        "summary": "plan.updated",
+        "x-payri-error-codes": [],
+        "x-payri-mode-isolated": true,
+        "x-payri-request-example": {
+          "createdAt": "2026-10-15T00:00:00.000Z",
+          "data": {
+            "access": {
+              "export": true,
+              "projects": 10
+            },
+            "mode": "test",
+            "pastDueGraceHours": 72,
+            "planId": "plan_pro",
+            "productId": "prod_123",
+            "updatedAt": "2026-10-15T00:00:00.000Z"
+          },
+          "id": "evt_123",
+          "mode": "test",
+          "type": "plan.updated"
         },
         "x-payri-response-example": {
           "received": true
@@ -11769,14 +12710,17 @@
                         "prorationAmount": null,
                         "to": null
                       },
+                      "continuableFrom": null,
                       "currency": "KRW",
                       "currentPeriodEnd": "2026-11-01T00:00:00.000Z",
                       "currentPeriodStart": "2026-10-01T00:00:00.000Z",
+                      "customerRef": "user_123",
                       "endReason": null,
                       "endedAt": null,
                       "history": [],
                       "id": "sub_123",
                       "mode": "test",
+                      "passSource": null,
                       "pastDueSince": null,
                       "pendingPriceChange": null,
                       "planId": "plan_basic",
@@ -11850,14 +12794,17 @@
               "prorationAmount": null,
               "to": null
             },
+            "continuableFrom": null,
             "currency": "KRW",
             "currentPeriodEnd": "2026-11-01T00:00:00.000Z",
             "currentPeriodStart": "2026-10-01T00:00:00.000Z",
+            "customerRef": "user_123",
             "endReason": null,
             "endedAt": null,
             "history": [],
             "id": "sub_123",
             "mode": "test",
+            "passSource": null,
             "pastDueSince": null,
             "pendingPriceChange": null,
             "planId": "plan_basic",
@@ -11940,14 +12887,17 @@
                       "buyerEmail": "buyer@example.com",
                       "buyerName": "홍길동",
                       "cancelAtPeriodEnd": false,
+                      "continuableFrom": null,
                       "currency": "KRW",
                       "currentPeriodEnd": "2026-11-01T00:00:00.000Z",
                       "currentPeriodStart": "2026-10-01T00:00:00.000Z",
+                      "customerRef": "user_123",
                       "endReason": "refunded",
                       "endedAt": "2026-10-15T00:02:00.000Z",
                       "history": [],
                       "id": "sub_123",
                       "mode": "test",
+                      "passSource": null,
                       "pastDueSince": null,
                       "pendingPriceChange": null,
                       "planId": "plan_basic",
@@ -12011,14 +12961,17 @@
             "buyerEmail": "buyer@example.com",
             "buyerName": "홍길동",
             "cancelAtPeriodEnd": false,
+            "continuableFrom": null,
             "currency": "KRW",
             "currentPeriodEnd": "2026-11-01T00:00:00.000Z",
             "currentPeriodStart": "2026-10-01T00:00:00.000Z",
+            "customerRef": "user_123",
             "endReason": "refunded",
             "endedAt": "2026-10-15T00:02:00.000Z",
             "history": [],
             "id": "sub_123",
             "mode": "test",
+            "passSource": null,
             "pastDueSince": null,
             "pendingPriceChange": null,
             "planId": "plan_basic",
@@ -12103,14 +13056,17 @@
                       "buyerEmail": "buyer@example.com",
                       "buyerName": "홍길동",
                       "cancelAtPeriodEnd": false,
+                      "continuableFrom": null,
                       "currency": "KRW",
                       "currentPeriodEnd": "2026-11-01T00:00:00.000Z",
                       "currentPeriodStart": "2026-10-01T00:00:00.000Z",
+                      "customerRef": "user_123",
                       "endReason": null,
                       "endedAt": null,
                       "history": [],
                       "id": "sub_123",
                       "mode": "test",
+                      "passSource": null,
                       "pastDueSince": "2026-10-15T00:02:00.000Z",
                       "pendingPriceChange": null,
                       "planId": "plan_basic",
@@ -12174,14 +13130,17 @@
             "buyerEmail": "buyer@example.com",
             "buyerName": "홍길동",
             "cancelAtPeriodEnd": false,
+            "continuableFrom": null,
             "currency": "KRW",
             "currentPeriodEnd": "2026-11-01T00:00:00.000Z",
             "currentPeriodStart": "2026-10-01T00:00:00.000Z",
+            "customerRef": "user_123",
             "endReason": null,
             "endedAt": null,
             "history": [],
             "id": "sub_123",
             "mode": "test",
+            "passSource": null,
             "pastDueSince": "2026-10-15T00:02:00.000Z",
             "pendingPriceChange": null,
             "planId": "plan_basic",
@@ -12281,14 +13240,17 @@
                           "planId": "plan_pro"
                         }
                       },
+                      "continuableFrom": null,
                       "currency": "KRW",
                       "currentPeriodEnd": "2026-11-01T00:00:00.000Z",
                       "currentPeriodStart": "2026-10-01T00:00:00.000Z",
+                      "customerRef": "user_123",
                       "endReason": null,
                       "endedAt": null,
                       "history": [],
                       "id": "sub_123",
                       "mode": "test",
+                      "passSource": null,
                       "pastDueSince": null,
                       "pendingPriceChange": null,
                       "planId": "plan_pro",
@@ -12368,14 +13330,17 @@
                 "planId": "plan_pro"
               }
             },
+            "continuableFrom": null,
             "currency": "KRW",
             "currentPeriodEnd": "2026-11-01T00:00:00.000Z",
             "currentPeriodStart": "2026-10-01T00:00:00.000Z",
+            "customerRef": "user_123",
             "endReason": null,
             "endedAt": null,
             "history": [],
             "id": "sub_123",
             "mode": "test",
+            "passSource": null,
             "pastDueSince": null,
             "pendingPriceChange": null,
             "planId": "plan_pro",
@@ -12550,6 +13515,10 @@
       "message": "요청을 현재 상태에서 처리할 수 없어요.",
       "status": 409
     },
+    "ENTITLEMENT_NOT_FOUND": {
+      "message": "요청한 리소스를 찾을 수 없어요.",
+      "status": 404
+    },
     "IDEMPOTENCY_IN_PROGRESS": {
       "message": "요청을 현재 상태에서 처리할 수 없어요.",
       "status": 409
@@ -12677,6 +13646,10 @@
       "message": "요청을 현재 상태에서 처리할 수 없어요.",
       "status": 409
     },
+    "SUBSCRIPTION_ALREADY_ACTIVE": {
+      "message": "요청을 현재 상태에서 처리할 수 없어요.",
+      "status": 409
+    },
     "SUBSCRIPTION_NOT_FOUND": {
       "message": "요청한 리소스를 찾을 수 없어요.",
       "status": 404
@@ -12692,6 +13665,10 @@
     "SUBSCRIPTION_REFUND_SETTLED": {
       "message": "요청을 현재 상태에서 처리할 수 없어요.",
       "status": 409
+    },
+    "TRIAL_SUBSCRIPTION_ONLY": {
+      "message": "요청 필드를 확인해 주세요.",
+      "status": 400
     },
     "VALIDATION_FAILED": {
       "generic": true,

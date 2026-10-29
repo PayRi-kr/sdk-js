@@ -10,6 +10,9 @@ export type SubscriptionStatus = Subscription['status'];
 /** 구독 종료 사유입니다. */
 export type SubscriptionEndReason = NonNullable<Subscription['endReason']>;
 
+/** 구독 1회권 출처입니다. */
+export type SubscriptionPassSource = NonNullable<Subscription['passSource']>;
+
 /** 구독 요금제 상태입니다. */
 export type SubscriptionPlanState = components['schemas']['V1PlanInterval'];
 

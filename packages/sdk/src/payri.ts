@@ -3,6 +3,7 @@ import { HttpClient, type PostRequestOptions, type RequestOptions } from './inte
 import { DEFAULT_BASE_URL } from './internal/constants.js';
 import type { FetchLike } from './internal/runtime.js';
 import { Checkout } from './resources/checkout.js';
+import { Entitlements } from './resources/entitlements.js';
 import { Licenses } from './resources/licenses.js';
 import { Orders } from './resources/orders.js';
 import { PortalSessions } from './resources/portal-sessions.js';
@@ -33,6 +34,7 @@ export class Payri {
   readonly portalSessions: PortalSessions;
   readonly refundRequests: RefundRequests;
   readonly licenses: Licenses;
+  readonly entitlements: Entitlements;
   private readonly http: HttpClient;
 
   constructor(options: PayriOptions) {
@@ -61,6 +63,7 @@ export class Payri {
     this.portalSessions = new PortalSessions(this.http);
     this.refundRequests = new RefundRequests(this.http);
     this.licenses = new Licenses(this.http);
+    this.entitlements = new Entitlements(this.http);
   }
 
   /** SDK에서 제공하지 않는 API를 같은 인증과 오류 처리로 호출합니다. */

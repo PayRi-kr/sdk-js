@@ -11,6 +11,7 @@ export type PayriKnownErrorCode =
   | "CHECKOUT_SESSION_NOT_FOUND"
   | "CHECKOUT_URL_INVALID"
   | "ENDED"
+  | "ENTITLEMENT_NOT_FOUND"
   | "IDEMPOTENCY_IN_PROGRESS"
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "INTERNAL_ERROR"
@@ -42,15 +43,18 @@ export type PayriKnownErrorCode =
   | "REFUND_STATUTORY_LOCKED"
   | "RETURN_URL_NOT_ALLOWED"
   | "SOLD_OUT"
+  | "SUBSCRIPTION_ALREADY_ACTIVE"
   | "SUBSCRIPTION_NOT_FOUND"
   | "SUBSCRIPTION_REFUND_AMOUNT_INVALID"
   | "SUBSCRIPTION_REFUND_NONE_LEFT"
   | "SUBSCRIPTION_REFUND_SETTLED"
+  | "TRIAL_SUBSCRIPTION_ONLY"
   | "VALIDATION_FAILED";
 
 export type ApiKeyScope =
   | "checkout:read"
   | "checkout:write"
+  | "entitlements:read"
   | "licenses:read"
   | "orders:read"
   | "products:read"
