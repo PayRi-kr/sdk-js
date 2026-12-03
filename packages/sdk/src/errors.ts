@@ -1,8 +1,37 @@
 import type { ApiKeyScope } from './types/common.js';
 import type { components } from './generated/v1.js';
-import type { PayriKnownErrorCode } from './generated/spec-extensions.js';
+import type { PayriErrorDetailsByCode as GeneratedPayriErrorDetailsByCode, PayriKnownErrorCode } from './generated/spec-extensions.js';
 
 export type { PayriKnownErrorCode } from './generated/spec-extensions.js';
+
+/** 오류 코드별 details 형태입니다. `code`를 확인한 뒤 `details`를 해당 타입으로 단언해 주세요. */
+export interface PayriErrorDetailsByCode extends GeneratedPayriErrorDetailsByCode {
+  /** 필드별 검증 문제입니다. */
+  VALIDATION_FAILED: ValidationErrorDetails;
+  /** 요청에 필요한 API 키 권한입니다. */
+  API_KEY_SCOPE_MISSING: ScopeMissingErrorDetails;
+}
+
+/** CREDIT_INSUFFICIENT 오류의 details 형태입니다. */
+export type CreditInsufficientErrorDetails = PayriErrorDetailsByCode['CREDIT_INSUFFICIENT'];
+
+/** CREDIT_DEBIT_DUPLICATE_REFERENCE 오류의 details 형태입니다. */
+export type CreditDebitDuplicateReferenceErrorDetails = PayriErrorDetailsByCode['CREDIT_DEBIT_DUPLICATE_REFERENCE'];
+
+/** CREDIT_LIMIT_EXCEEDED 오류의 details 형태입니다. */
+export type CreditLimitExceededErrorDetails = PayriErrorDetailsByCode['CREDIT_LIMIT_EXCEEDED'];
+
+/** CREDIT_REFUND_AMOUNT_MISMATCH 오류의 details 형태입니다. */
+export type CreditRefundAmountMismatchErrorDetails = PayriErrorDetailsByCode['CREDIT_REFUND_AMOUNT_MISMATCH'];
+
+/** CREDIT_PRICING_INVALID 오류의 details 형태입니다. */
+export type CreditPricingInvalidErrorDetails = PayriErrorDetailsByCode['CREDIT_PRICING_INVALID'];
+
+/** CREDIT_DEBIT_INVALID 오류의 details 형태입니다. */
+export type CreditDebitInvalidErrorDetails = PayriErrorDetailsByCode['CREDIT_DEBIT_INVALID'];
+
+/** CREDIT_FREE_INSUFFICIENT 오류의 details 형태입니다. */
+export type CreditFreeInsufficientErrorDetails = PayriErrorDetailsByCode['CREDIT_FREE_INSUFFICIENT'];
 
 /** PayRi SDK의 모든 오류 기반 클래스입니다. */
 export class PayriError extends Error {
@@ -12,6 +41,7 @@ export class PayriError extends Error {
   }
 }
 
+/** API 오류 코드입니다. `PayriKnownErrorCode` 밖의 문자열도 올 수 있습니다. */
 export type PayriErrorCode = PayriKnownErrorCode | (string & {});
 
 /** API 오류 응답의 세부 정보입니다. */
@@ -30,10 +60,15 @@ export type ScopeMissingErrorDetails = Omit<Extract<ApiErrorDetails, { required:
 
 /** HTTP API 오류 응답을 나타냅니다. */
 export class PayriApiError extends PayriError {
+  /** HTTP 상태 코드입니다. */
   readonly status: number;
+  /** 오류 코드이며 응답에 없으면 `UNKNOWN_ERROR`입니다. */
   readonly code: PayriErrorCode;
+  /** 오류 세부 정보이며 `code`를 확인한 뒤 `PayriErrorDetailsByCode`의 해당 타입으로 단언해 주세요. 없으면 `null`입니다. */
   readonly details: unknown;
+  /** 응답의 `X-Request-Id` 헤더 값이며 문의할 때 이 값을 알려 주세요. 헤더가 없으면 `null`입니다. */
   readonly requestId: string | null;
+  /** 오류 응답 본문이며 JSON이 아니면 문자열입니다. */
   readonly body: unknown;
 
   constructor(
@@ -60,6 +95,7 @@ export class PayriAuthError extends PayriApiError {}
 
 /** 요청 제한 응답과 재시도 대기 시간을 나타냅니다. */
 export class PayriRateLimitError extends PayriApiError {
+  /** `Retry-After` 헤더의 초 값이며 없으면 `null`입니다. */
   readonly retryAfterSeconds: number | null;
 
   constructor(
@@ -74,6 +110,7 @@ export class PayriRateLimitError extends PayriApiError {
 
 /** 네트워크 실패 또는 요청 시간 초과를 나타냅니다. */
 export class PayriConnectionError extends PayriError {
+  /** 원래 발생한 오류입니다. */
   readonly cause?: unknown;
 
   constructor(message: string, cause?: unknown) {
@@ -82,6 +119,7 @@ export class PayriConnectionError extends PayriError {
   }
 }
 
+/** 웹훅 검증 실패 사유입니다. */
 export type WebhookVerificationFailureReason =
   | 'MISSING_REQUIRED_HEADERS'
   | 'NO_MATCHING_SIGNATURE'
@@ -103,14 +141,16 @@ const WEBHOOK_MESSAGES: Record<WebhookVerificationFailureReason, string> = {
 
 /** 웹훅 서명 검증 실패 사유를 나타냅니다. */
 export class PayriWebhookError extends PayriError {
+  /** 검증 실패 사유입니다. */
   readonly reason: WebhookVerificationFailureReason;
 
-  constructor(reason: WebhookVerificationFailureReason) {
-    super(WEBHOOK_MESSAGES[reason]);
+  constructor(reason: WebhookVerificationFailureReason, message?: string) {
+    super(message ?? WEBHOOK_MESSAGES[reason]);
     this.reason = reason;
   }
 }
 
+/** 라이선스 응답 서명 검증 실패 사유입니다. */
 export type PayriLicenseSignatureFailureReason =
   | 'MISSING_SIGNATURE'
   | 'UNKNOWN_KEY_ID'
@@ -130,6 +170,7 @@ const LICENSE_SIGNATURE_MESSAGES: Record<PayriLicenseSignatureFailureReason, str
 
 /** 라이선스 응답 서명 또는 응답 무결성 검증 실패를 나타냅니다. */
 export class PayriLicenseSignatureError extends PayriError {
+  /** 검증 실패 사유입니다. */
   readonly reason: PayriLicenseSignatureFailureReason;
 
   constructor(reason: PayriLicenseSignatureFailureReason) {

@@ -1,4 +1,6 @@
 export * from './common.js';
+export * from './credits.js';
+export * from './customers.js';
 export * from './products.js';
 export * from './checkout.js';
 export * from './orders.js';
@@ -7,4 +9,6 @@ export * from './portal-sessions.js';
 export * from './refund-requests.js';
 export * from './licenses.js';
 export * from './entitlements.js';
+export * from './identity-verifications.js';
+export * from './phone-verifications.js';
 export * from './webhooks.js';

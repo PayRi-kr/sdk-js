@@ -166,10 +166,78 @@ describe('Payri HTTP client', () => {
     expect(calls).toHaveLength(2);
   });
 
+  it('caps the total retry wait across 60-second Retry-After responses', async () => {
+    vi.useFakeTimers();
+    const { fetch, calls } = fakeFetch(() => jsonResponse({ code: 'RATE_LIMITED' }, 429, { 'Retry-After': '60' }));
+    const request = new Payri({ apiKey: TEST_API_KEY, fetch, maxRetries: 2 }).orders.list();
+    const rejected = expect(request).rejects.toBeInstanceOf(PayriRateLimitError);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(calls).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(60_000);
+    await rejected;
+    expect(calls).toHaveLength(2);
+  });
+
+  it('allows retry waits that add up to exactly 60 seconds', async () => {
+    vi.useFakeTimers();
+    const { fetch, calls } = fakeFetch((_, index) => index < 2
+      ? jsonResponse({ code: 'RATE_LIMITED' }, 429, { 'Retry-After': '30' })
+      : jsonResponse({ ok: true }));
+    const request = new Payri({ apiKey: TEST_API_KEY, fetch, maxRetries: 2 }).orders.list();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(calls).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(calls).toHaveLength(2);
+    await vi.advanceTimersByTimeAsync(30_000);
+    await expect(request).resolves.toEqual({ ok: true });
+    expect(calls).toHaveLength(3);
+  });
+
+  it('caps retry waits for IDEMPOTENCY_IN_PROGRESS responses', async () => {
+    vi.useFakeTimers();
+    const { fetch, calls } = fakeFetch(() => jsonResponse(
+      { code: 'IDEMPOTENCY_IN_PROGRESS' }, 409, { 'Retry-After': '45' },
+    ));
+    const request = new Payri({ apiKey: TEST_API_KEY, fetch, maxRetries: 2 })
+      .orders.refund('ord_1', undefined, { idempotencyKey: 'shared-key' });
+    const rejected = expect(request).rejects.toMatchObject({ status: 409, code: 'IDEMPOTENCY_IN_PROGRESS' });
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(calls).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(45_000);
+    await rejected;
+    expect(calls).toHaveLength(2);
+  });
+
   it('honors maxRetries 0', async () => {
     const { fetch, calls } = fakeFetch(() => jsonResponse({}, 500));
     await expect(new Payri({ apiKey: TEST_API_KEY, fetch, maxRetries: 0 }).orders.list())
       .rejects.toBeInstanceOf(PayriApiError);
+    expect(calls).toHaveLength(1);
+  });
+
+  it('does not retry CREDIT_INSUFFICIENT and preserves its API error details', async () => {
+    const { fetch, calls } = fakeFetch(() => jsonResponse({
+      statusCode: 402,
+      code: 'CREDIT_INSUFFICIENT',
+      message: '크레딧 잔액이 부족합니다.',
+      details: { available: 3 },
+    }, 402));
+    const error = await new Payri({ apiKey: TEST_API_KEY, fetch, maxRetries: 2 }).credits.debits.create({
+      productId: 'prod_123',
+      customerRef: 'user_123',
+      credits: 10,
+    }).catch((value: unknown) => value);
+
+    expect(error).toBeInstanceOf(PayriApiError);
+    expect(error).not.toBeInstanceOf(PayriAuthError);
+    expect(error).toMatchObject({
+      status: 402,
+      code: 'CREDIT_INSUFFICIENT',
+      details: { available: 3 },
+    });
     expect(calls).toHaveLength(1);
   });
 
@@ -286,11 +354,13 @@ describe('Payri HTTP client', () => {
     await payri.checkout.sessions.retrieve('cs/a');
     await payri.orders.list({ page: 1, limit: 5, buyerEmail: 'a@b.test', status: 'paid', productId: 'prod_1', checkoutSessionId: 'cs_1', createdFrom: new Date('2026-01-01T00:00:00.000Z'), createdTo: new Date('2026-01-02T00:00:00.000Z') });
     await payri.orders.retrieve('ord/a');
+    await payri.orders.refundPreview('ord/a');
     await payri.orders.refund('ord/a', { amount: 500, reason: 'reason' }, { idempotencyKey: 'refund-key' });
     await payri.subscriptions.list({ page: 2, limit: 10, buyerEmail: 'a@b.test', status: 'active', productId: 'prod_1' });
     await payri.subscriptions.retrieve('sub/a');
     await payri.subscriptions.cancelPreview('sub/a');
     await payri.subscriptions.cancel('sub/a', { timing: 'period_end', reason: 'requested' }, { idempotencyKey: 'cancel-key' });
+    await payri.subscriptions.resume('sub/a', { idempotencyKey: 'resume-key' });
     await payri.portalSessions.create({ subscriptionId: 'sub_1' }, { idempotencyKey: 'portal-key' });
     await payri.refundRequests.list({ orderId: 'ord_1' });
     await payri.refundRequests.retrieve('rr/a');
@@ -307,11 +377,13 @@ describe('Payri HTTP client', () => {
       'GET /v1/checkout/sessions/cs%2Fa',
       'GET /v1/orders?page=1&limit=5&buyerEmail=a%40b.test&status=paid&productId=prod_1&checkoutSessionId=cs_1&createdFrom=2026-01-01T00%3A00%3A00.000Z&createdTo=2026-01-02T00%3A00%3A00.000Z',
       'GET /v1/orders/ord%2Fa',
+      'GET /v1/orders/ord%2Fa/refund-preview',
       'POST /v1/orders/ord%2Fa/refund',
       'GET /v1/subscriptions?page=2&limit=10&buyerEmail=a%40b.test&status=active&productId=prod_1',
       'GET /v1/subscriptions/sub%2Fa',
       'GET /v1/subscriptions/sub%2Fa/cancel-preview',
       'POST /v1/subscriptions/sub%2Fa/cancel',
+      'POST /v1/subscriptions/sub%2Fa/resume',
       'POST /v1/portal-sessions',
       'GET /v1/refund-requests?orderId=ord_1',
       'GET /v1/refund-requests/rr%2Fa',
@@ -322,11 +394,13 @@ describe('Payri HTTP client', () => {
       'GET /v1/licenses/lic%2Fa',
     ]);
     expect(bodyOf(calls[2]!)).toEqual({ productId: 'prod_1', planId: 'plan_1', interval: 'monthly' });
-    expect(bodyOf(calls[6]!)).toEqual({ amount: 500, reason: 'reason' });
-    expect(bodyOf(calls[10]!)).toEqual({ timing: 'period_end', reason: 'requested' });
-    expect(bodyOf(calls[14]!)).toEqual({ amount: 50, acknowledgeMismatch: true });
-    expect(bodyOf(calls[15]!)).toEqual({ reason: 'no' });
-    expect(bodyOf(calls[16]!)).toEqual({ type: 'disputed', reason: 'check' });
+    expect(bodyOf(calls[7]!)).toEqual({ amount: 500, reason: 'reason' });
+    expect(bodyOf(calls[11]!)).toEqual({ timing: 'period_end', reason: 'requested' });
+    expect(bodyOf(calls[12]!)).toEqual({});
+    expect(new Headers(calls[12]!.init.headers).get('Idempotency-Key')).toBe('resume-key');
+    expect(bodyOf(calls[16]!)).toEqual({ amount: 50, acknowledgeMismatch: true });
+    expect(bodyOf(calls[17]!)).toEqual({ reason: 'no' });
+    expect(bodyOf(calls[18]!)).toEqual({ type: 'disputed', reason: 'check' });
     expect(calls.filter(({ init }) => init.method === 'POST').every(({ init }) => new Headers(init.headers).has('Idempotency-Key'))).toBe(true);
   });
 

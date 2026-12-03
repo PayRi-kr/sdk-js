@@ -39,6 +39,18 @@ export type PlanUpdatedData = components['schemas']['V1WebhookData_plan_updated'
 /** 웹훅 테스트 이벤트 data의 형태입니다. */
 export type WebhookTestData = components['schemas']['V1WebhookData_webhook_test'];
 
+/** verification.completed 웹훅 data입니다. */
+export type VerificationCompletedData = components['schemas']['V1WebhookData_verification_completed'];
+
+/** verification.failed 웹훅 data입니다. */
+export type VerificationFailedData = components['schemas']['V1WebhookData_verification_failed'];
+
+/** verification.completed 웹훅 이벤트입니다. */
+export type VerificationCompletedEvent = components['schemas']['V1WebhookEnvelope_verification_completed'];
+
+/** verification.failed 웹훅 이벤트입니다. */
+export type VerificationFailedEvent = components['schemas']['V1WebhookEnvelope_verification_failed'];
+
 /** 구독 관련 웹훅 이벤트 이름입니다. */
 export type SubscriptionEventType = Extract<PayriWebhookEventType, `subscription.${string}`>;
 
@@ -102,7 +114,9 @@ export type PayriWebhookEvent =
   | RefundWithdrawnEvent
   | EntitlementUpdatedEvent
   | PlanUpdatedEvent
-  | WebhookTestEvent;
+  | WebhookTestEvent
+  | VerificationCompletedEvent
+  | VerificationFailedEvent;
 
 /** SDK가 처리하는 웹훅 이벤트 이름입니다. */
 export type PayriWebhookEventType = PayriWebhookEvent['type'];

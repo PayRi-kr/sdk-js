@@ -10,27 +10,34 @@ import type { QueryValue } from '../types/common.js';
 
 export interface HttpClientOptions {
   baseUrl: string;
-  apiKey?: string;
-  fetch?: FetchLike;
-  timeoutMs?: number;
-  maxRetries?: number;
-  autoIdempotencyKey?: boolean;
-  onKeyDeprecated?: (expiresAt: string) => void;
+  apiKey?: string | undefined;
+  fetch?: FetchLike | undefined;
+  timeoutMs?: number | undefined;
+  maxRetries?: number | undefined;
+  autoIdempotencyKey?: boolean | undefined;
+  onKeyDeprecated?: ((expiresAt: string) => void) | undefined;
 }
 
 /** Payri.request()에 전달하는 요청 옵션입니다. */
 export interface RequestOptions {
+  /** HTTP 메서드입니다. */
   method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+  /** 기본 주소 뒤에 붙일 API 경로입니다. */
   path: string;
-  query?: Record<string, QueryValue>;
-  body?: unknown;
-  headers?: Record<string, string>;
-  idempotencyKey?: string;
+  /** 쿼리 값이며 `undefined`는 빠지고 `Date`는 ISO 문자열이 됩니다. */
+  query?: Record<string, QueryValue> | undefined;
+  /** JSON으로 보낼 본문입니다. */
+  body?: unknown | undefined;
+  /** 추가 헤더이며 `Authorization`·`Idempotency-Key`는 무시됩니다. */
+  headers?: Record<string, string> | undefined;
+  /** POST 요청의 멱등 키이며 생략하면 SDK가 만듭니다. */
+  idempotencyKey?: string | undefined;
 }
 
 /** POST 메서드의 멱등성 키 옵션입니다. */
 export interface PostRequestOptions {
-  idempotencyKey?: string;
+  /** 이 요청의 `Idempotency-Key`(1~255자)입니다. 생략하면 SDK가 만들며, 같은 키로 다시 보내면 24시간 동안 첫 응답(4xx 포함)이 그대로 돌아옵니다. */
+  idempotencyKey?: string | undefined;
 }
 
 export interface RawHttpResponse {
@@ -45,6 +52,7 @@ export interface RawRequestOptions {
 
 const DEFAULT_TIMEOUT_MS = 30_000;
 const RETRYABLE_STATUS = new Set([408, 429, 500, 502, 503, 504]);
+const MAX_TOTAL_RETRY_WAIT_MS = 60_000;
 
 export class HttpClient {
   private readonly baseUrl: string;
@@ -83,6 +91,7 @@ export class HttpClient {
       ...(options.body !== undefined ? { body: JSON.stringify(options.body) } : {}),
     };
     const retryable = rawOptions.retryable ?? (options.method === 'GET' || idempotencyKey !== undefined);
+    let totalRetryWaitMs = 0;
 
     for (let attempt = 0; ; attempt += 1) {
       let response: RawHttpResponse;
@@ -90,7 +99,10 @@ export class HttpClient {
         response = await this.send(url, init);
       } catch (error) {
         if (!(error instanceof PayriConnectionError) || !retryable || attempt >= this.maxRetries) throw error;
-        await sleep(backoffMs(attempt));
+        const waitMs = backoffMs(attempt);
+        if (totalRetryWaitMs + waitMs > MAX_TOTAL_RETRY_WAIT_MS) throw error;
+        totalRetryWaitMs += waitMs;
+        await sleep(waitMs);
         continue;
       }
 
@@ -113,9 +125,11 @@ export class HttpClient {
           )
         ) {
           const retryAfter = parseRetryAfter(response.headers.get('Retry-After'));
-          // IP 차단처럼 긴 대기를 60초씩 반복하면 앱이 최대 2분 멈추고 결국 실패할 수 있어 재시도를 중단합니다.
-          if (retryAfter !== null && retryAfter > 60) throw toApiError(response);
-          await sleep(retryAfter === null ? backoffMs(attempt) : retryAfter * 1000);
+          const waitMs = retryAfter === null ? backoffMs(attempt) : retryAfter * 1000;
+          // 웹 요청 처리 중 한 호출이 몇 분씩 멈추지 않도록 재시도 대기 합계를 제한합니다.
+          if (totalRetryWaitMs + waitMs > MAX_TOTAL_RETRY_WAIT_MS) throw toApiError(response);
+          totalRetryWaitMs += waitMs;
+          await sleep(waitMs);
           continue;
         }
         throw toApiError(response);

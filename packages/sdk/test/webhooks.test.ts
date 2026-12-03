@@ -280,6 +280,89 @@ describe('Webhooks', () => {
     expect(invalidPayload).toMatchObject({ reason: 'INVALID_PAYLOAD' });
   });
 
+  it('validates payloads and filters unusable rotating secrets before headers', async () => {
+    const payload = eventPayload();
+    const headers = await signedHeaders(payload);
+    const undefinedSecret = undefined as unknown as string;
+    const missingSecret = await Webhooks.verify({ payload, headers, secret: undefinedSecret, nowSeconds: NOW })
+      .catch((error: unknown) => error);
+    expect(missingSecret).toBeInstanceOf(PayriWebhookError);
+    expect(missingSecret).toMatchObject({ reason: 'INVALID_SECRET' });
+    expect(missingSecret).not.toBeInstanceOf(TypeError);
+
+    await expect(Webhooks.verify({ payload, headers, secret: [SECRET, undefined], nowSeconds: NOW }))
+      .resolves.toBeUndefined();
+
+    const emptySecrets = await Webhooks.verify({
+      payload,
+      headers,
+      secret: [undefined, null, '', '  '],
+      nowSeconds: NOW,
+    }).catch((error: unknown) => error);
+    expect(emptySecrets).toMatchObject({ reason: 'INVALID_SECRET' });
+
+    const numericSecret = await Webhooks.verify({
+      payload,
+      headers,
+      secret: 123 as unknown as string,
+      nowSeconds: NOW,
+    }).catch((error: unknown) => error);
+    expect(numericSecret).toMatchObject({ reason: 'INVALID_SECRET' });
+
+    const mixedInvalidSecret = await Webhooks.verify({
+      payload,
+      headers,
+      secret: [SECRET, 123 as unknown as string],
+      nowSeconds: NOW,
+    }).catch((error: unknown) => error);
+    expect(mixedInvalidSecret).toMatchObject({ reason: 'INVALID_SECRET' });
+
+    const invalidPayload = {} as unknown as string;
+    const invalidPayloadError = await Webhooks.verify({
+      payload: invalidPayload,
+      headers,
+      secret: SECRET,
+      nowSeconds: NOW,
+    }).catch((error: unknown) => error);
+    expect(invalidPayloadError).toBeInstanceOf(PayriWebhookError);
+    expect(invalidPayloadError).toMatchObject({ reason: 'INVALID_PAYLOAD' });
+    expect((invalidPayloadError as Error).message).toContain('파싱하기 전');
+
+    const invalidEventError = await Webhooks.constructEvent({
+      payload: invalidPayload,
+      headers,
+      secret: SECRET,
+      nowSeconds: NOW,
+    }).catch((error: unknown) => error);
+    expect(invalidEventError).toBeInstanceOf(PayriWebhookError);
+    expect(invalidEventError).toMatchObject({ reason: 'INVALID_PAYLOAD' });
+    expect((invalidEventError as Error).message).toContain('파싱하기 전');
+
+    const invalidHandledPayload = await Webhooks.handle({
+      payload: invalidPayload,
+      headers: {},
+      secret: SECRET,
+      nowSeconds: NOW,
+    });
+    expect(invalidHandledPayload).toMatchObject({ status: 400, body: '{"error":"INVALID_PAYLOAD"}' });
+  });
+
+  it('reports missing secrets before missing headers and accepts an undefined previous secret', async () => {
+    const missingSecretAndHeaders = await Webhooks.verify({
+      payload: eventPayload(),
+      headers: {},
+      secret: undefined as unknown as string,
+      nowSeconds: NOW,
+    }).catch((error: unknown) => error);
+    expect(missingSecretAndHeaders).toMatchObject({ reason: 'INVALID_SECRET' });
+
+    const previous = undefined as string | undefined;
+    const payload = eventPayload();
+    const headers = await signedHeaders(payload);
+    await expect(Webhooks.verify({ payload, headers, secret: [SECRET, previous], nowSeconds: NOW }))
+      .resolves.toBeUndefined();
+  });
+
   it('parses an unknown event type and passes it to onEvent for acknowledgement', async () => {
     const payload = eventPayload('future.event').replace('"id":"evt_1"', '"id":"different-id"');
     const headers = await signedHeaders(payload);

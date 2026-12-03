@@ -15,7 +15,7 @@ export interface paths {
         put?: never;
         /**
          * 결제 세션 생성
-         * @description 상품 식별자로 test 또는 live 결제 세션을 만들어요. 공개 연락처 인증이 끝나지 않은 스토어는 409 응답을 돌려줘요. Idempotency-Key는 24시간 보관해요.
+         * @description 상품 식별자로 test 또는 live 결제 세션을 만들어요. 옵션 상품은 판매 중 옵션이 2개 이상이면 planId가 필요하고, 하나면 생략할 때 그 옵션을 선택해요. 옵션 상품에는 interval을 보낼 수 없어요. 공개 연락처 인증이 끝나지 않은 스토어는 409 응답을 돌려줘요. Idempotency-Key는 24시간 보관해요.
          */
         post: operations["CheckoutV1Controller_create"];
         delete?: never;
@@ -44,6 +44,198 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/credits/balance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 크레딧 잔액 조회
+         * @description API 키의 결제 환경에서 상품과 고객별로 사용할 수 있는 크레딧 잔액을 조회해요.
+         */
+        get: operations["CreditsV1Controller_balance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/credits/debits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 크레딧 차감 목록 조회
+         * @description 상품, 고객, reference, 차감 상태로 크레딧 차감 기록을 페이지 단위로 조회해요. createdAt 내림차순이고, 같으면 id 내림차순이에요.
+         */
+        get: operations["CreditsV1Controller_listDebits"];
+        put?: never;
+        /**
+         * 크레딧 차감
+         * @description 무료 크레딧을 먼저 차감하고 이후 만료가 빠른 유료 크레딧을 사용해요. 부족하면 잔액을 바꾸지 않고 402를 돌려줘요.
+         */
+        post: operations["CreditsV1Controller_debit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/credits/debits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 크레딧 차감 상세 조회
+         * @description 차감 식별자로 유료·무료 차감 수량과 현재 잔액을 조회해요.
+         */
+        get: operations["CreditsV1Controller_getDebit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/credits/debits/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 크레딧 차감 취소
+         * @description 확정 전 차감을 취소하고 복구할 수 있는 크레딧을 잔액으로 돌려줘요.
+         */
+        post: operations["CreditsV1Controller_cancelDebit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/credits/free-deductions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 무료 크레딧 회수
+         * @description 고객 지갑에서 만료가 빠른 무료 크레딧만 지정한 수량만큼 회수해요.
+         */
+        post: operations["CreditsV1Controller_deductFree"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/credits/grants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 무료 크레딧 지급
+         * @description 고객에게 사유와 만료일이 지정된 무료 크레딧을 지급해요.
+         */
+        post: operations["CreditsV1Controller_grant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/credits/ledger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 크레딧 원장 조회
+         * @description 상품과 고객의 크레딧 잔액 변동 기록을 페이지 단위로 조회해요. createdAt 내림차순이고, 같으면 id 내림차순이에요.
+         */
+        get: operations["CreditsV1Controller_listLedger"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 고객 목록 조회
+         * @description API 키의 결제 환경과 상품 범위 안에서 고객을 정확히 찾아 페이지 단위로 조회해요. createdAt 내림차순이고, 같으면 id 내림차순이에요.
+         */
+        get: operations["CustomersV1Controller_list"];
+        put?: never;
+        /**
+         * 고객 생성
+         * @description API 키의 결제 환경에 고객을 만들어요. customerRef를 생략하면 내부 고객 ID로 관리해요.
+         */
+        post: operations["CustomersV1Controller_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 고객 상세 조회
+         * @description 고객 ID로 API 키의 결제 환경과 상품 범위에 속한 고객 정보를 조회해요.
+         */
+        get: operations["CustomersV1Controller_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * 고객 정보 수정
+         * @description 고객의 이메일, 전화번호, 이름과 메모를 수정해요. customerRef는 처음 설정할 때만 보낼 수 있어요.
+         */
+        patch: operations["CustomersV1Controller_update"];
+        trace?: never;
+    };
     "/v1/entitlements": {
         parameters: {
             query?: never;
@@ -53,7 +245,7 @@ export interface paths {
         };
         /**
          * 권한 목록 조회
-         * @description API 키의 환경과 상품 범위 안에서 고객별 구독·단건 권한을 계산해 조회해요.
+         * @description API 키의 환경과 상품 범위 안에서 고객별 구독·단건 권한을 계산해 조회해요. updatedAt 내림차순이고, 같으면 권한 원천 id 오름차순이에요. 기본 구독 권한의 updatedAt은 추가 상품이 바뀐 시각도 반영해요.
          */
         get: operations["EntitlementsV1Controller_list"];
         put?: never;
@@ -84,6 +276,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/entitlements/{id}/deliver": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 제공 개시 기록
+         * @description 제공 개시를 기록해요. 단건은 첫 기록만 남고, 구독은 이용월마다 한 번 기록해요. 같은 단건·같은 이용월의 반복 요청은 현재 권한을 돌려줘요. service 전달물만 기록할 수 있어요.
+         */
+        post: operations["EntitlementsV1Controller_deliver"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/identity-verifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 본인확인 시작
+         * @description 본인확인 세션을 만들어요. returnUrl은 스토어에 등록한 리디렉트 도메인만 사용할 수 있고 live 키는 https 주소만 허용해요. test 키는 http://localhost와 http://127.0.0.1도 사용할 수 있어요. live 키는 라이브 사용 조건과 100 PP 잔액을 확인하지만, PayRi 포인트(PP)는 인증 시도를 시작할 때 예약 차감해요. Idempotency-Key를 지원해요.
+         */
+        post: operations["IdentityVerificationV1Controller_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/identity-verifications/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 본인확인 조회
+         * @description 본인확인 상태를 조회해요. 결과는 요청한 항목만 포함하고 CI·DI·성별·내외국인·통신사는 돌려주지 않아요.
+         */
+        get: operations["IdentityVerificationV1Controller_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/licenses": {
         parameters: {
             query?: never;
@@ -93,7 +345,7 @@ export interface paths {
         };
         /**
          * 라이선스 목록 조회
-         * @description API 키의 test 또는 live 환경과 상품 범위에 속한 라이선스를 필터와 함께 조회해요.
+         * @description API 키의 test 또는 live 환경과 상품 범위에 속한 라이선스를 필터와 함께 조회해요. 발급 시각 내림차순이고, 같으면 id 내림차순이에요.
          */
         get: operations["LicenseV1Controller_list"];
         put?: never;
@@ -224,6 +476,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/openapi/index.json": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * OpenAPI 색인 조회
+         * @description 태그별 OpenAPI 문서와 operation 목록을 조회해요.
+         */
+        get: operations["OpenApiV1Controller_getOpenApiIndex"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/openapi/tags/{slug}.json": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 태그별 OpenAPI 문서 조회
+         * @description 선택한 태그의 operation과 필요한 schemas를 조회해요.
+         */
+        get: operations["OpenApiV1Controller_getOpenApiTagDocument"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/orders": {
         parameters: {
             query?: never;
@@ -233,7 +525,7 @@ export interface paths {
         };
         /**
          * 주문 목록 조회
-         * @description API 키의 test 또는 live 환경과 상품 범위에 속한 주문을 페이지 단위로 조회해요.
+         * @description API 키의 test 또는 live 환경과 상품 범위에 속한 주문을 페이지 단위로 조회해요. createdAt 내림차순이고, 같으면 id 내림차순이에요.
          */
         get: operations["OrdersV1Controller_list"];
         put?: never;
@@ -284,6 +576,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/orders/{id}/refund-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 주문 환불 미리보기
+         * @description 환불하기 전에 지금 환불할 수 있는지와 최대 금액을 확인해요. 환불할 수 없으면 POST /v1/orders/{id}/refund가 낼 오류 코드를 errorCode로 알려줘요. 크레딧 주문은 계산된 금액 그대로만 환불돼요.
+         */
+        get: operations["OrdersV1Controller_refundPreview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/phone-verifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 전화번호 인증 시작
+         * @description 한국 번호는 문자로 인증하고, 허용된 해외 번호는 인증 페이지 URL을 받아 Firebase로 인증해요. 해외 live 인증은 발송 등록 때 PayRi 포인트(PP) 잔액을 확인하고, 실제 발송 시 100 PP를 사용해요. test 키는 실제 문자를 보내지 않아요. Idempotency-Key는 24시간 보관해요.
+         */
+        post: operations["PhoneVerificationsV1Controller_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/phone-verifications/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 전화번호 인증 조회
+         * @description 인증 식별자로 인증 상태, 채널, 국가와 남은 시도를 조회해요.
+         */
+        get: operations["PhoneVerificationsV1Controller_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/phone-verifications/{id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 전화번호 인증번호 확인
+         * @description 문자(SMS) 채널 인증번호를 확인해요. 틀리면 400 PHONE_VERIFICATION_CODE_INVALID와 details.attemptsLeft를 돌려줘요. attemptsLeft가 0이면 인증이 실패 처리돼 새 인증을 만들어야 해요. Firebase 해외 인증 건은 인증 페이지에서 완료해야 하며 여기서는 409 PHONE_VERIFICATION_CHANNEL_MISMATCH를 돌려줘요. Idempotency-Key를 24시간 보관해요.
+         */
+        post: operations["PhoneVerificationsV1Controller_check"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/portal-sessions": {
         parameters: {
             query?: never;
@@ -313,7 +685,7 @@ export interface paths {
         };
         /**
          * 상품 목록 조회
-         * @description API 키의 test 또는 live 환경과 공개 상품 범위에 속한 상품을 페이지 단위로 조회해요.
+         * @description API 키의 test 또는 live 환경과 공개 상품 범위에 속한 상품을 페이지 단위로 조회해요. createdAt 내림차순이고, 같으면 id 내림차순이에요.
          */
         get: operations["ProductsV1Controller_list"];
         put?: never;
@@ -353,7 +725,7 @@ export interface paths {
         };
         /**
          * 환불 요청 목록 조회
-         * @description API 키의 test 또는 live 환경에 속한 환불 요청을 페이지 단위로 조회해요.
+         * @description API 키의 test 또는 live 환경에 속한 환불 요청을 페이지 단위로 조회해요. createdAt 내림차순이고, 같으면 id 내림차순이에요.
          */
         get: operations["RefundRequestsV1Controller_list"];
         put?: never;
@@ -453,7 +825,7 @@ export interface paths {
         };
         /**
          * 구독 목록 조회
-         * @description API 키의 test 또는 live 환경과 상품 범위에 속한 구독을 페이지 단위로 조회해요.
+         * @description API 키의 test 또는 live 환경과 상품 범위에 속한 구독을 페이지 단위로 조회해요. startedAt 내림차순이고, 같으면 id 내림차순이에요.
          */
         get: operations["SubscriptionsV1Controller_list"];
         put?: never;
@@ -524,6 +896,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/subscriptions/{id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 구독 해지 예약 취소
+         * @description API나 콘솔에서 셀러가 예약한 기간 종료 해지를 취소해요. 구매자가 직접 예약한 해지, 체험·1회권의 자동 종료, 기본 구독을 따라 자동으로 예약된 해지, 결제가 밀린 구독은 취소할 수 없어요(SELLER_RESUME_NOT_ALLOWED). 취소하면 구매자에게 재개 메일이 가고 subscription.updated 웹훅이 와요. 웹훅의 change.kind 값은 cancel_resumed예요.
+         */
+        post: operations["SubscriptionsV1Controller_resume"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export interface webhooks {
     "entitlement.updated": {
@@ -537,7 +929,7 @@ export interface webhooks {
         put?: never;
         /**
          * entitlement.updated
-         * @description 구독 또는 구독에 묶이지 않은 단건 주문의 권한이 바뀌면 보내요. 본문과 data의 mode는 test 또는 live예요.
+         * @description 구독 또는 구독에 묶이지 않은 단건 주문의 권한이 바뀌면 보내요. 추가 상품이 바뀌면 기본 구독 권한도 addons를 담아 다시 보내요. 본문과 data의 mode는 test 또는 live예요.
          */
         post: operations["webhook_entitlement_updated"];
         delete?: never;
@@ -777,9 +1169,49 @@ export interface webhooks {
         put?: never;
         /**
          * subscription.updated
-         * @description 플랜, 주기, 기간 또는 해지 예약이 변경되면 보내요. 본문과 data의 mode는 test 또는 live예요.
+         * @description 플랜, 주기, 수량, 기간 또는 해지 예약이 변경되면 보내요. 본문과 data의 mode는 test 또는 live예요.
          */
         post: operations["webhook_subscription_updated"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "verification.completed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * verification.completed
+         * @description 전화번호 인증 또는 본인확인이 완료되면 보내요. 전체 상품 웹훅과, service 그룹에 연결된 상품을 하나라도 고른 웹훅으로 보내요. 본문과 data의 mode는 test 또는 live예요.
+         */
+        post: operations["webhook_verification_completed"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "verification.failed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * verification.failed
+         * @description 전화번호 인증이 too_many_attempts 또는 send_failed 사유로 실패하면 보내요. 만료되면 웹훅을 보내지 않아요. 만료는 조회 API의 status가 expired인지로 확인해요. 본인확인 실패 시에도 보내요. 전체 상품 웹훅과, service 그룹에 연결된 상품을 하나라도 고른 웹훅으로 보내요. 본문과 data의 mode는 test 또는 live예요.
+         */
+        post: operations["webhook_verification_failed"];
         delete?: never;
         options?: never;
         head?: never;
@@ -855,15 +1287,102 @@ export interface components {
              */
             statusCode: number;
         };
+        CheckPhoneVerificationV1Dto: {
+            /**
+             * @description 문자로 받은 6자리 숫자예요.
+             * @example 123456
+             */
+            code: string;
+        };
+        CreateIdentityVerificationV1Dto: {
+            /**
+             * @description 돌려받을 항목이에요. 생략하면 동일인 확인값만 저장해요.
+             * @default []
+             * @example [
+             *       "name",
+             *       "isAdult"
+             *     ]
+             */
+            fields: ("name" | "birthDate" | "phone" | "isAdult")[];
+            /**
+             * @description 인증 완료 뒤 돌아갈 URL이에요. 숍에 등록한 리디렉트 호스트와 그 하위 도메인의 https URL만 받아요. test 키는 http://localhost와 http://127.0.0.1도 받아요. URL에 사용자 정보(user:pass@)를 포함할 수 없어요. URL 형식·프로토콜·사용자 정보가 잘못되면 400 IDENTITY_VERIFICATION_RETURN_URL_INVALID, 허용 호스트가 아니면 400 RETURN_URL_NOT_ALLOWED 오류가 나요.
+             * @example https://app.example.com/account
+             */
+            returnUrl: string;
+            /**
+             * @description 콘솔에서 만든 인증 그룹의 키예요. 등록하지 않은 값은 400 VERIFICATION_SERVICE_NOT_REGISTERED예요. 생략하면 숍 전체로 처리해요.
+             * @example course
+             */
+            service?: string;
+        };
+        CreateIdentityVerificationV1Response: {
+            /**
+             * @description 본인확인 세션 만료 시각이에요.
+             * @example 2026-11-09T12:15:00.000Z
+             */
+            expiresAt: string;
+            /**
+             * @description 요청한 결과 항목이에요.
+             * @example [
+             *       "name",
+             *       "isAdult"
+             *     ]
+             */
+            fields: ("name" | "birthDate" | "phone" | "isAdult")[];
+            /**
+             * @description 본인확인 세션 식별자예요.
+             * @example idv_123abc
+             */
+            id: string;
+            /**
+             * @description API 키의 결제 환경이에요.
+             * @example test
+             * @enum {string}
+             */
+            mode: "live" | "test";
+            /**
+             * @description 본인확인 범위 서비스예요.
+             * @example course
+             */
+            service: string | null;
+            /**
+             * @description 본인확인 상태예요.
+             * @example pending
+             * @enum {string}
+             */
+            status: "pending";
+            /**
+             * @description 페이지 토큰이 포함된 본인확인 URL이에요.
+             * @example https://payri.kr/verify/identity/idv_123abc#t=token
+             */
+            url: string;
+        };
+        CreatePhoneVerificationV1Dto: {
+            /**
+             * @description 한국 번호 또는 해외 국제 전화번호예요. 한국 번호는 010…, +8210…, 8210… 형식을 지원해요.
+             * @example 01012345678
+             */
+            phone: string;
+            /**
+             * @description 해외 인증에는 필수이고 인증 완료 뒤 돌아갈 URL이에요. 없으면 400 CHECKOUT_URL_INVALID 오류가 나요. 숍에 등록한 리디렉트 호스트와 그 하위 도메인의 https URL만 받아요. test 키는 http://localhost와 http://127.0.0.1도 받아요. URL에 사용자 정보(user:pass@)를 포함할 수 없어요. URL 형식·프로토콜·사용자 정보가 잘못되면 400 CHECKOUT_URL_INVALID, 허용 호스트가 아니면 400 RETURN_URL_NOT_ALLOWED 오류가 나요.
+             * @example https://shop.example.com/verification-return
+             */
+            returnUrl?: string;
+            /**
+             * @description 콘솔에서 만든 인증 그룹의 키예요. 등록하지 않은 값은 400 VERIFICATION_SERVICE_NOT_REGISTERED예요. 생략하면 숍 전체로 처리해요.
+             * @example course
+             */
+            service?: string;
+        };
         CreatePortalSessionV1Dto: {
             /**
              * Format: email
-             * @description 구매자 이메일로 활성 구독을 찾아요.
+             * @description 구매자 이메일로 구독을 찾아요. 구독 상태와 관계없이 찾고, 이렇게 연 포털에서는 이 이메일의 구독을 모두 다룰 수 있어요. 서비스에서 인증한 이메일만 넣고, 구독 하나만 다루게 하려면 subscriptionId를 쓰세요.
              * @example buyer@example.com
              */
             buyerEmail?: string;
             /**
-             * @description 포털에서 돌아갈 때 사용할 URL이에요.
+             * @description 포털에서 돌아갈 때 사용할 URL이에요. 숍에 등록한 리디렉트 호스트와 그 하위 도메인의 https URL만 받아요. test 키는 http://localhost와 http://127.0.0.1도 받아요. URL에 사용자 정보(user:pass@)를 포함할 수 없어요. URL 형식·프로토콜·사용자 정보가 잘못되면 400 CHECKOUT_URL_INVALID, 허용 호스트가 아니면 400 RETURN_URL_NOT_ALLOWED 오류가 나요.
              * @example https://shop.example.com/account
              */
             returnUrl?: string;
@@ -872,6 +1391,80 @@ export interface components {
              * @example sub_123
              */
             subscriptionId?: string;
+        };
+        GetIdentityVerificationV1Response: {
+            /**
+             * @description 세션 생성 시각이에요.
+             * @example 2026-11-09T12:00:00.000Z
+             */
+            createdAt: string;
+            /** @description 실패 사유예요. */
+            failedReason?: string | null;
+            /**
+             * @description 요청한 결과 항목이에요.
+             * @example [
+             *       "name",
+             *       "isAdult"
+             *     ]
+             */
+            fields: ("name" | "birthDate" | "phone" | "isAdult")[];
+            /**
+             * @description 해당 범위에서 처음 확인된 동일인인지 알려줘요.
+             * @example true
+             */
+            firstSeen?: boolean | null;
+            /**
+             * @description 본인확인 세션 식별자예요.
+             * @example idv_123abc
+             */
+            id: string;
+            /**
+             * @description API 키의 결제 환경이에요.
+             * @example test
+             * @enum {string}
+             */
+            mode: "live" | "test";
+            /** @description 요청한 본인확인 결과 항목이에요. */
+            result?: components["schemas"]["IdentityVerificationResultV1"] | null;
+            /**
+             * @description 본인확인 범위 서비스예요.
+             * @example course
+             */
+            service: string | null;
+            /**
+             * @description 본인확인 상태예요.
+             * @enum {string}
+             */
+            status: "pending" | "verified" | "failed" | "expired";
+            /**
+             * @description 범위별 동일인 식별자예요.
+             * @example sub_abc
+             */
+            subjectId?: string | null;
+            /** @description 본인확인 완료 시각이에요. */
+            verifiedAt?: string | null;
+        };
+        IdentityVerificationResultV1: {
+            /**
+             * @description 생년월일이에요.
+             * @example 1990-01-15
+             */
+            birthDate?: string;
+            /**
+             * @description 만 19세 이상(성인)인지 알려줘요. 한국 날짜 기준이에요.
+             * @example true
+             */
+            isAdult?: boolean;
+            /**
+             * @description 이름이에요.
+             * @example 홍길동
+             */
+            name?: string;
+            /**
+             * @description E.164 형식의 전화번호예요.
+             * @example +821012345678
+             */
+            phone?: string;
         };
         V1BlockedReason: {
             /**
@@ -924,6 +1517,8 @@ export interface components {
             pendingRefundRequest: components["schemas"]["V1RefundRequestResponse"] | null;
             /** @description 기간 종료 해지 미리보기예요. */
             periodEnd: components["schemas"]["V1CancelPeriodEndPreview"];
+            /** @description 미리보기 시점의 이용월과 그 이용월의 이용 기록이에요. */
+            usagePeriod: components["schemas"]["V1UsagePeriod"] | null;
         };
         V1CancelResultResponse: {
             /**
@@ -1012,12 +1607,22 @@ export interface components {
              */
             cancelUrl: string | null;
             /**
+             * @description 결제 화면에 미리 적용할 쿠폰 코드예요. 구매자는 다른 쿠폰으로 바꿀 수 없어요. 구독 상품에 쿠폰을 쓰면 자동 갱신 없는 1회권으로 결제돼요. trialDays와 함께 쓸 수 없어요. 세션을 만들 때와 결제할 때 쿠폰 상태·만료·사용 한도·상품 범위를 확인해요.
+             * @example null
+             */
+            couponCode: string | null;
+            /**
              * @description 세션이 생성된 시각이에요.
              * @example 2026-10-15T00:00:00.000Z
              */
             createdAt: string;
             /** @description 세션에 사전 입력한 구매자 정보예요. */
             customer: components["schemas"]["V1CheckoutCustomer"];
+            /**
+             * @description 내부 고객 식별자예요.
+             * @example null
+             */
+            customerId: string | null;
             /**
              * @description 셀러 서비스의 고객 ID예요.
              * @example null
@@ -1039,7 +1644,9 @@ export interface components {
              *       "campaign": "fall"
              *     }
              */
-            metadata: Record<string, never> | null;
+            metadata: {
+                [key: string]: string;
+            } | null;
             /**
              * @description test 또는 live 결제 환경을 알려줘요.
              * @example test
@@ -1080,19 +1687,29 @@ export interface components {
         };
         V1CreateCheckoutSessionDto: {
             /**
-             * @description 결제가 취소된 뒤 구매자를 돌려보낼 URL이에요.
+             * @description 결제가 취소된 뒤 구매자를 돌려보낼 URL이에요. 숍에 등록한 리디렉트 호스트와 그 하위 도메인의 https URL만 받아요. test 키는 http://localhost와 http://127.0.0.1도 받아요. URL에 사용자 정보(user:pass@)를 포함할 수 없어요. URL 형식·프로토콜·사용자 정보가 잘못되면 400 CHECKOUT_URL_INVALID, 허용 호스트가 아니면 400 RETURN_URL_NOT_ALLOWED 오류가 나요.
              * @example https://shop.example.com/cancel
              */
             cancelUrl?: string;
+            /**
+             * @description 결제 화면에 미리 적용할 쿠폰 코드예요. 구매자는 다른 쿠폰으로 바꿀 수 없어요. 구독 상품에 쿠폰을 쓰면 자동 갱신 없는 1회권으로 결제돼요. trialDays와 함께 쓸 수 없어요. 세션을 만들 때와 결제할 때 쿠폰 상태·만료·사용 한도·상품 범위를 확인해요.
+             * @example SUMMER20
+             */
+            couponCode?: string;
             /** @description 구매자 사전 입력 정보예요. */
             customer?: components["schemas"]["V1CheckoutCustomerDto"];
+            /**
+             * @description 기존 고객 식별자예요. customerRef와 함께 보낼 수 없어요.
+             * @example cus_123
+             */
+            customerId?: string;
             /**
              * @description 셀러 서비스에서 구매자를 식별하는 ID예요. 앞뒤 공백은 제거돼요.
              * @example user_123
              */
             customerRef?: string;
             /**
-             * @description 구독 상품의 결제 주기예요.
+             * @description 구독 상품의 결제 주기예요. 단건 옵션 상품에는 보낼 수 없어요.
              * @example monthly
              * @enum {string}
              */
@@ -1107,7 +1724,7 @@ export interface components {
                 [key: string]: string;
             };
             /**
-             * @description 구독 상품의 플랜 식별자예요.
+             * @description 구독 플랜 또는 단건 옵션의 식별자예요. 옵션 상품은 판매 중 옵션이 2개 이상이면 필수이고, 하나면 생략할 때 그 옵션을 선택해요.
              * @example plan_basic
              */
             planId?: string;
@@ -1117,7 +1734,12 @@ export interface components {
              */
             productId: string;
             /**
-             * @description 결제 완료 후 구매자를 돌려보낼 URL이에요.
+             * @description 외부 고객 ID의 서비스 구분자예요. customerRef와 함께 보내 주세요.
+             * @example course
+             */
+            service?: string;
+            /**
+             * @description 결제 완료 후 구매자를 돌려보낼 URL이에요. 숍에 등록한 리디렉트 호스트와 그 하위 도메인의 https URL만 받아요. test 키는 http://localhost와 http://127.0.0.1도 받아요. URL에 사용자 정보(user:pass@)를 포함할 수 없어요. URL 형식·프로토콜·사용자 정보가 잘못되면 400 CHECKOUT_URL_INVALID, 허용 호스트가 아니면 400 RETURN_URL_NOT_ALLOWED 오류가 나요.
              * @example https://shop.example.com/complete
              */
             successUrl?: string;
@@ -1126,6 +1748,625 @@ export interface components {
              * @example 14
              */
             trialDays?: number;
+        };
+        V1CreateCustomerRequestDto: {
+            /**
+             * @description 셀러 서비스에서 구매자를 식별하는 ID예요. 앞뒤 공백은 제거돼요.
+             * @example user_123
+             */
+            customerRef?: string;
+            /**
+             * Format: email
+             * @description 고객의 이메일 주소예요.
+             * @example buyer@example.com
+             */
+            email?: string;
+            /** @description 고객 메모예요. */
+            memo?: string;
+            /** @description 고객 이름이에요. */
+            name?: string;
+            /** @description E.164 형식으로 저장할 전화번호예요. */
+            phone?: string;
+            /**
+             * @description 셀러가 정한 외부 고객 ID의 서비스 구분자예요.
+             * @example course
+             */
+            service?: string;
+        };
+        V1CreditBalanceAmounts: {
+            /**
+             * @description 사용할 수 있는 무료 크레딧 수량이에요.
+             * @example 5
+             */
+            free: number;
+            /**
+             * @description 사용할 수 있는 유료 크레딧 수량이에요.
+             * @example 10
+             */
+            paid: number;
+            /**
+             * @description 사용할 수 있는 전체 크레딧 수량이에요.
+             * @example 15
+             */
+            total: number;
+        };
+        V1CreditBalanceResponse: {
+            /**
+             * @description 내부 고객 식별자예요. 고객을 찾지 못하면 null이에요.
+             * @example null
+             */
+            customerId: string | null;
+            /**
+             * @description 셀러 서비스에서 구매자를 식별하는 외부 ID예요.
+             * @example user_123
+             */
+            customerRef: string | null;
+            /** @description 만료가 빠른 크레딧 로트 목록이에요. */
+            expiring: components["schemas"]["V1CreditExpiringItem"][];
+            /**
+             * @description 사용할 수 있는 무료 크레딧 수량이에요.
+             * @example 5
+             */
+            free: number;
+            /**
+             * @description API 키의 결제 환경이에요.
+             * @example test
+             * @enum {string}
+             */
+            mode: "live" | "test";
+            /**
+             * @description 사용할 수 있는 유료 크레딧 수량이에요.
+             * @example 10
+             */
+            paid: number;
+            /**
+             * @description 크레딧 상품 식별자예요.
+             * @example prod_123
+             */
+            productId: string;
+            /**
+             * @description 사용할 수 있는 전체 크레딧 수량이에요.
+             * @example 15
+             */
+            total: number;
+        };
+        V1CreditCancelDebitRequestDto: {
+            /**
+             * @description 차감 취소 사유예요.
+             * @example 작업을 취소했어요.
+             */
+            reason?: string;
+        };
+        V1CreditDebitPageResponse: {
+            /** @description 페이지에 포함된 크레딧 차감 목록이에요. */
+            data: components["schemas"]["V1CreditDebitResponse"][];
+            /**
+             * @description 페이지 크기예요.
+             * @example 20
+             */
+            limit: number;
+            /**
+             * @description 현재 페이지 번호예요.
+             * @example 1
+             */
+            page: number;
+            /**
+             * @description 조건에 맞는 전체 항목 수예요.
+             * @example 1
+             */
+            total: number;
+        };
+        V1CreditDebitRequestDto: {
+            /**
+             * @description 차감할 크레딧 수량이에요.
+             * @example 10
+             */
+            credits: number;
+            /**
+             * @description 기존 고객 식별자예요. customerRef와 함께 보낼 수 없어요.
+             * @example cus_123
+             */
+            customerId?: string;
+            /**
+             * @description 셀러 서비스에서 구매자를 식별하는 ID예요. 앞뒤 공백은 제거돼요.
+             * @example user_123
+             */
+            customerRef?: string;
+            /**
+             * @description 차감한 이유를 식별할 짧은 설명이에요.
+             * @example 이미지 생성
+             */
+            description?: string;
+            /**
+             * @description 차감과 함께 저장할 문자열 메타데이터예요.
+             * @example {
+             *       "taskId": "task_123"
+             *     }
+             */
+            metadata?: {
+                [key: string]: string;
+            };
+            /**
+             * @description 크레딧 상품 식별자예요.
+             * @example prod_123
+             */
+            productId: string;
+            /**
+             * @description 상품 안에서 중복 차감을 막는 셀러 서비스 참조값이에요.
+             * @example generation_123
+             */
+            reference?: string;
+            /**
+             * @description 외부 고객 ID의 서비스 구분자예요. customerRef와 함께 보내 주세요.
+             * @example course
+             */
+            service?: string;
+        };
+        V1CreditDebitResponse: {
+            /** @description 차감 후 사용할 수 있는 잔액이에요. */
+            balance: components["schemas"]["V1CreditBalanceAmounts"];
+            /**
+             * @description 차감이 취소된 시각이에요.
+             * @example null
+             */
+            cancelledAt: string | null;
+            /**
+             * @description 차감이 기록된 시각이에요.
+             * @example 2026-11-11T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description 차감한 전체 크레딧 수량이에요.
+             * @example 10
+             */
+            credits: number;
+            /**
+             * @description 내부 고객 식별자예요.
+             * @example cus_123
+             */
+            customerId: string;
+            /**
+             * @description 셀러 서비스에서 구매자를 식별하는 외부 ID예요.
+             * @example user_123
+             */
+            customerRef: string | null;
+            /**
+             * @description 차감 설명이에요.
+             * @example 이미지 생성
+             */
+            description: string | null;
+            /**
+             * @description 차감한 무료 크레딧 수량이에요.
+             * @example 4
+             */
+            freeCredits: number;
+            /**
+             * @description 차감 식별자예요.
+             * @example crd_123
+             */
+            id: string;
+            /**
+             * @description 차감과 함께 저장한 문자열 메타데이터예요.
+             * @example {
+             *       "taskId": "task_123"
+             *     }
+             */
+            metadata: {
+                [key: string]: string;
+            } | null;
+            /**
+             * @description API 키의 결제 환경이에요.
+             * @example test
+             * @enum {string}
+             */
+            mode: "live" | "test";
+            /**
+             * @description 차감한 유료 크레딧 수량이에요.
+             * @example 6
+             */
+            paidCredits: number;
+            /**
+             * @description 크레딧 상품 식별자예요.
+             * @example prod_123
+             */
+            productId: string;
+            /**
+             * @description 셀러 서비스의 차감 참조값이에요.
+             * @example generation_123
+             */
+            reference: string | null;
+            /** @description 취소로 복구한 크레딧 수량이에요. */
+            restored?: components["schemas"]["V1CreditRestoredAmounts"];
+            /**
+             * @description 차감 상태예요. partially_cancelled는 이의 승인으로 일부 사용분만 취소된 상태예요. 차감 취소 API는 차감을 전부 취소해요.
+             * @example active
+             * @enum {string}
+             */
+            status: "active" | "cancelled" | "partially_cancelled";
+        };
+        V1CreditExpiringItem: {
+            /**
+             * @description 만료 예정인 크레딧 수량이에요.
+             * @example 5
+             */
+            credits: number;
+            /**
+             * @description 해당 크레딧이 만료되는 시각이에요.
+             * @example 2027-11-11T00:00:00.000Z
+             */
+            expiresAt: string;
+            /**
+             * @description 만료 예정 크레딧의 유형이에요.
+             * @example paid
+             * @enum {string}
+             */
+            kind: "paid" | "free";
+        };
+        V1CreditFreeDeductionRequestDto: {
+            /**
+             * @description 회수할 무료 크레딧 수량이에요.
+             * @example 3
+             */
+            credits: number;
+            /**
+             * @description 기존 고객 식별자예요. customerRef와 함께 보낼 수 없어요.
+             * @example cus_123
+             */
+            customerId?: string;
+            /**
+             * @description 셀러 서비스에서 구매자를 식별하는 ID예요. 앞뒤 공백은 제거돼요.
+             * @example user_123
+             */
+            customerRef?: string;
+            /**
+             * @description 무료 크레딧 회수 사유예요.
+             * @example 중복 지급을 회수해요.
+             */
+            memo: string;
+            /**
+             * @description 크레딧 상품 식별자예요.
+             * @example prod_123
+             */
+            productId: string;
+            /**
+             * @description 외부 고객 ID의 서비스 구분자예요. customerRef와 함께 보내 주세요.
+             * @example course
+             */
+            service?: string;
+        };
+        V1CreditFreeDeductionResponse: {
+            /** @description 회수 후 사용할 수 있는 잔액이에요. */
+            balance: components["schemas"]["V1CreditBalanceAmounts"];
+            /**
+             * @description 회수가 기록된 시각이에요.
+             * @example 2026-11-11T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description 회수한 무료 크레딧 수량이에요.
+             * @example 3
+             */
+            credits: number;
+            /**
+             * @description 내부 고객 식별자예요.
+             * @example cus_123
+             */
+            customerId: string;
+            /**
+             * @description 무료 크레딧 회수 원장 식별자예요.
+             * @example crg_123
+             */
+            id: string;
+            /**
+             * @description API 키의 결제 환경이에요.
+             * @example test
+             * @enum {string}
+             */
+            mode: "live" | "test";
+        };
+        V1CreditGrantRequestDto: {
+            /**
+             * @description 지급할 크레딧 수량이에요.
+             * @example 10
+             */
+            credits: number;
+            /**
+             * @description 기존 고객 식별자예요. customerRef와 함께 보낼 수 없어요.
+             * @example cus_123
+             */
+            customerId?: string;
+            /**
+             * @description 셀러 서비스에서 구매자를 식별하는 ID예요. 앞뒤 공백은 제거돼요.
+             * @example user_123
+             */
+            customerRef?: string;
+            /**
+             * Format: date-time
+             * @description 지급한 크레딧이 만료되는 시각이에요. 지금부터 1년 안이어야 해요.
+             * @example 2027-11-11T00:00:00.000Z
+             */
+            expiresAt: string;
+            /**
+             * @description 지급 메모예요. other 사유일 때 필수예요.
+             * @example 신규 가입 이벤트
+             */
+            memo?: string;
+            /**
+             * @description 크레딧 상품 식별자예요.
+             * @example prod_123
+             */
+            productId: string;
+            /**
+             * @description 무료 크레딧 지급 사유예요. other는 memo가 필요해요.
+             * @example promotion
+             * @enum {string}
+             */
+            reason: "promotion" | "compensation" | "bonus" | "trial" | "other";
+            /**
+             * @description 외부 고객 ID의 서비스 구분자예요. customerRef와 함께 보내 주세요.
+             * @example course
+             */
+            service?: string;
+        };
+        V1CreditGrantResponse: {
+            /** @description 지급 후 사용할 수 있는 잔액이에요. */
+            balance: components["schemas"]["V1CreditBalanceAmounts"];
+            /**
+             * @description 지급이 기록된 시각이에요.
+             * @example 2026-11-11T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description 지급한 무료 크레딧 수량이에요.
+             * @example 10
+             */
+            credits: number;
+            /**
+             * @description 내부 고객 식별자예요.
+             * @example cus_123
+             */
+            customerId: string;
+            /**
+             * @description 셀러 서비스에서 구매자를 식별하는 외부 ID예요.
+             * @example user_123
+             */
+            customerRef: string | null;
+            /**
+             * @description 무료 크레딧이 만료되는 시각이에요.
+             * @example 2027-11-11T00:00:00.000Z
+             */
+            expiresAt: string;
+            /**
+             * @description 무료 크레딧 로트 식별자예요.
+             * @example crl_123
+             */
+            id: string;
+            /**
+             * @description 무료 크레딧 지급 메모예요.
+             * @example 신규 가입 이벤트
+             */
+            memo: string | null;
+            /**
+             * @description API 키의 결제 환경이에요.
+             * @example test
+             * @enum {string}
+             */
+            mode: "live" | "test";
+            /**
+             * @description 크레딧 상품 식별자예요.
+             * @example prod_123
+             */
+            productId: string;
+            /**
+             * @description 무료 크레딧 지급 사유예요.
+             * @example promotion
+             * @enum {string}
+             */
+            reason: "promotion" | "compensation" | "bonus" | "trial" | "other";
+        };
+        V1CreditLedgerPageResponse: {
+            /** @description 페이지에 포함된 크레딧 원장 목록이에요. */
+            data: components["schemas"]["V1CreditLedgerResponse"][];
+            /**
+             * @description 페이지 크기예요.
+             * @example 20
+             */
+            limit: number;
+            /**
+             * @description 현재 페이지 번호예요.
+             * @example 1
+             */
+            page: number;
+            /**
+             * @description 조건에 맞는 전체 항목 수예요.
+             * @example 1
+             */
+            total: number;
+        };
+        V1CreditLedgerResponse: {
+            /**
+             * @description 원장 항목이 기록된 시각이에요.
+             * @example 2026-11-11T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description 내부 고객 식별자예요.
+             * @example cus_123
+             */
+            customerId: string;
+            /**
+             * @description 기록 후 무료 잔액이에요.
+             * @example 5
+             */
+            freeBalanceAfter: number;
+            /**
+             * @description 원장 항목의 무료 잔액 증감 수량이에요.
+             * @example 0
+             */
+            freeDelta: number;
+            /**
+             * @description 원장 항목 식별자예요.
+             * @example crg_123
+             */
+            id: string;
+            /**
+             * @description API 키의 결제 환경이에요.
+             * @example test
+             * @enum {string}
+             */
+            mode: "live" | "test";
+            /**
+             * @description 기록 후 유료 잔액이에요.
+             * @example 20
+             */
+            paidBalanceAfter: number;
+            /**
+             * @description 원장 항목의 유료 잔액 증감 수량이에요.
+             * @example -5
+             */
+            paidDelta: number;
+            /**
+             * @description 원장 항목과 연결된 대상 식별자예요.
+             * @example crd_123
+             */
+            refId: string | null;
+            /**
+             * @description 원장 항목과 연결된 대상 유형이에요.
+             * @example credit_debit
+             */
+            refType: string | null;
+            /**
+             * @description 원장 항목 유형이에요.
+             * @example debit
+             * @enum {string}
+             */
+            type: "purchase" | "grant" | "debit" | "debit_cancel" | "free_deduct" | "withdraw" | "refund" | "refund_revert" | "expire" | "dispute_restore";
+        };
+        V1CreditRestoredAmounts: {
+            /**
+             * @description 취소로 복구한 무료 크레딧 수량이에요.
+             * @example 4
+             */
+            free: number;
+            /**
+             * @description 취소로 복구한 유료 크레딧 수량이에요.
+             * @example 6
+             */
+            paid: number;
+        };
+        V1CustomerPageResponse: {
+            /** @description 페이지에 포함된 고객 목록이에요. */
+            data: components["schemas"]["V1CustomerResponse"][];
+            /**
+             * @description 페이지 크기예요.
+             * @example 20
+             */
+            limit: number;
+            /**
+             * @description 현재 페이지 번호예요.
+             * @example 1
+             */
+            page: number;
+            /**
+             * @description 조건에 맞는 전체 항목 수예요.
+             * @example 1
+             */
+            total: number;
+        };
+        V1CustomerResponse: {
+            /**
+             * @description 고객이 생성된 시각이에요.
+             * @example 2026-11-11T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description 셀러 서비스에서 구매자를 식별하는 외부 ID예요.
+             * @example user_123
+             */
+            customerRef: string | null;
+            /**
+             * @description 고객 이메일 주소예요.
+             * @example buyer@example.com
+             */
+            email: string | null;
+            /**
+             * @description 이메일 인증이 완료됐는지 알려줘요.
+             * @example false
+             */
+            emailVerified: boolean;
+            /**
+             * @description 고객 식별자예요.
+             * @example cus_123
+             */
+            id: string;
+            /**
+             * @description 셀러가 기록한 고객 메모예요.
+             * @example null
+             */
+            memo: string | null;
+            /**
+             * @description 고객의 결제 환경이에요.
+             * @example test
+             * @enum {string}
+             */
+            mode: "live" | "test";
+            /**
+             * @description 고객 이름이에요.
+             * @example 홍길동
+             */
+            name: string | null;
+            /**
+             * @description E.164 형식의 고객 전화번호예요.
+             * @example +821012345678
+             */
+            phone: string | null;
+            /**
+             * @description 외부 고객 ID가 속한 서비스 구분자예요.
+             * @example course
+             */
+            service: string | null;
+            /**
+             * @description 고객 정보가 마지막으로 수정된 시각이에요.
+             * @example 2026-11-11T00:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        V1EntitlementAddonSummary: {
+            /** @description 추가 상품에서 현재 적용되는 권한 범위 JSON이에요. */
+            access: {
+                [key: string]: unknown;
+            };
+            /**
+             * @description 추가 상품 권한 식별자예요.
+             * @example ent_sub_addon
+             */
+            entitlementId: string;
+            /**
+             * @description 추가 상품 플랜 식별자예요.
+             * @example plan_addon
+             */
+            planId: string;
+            /**
+             * @description 추가 상품 식별자예요.
+             * @example prod_addon
+             */
+            productId: string;
+            /**
+             * @description 추가 상품 수량이에요.
+             * @example 1
+             */
+            quantity: number;
+            /**
+             * @description 추가 상품 권한 상태예요.
+             * @example active
+             * @enum {string}
+             */
+            status: "active" | "past_due" | "expired" | "revoked";
+            /**
+             * @description 추가 상품 구독 식별자예요.
+             * @example sub_addon
+             */
+            subscriptionId: string;
         };
         V1EntitlementPageResponse: {
             /** @description 페이지에 포함된 권한 목록이에요. */
@@ -1157,6 +2398,8 @@ export interface components {
             access: {
                 [key: string]: unknown;
             };
+            /** @description 기본 구독에 연결된 추가 상품 권한 요약이에요. 끝난 추가 상품도 status와 함께 남아요. 이용 한도를 합산할 때는 status가 active나 past_due인 항목의 quantity만 더하세요. 추가 상품 권한에서는 빈 배열이에요. */
+            addons: components["schemas"]["V1EntitlementAddonSummary"][];
             /**
              * @description 구매자 이메일 주소예요.
              * @example buyer@example.com
@@ -1168,10 +2411,32 @@ export interface components {
              */
             currentPeriodEnd: string | null;
             /**
+             * @description 내부 고객 식별자예요.
+             * @example null
+             */
+            customerId: string | null;
+            /**
+             * @description 고객 연결 방식이에요.
+             * @example null
+             * @enum {string|null}
+             */
+            customerLink: "assigned" | "verified_email" | "email" | null;
+            /**
              * @description 셀러 서비스의 고객 식별자예요.
              * @example user_123
              */
             customerRef: string | null;
+            /**
+             * @description 제공 개시 기록 시각이에요.
+             * @example null
+             */
+            deliveredAt: string | null;
+            /**
+             * @description 제공 개시 기록 출처예요.
+             * @example null
+             * @enum {string|null}
+             */
+            deliverySource: "download" | "license_key" | "payment" | "seller_api" | "seller_console" | null;
             /**
              * @description 권한 식별자예요.
              * @example ent_sub_123
@@ -1184,7 +2449,12 @@ export interface components {
              */
             mode: "live" | "test";
             /**
-             * @description 구독 플랜 식별자예요. 단건 권한이면 null이에요.
+             * @description 기본 구독 식별자예요. 추가 상품 권한에만 값이 있어요.
+             * @example null
+             */
+            parentSubscriptionId: string | null;
+            /**
+             * @description 구독 플랜 또는 단건 옵션 식별자예요. 가격 선택이 없는 단건 권한이면 null이에요.
              * @example plan_pro
              */
             planId: string | null;
@@ -1193,6 +2463,11 @@ export interface components {
              * @example prod_123
              */
             productId: string;
+            /**
+             * @description 권한이 적용되는 수량이에요.
+             * @example 1
+             */
+            quantity: number;
             /** @description 권한을 계산한 구독 또는 주문이에요. */
             source: components["schemas"]["V1EntitlementSource"];
             /**
@@ -1202,12 +2477,14 @@ export interface components {
              */
             status: "active" | "past_due" | "expired" | "revoked";
             /**
-             * @description 권한 원본이 마지막으로 변경된 시각이에요.
+             * @description 권한이 마지막으로 바뀐 시각이에요. 기본 구독 권한은 추가 상품이 바뀐 시각도 반영해요. 같은 권한 id로 저장해 둔 값보다 이전이면 반영하지 마세요.
              * @example 2026-10-15T00:00:00.000Z
              */
             updatedAt: string;
+            /** @description 지금 이용월과 그 이용월의 이용 기록이에요. 구독 권한이 active·past_due일 때만 값이 있고 단건 권한이면 null이에요. */
+            usagePeriod: components["schemas"]["V1UsagePeriod"] | null;
             /**
-             * @description 권한이 유효한 마지막 시각이에요. 기한 없는 단건 권한이면 null이에요.
+             * @description 권한이 유효한 마지막 시각이에요. 구독 권한은 주기 끝에 결제 실패 유예 시간(상품 설정, 기본 72시간)을 더한 시각이고, 해지를 예약한 구독은 주기 끝이에요. 기한 없는 단건 권한이면 null이에요.
              * @example null
              */
             validUntil: string | null;
@@ -1290,7 +2567,7 @@ export interface components {
              * @example prorated
              * @enum {string}
              */
-            reason: "initial_full" | "statutory_full" | "renewal_full" | "prorated" | "past_due" | "nothing_refundable";
+            reason: "initial_full" | "statutory_full" | "renewal_full" | "prorated" | "usage_recorded" | "past_due" | "nothing_refundable";
             /**
              * @description 즉시 해지 시 환불 예정 금액이에요.
              * @example 5000
@@ -1402,7 +2679,7 @@ export interface components {
              */
             activationCount: number;
             /**
-             * @description 라이선스 만료 시각이에요.
+             * @description 라이선스 만료 시각이에요. 구독 라이선스는 구독 권한의 validUntil까지 유효해서 결제 실패 유예 시간에도 쓸 수 있어요. 셀러가 만료를 더 늦췄으면 그 시각이에요. 만료가 없는 라이선스는 null이에요.
              * @example null
              */
             expiresAt: string | null;
@@ -1494,7 +2771,7 @@ export interface components {
              */
             buyerName: string;
             /**
-             * @description 라이선스 만료 시각이에요.
+             * @description 라이선스 만료 시각이에요. 구독 라이선스는 구독 권한의 validUntil까지 유효해서 결제 실패 유예 시간에도 쓸 수 있어요. 셀러가 만료를 더 늦췄으면 그 시각이에요. 만료가 없는 라이선스는 null이에요.
              * @example null
              */
             expiresAt: string | null;
@@ -1707,6 +2984,90 @@ export interface components {
              */
             reason: string | null;
         };
+        V1OrderRefundPreviewCredit: {
+            /**
+             * @description 실제 환불 금액이에요.
+             * @example 9000
+             */
+            amount: number;
+            /**
+             * @description 환불할 크레딧 수량이에요.
+             * @example 50
+             */
+            credits: number;
+            /**
+             * @description 크레딧 로트 만료 시각이에요.
+             * @example 2027-01-01T00:00:00.000Z
+             */
+            expiresAt: string;
+            /**
+             * @description 크레딧 환불 수수료예요.
+             * @example 1000
+             */
+            fee: number;
+            /**
+             * @description 환불 수수료 전 금액이에요.
+             * @example 10000
+             */
+            gross: number;
+            /**
+             * @description 크레딧 환불 방법이에요.
+             * @example withdrawal
+             * @enum {string}
+             */
+            method: "withdrawal" | "balance";
+            /**
+             * @description 계좌 출금 환불을 신청할 수 있는 마지막 시각이에요.
+             * @example null
+             */
+            withdrawalEndsAt: string | null;
+        };
+        V1OrderRefundPreviewResponse: {
+            /**
+             * @description 결제 금액이에요.
+             * @example 10000
+             */
+            amount: number;
+            /** @description 크레딧 주문의 환불 계산 정보예요. */
+            credit: components["schemas"]["V1OrderRefundPreviewCredit"] | null;
+            /**
+             * @description 환불할 수 없으면 환불 요청이 낼 오류 코드예요. 환불할 수 있으면 null이에요.
+             * @example null
+             * @enum {string|null}
+             */
+            errorCode: "REFUND_NOT_PAID" | "REFUND_REQUEST_PENDING" | "REFUND_SETTLED" | "REFUND_NONE_LEFT" | "REFUND_IN_PROGRESS" | "REFUND_EXCEEDS" | "CREDIT_LOT_NOT_REFUNDABLE" | "CREDIT_NOTHING_TO_REFUND" | null;
+            /**
+             * @description 지금 환불할 수 있는 최대 금액이에요. 불가하면 0이에요.
+             * @example 10000
+             */
+            maxRefundAmount: number;
+            /**
+             * @description 주문의 test 또는 live 결제 환경이에요.
+             * @example live
+             * @enum {string}
+             */
+            mode: "live" | "test";
+            /**
+             * @description 주문 식별자예요.
+             * @example ord_123
+             */
+            orderId: string;
+            /**
+             * @description 일반 주문처럼 일부 금액을 선택할 수 있는지 알려줘요.
+             * @example true
+             */
+            partialAllowed: boolean;
+            /**
+             * @description 지금 amount 없이 환불을 요청할 수 있는지 알려줘요.
+             * @example true
+             */
+            refundable: boolean;
+            /**
+             * @description 이미 환불한 누적 금액이에요.
+             * @example 0
+             */
+            refundedAmount: number;
+        };
         V1OrderResponse: {
             /**
              * @description 결제 금액을 원 단위 정수로 알려줘요.
@@ -1752,16 +3113,48 @@ export interface components {
              */
             createdAt: string;
             /**
+             * @description 주문으로 지급한 크레딧 수량이에요. 크레딧 상품이 아니면 null이에요.
+             * @example null
+             */
+            creditQuantity: number | null;
+            /**
              * @description 금액 통화를 알려줘요.
              * @example KRW
              * @enum {string}
              */
             currency: "KRW";
             /**
+             * @description 내부 고객 식별자예요.
+             * @example null
+             */
+            customerId: string | null;
+            /**
+             * @description 고객 연결 방식이에요.
+             * @example null
+             * @enum {string|null}
+             */
+            customerLink: "assigned" | "verified_email" | "email" | null;
+            /**
              * @description 셀러 서비스의 고객 ID예요.
              * @example null
              */
             customerRef: string | null;
+            /**
+             * @description 전달 완료 메모예요.
+             * @example null
+             */
+            deliveryNote: string | null;
+            /**
+             * @description 전달 완료 기록 출처예요.
+             * @example null
+             * @enum {string|null}
+             */
+            deliverySource: "download" | "license_key" | "payment" | "seller_api" | "seller_console" | null;
+            /**
+             * @description 첫 제공 개시 시각이에요. 첫 다운로드·키 공개 또는 service 전달 완료가 기록돼요.
+             * @example null
+             */
+            firstDownloadAt: string | null;
             /**
              * @description 주문 식별자예요.
              * @example ord_123
@@ -1773,7 +3166,9 @@ export interface components {
              *       "campaign": "fall"
              *     }
              */
-            metadata: Record<string, never> | null;
+            metadata: {
+                [key: string]: string;
+            } | null;
             /**
              * @description 결제 수단이에요.
              * @example card
@@ -1802,10 +3197,15 @@ export interface components {
              */
             periodStart: string | null;
             /**
-             * @description 구독 플랜 식별자예요.
+             * @description 구독 플랜 또는 단건 옵션 식별자예요.
              * @example null
              */
             planId: string | null;
+            /**
+             * @description 주문 당시 플랜 또는 옵션 이름이에요.
+             * @example null
+             */
+            planName: string | null;
             /**
              * @description 상품 식별자예요.
              * @example prod_123
@@ -1850,6 +3250,77 @@ export interface components {
              * @example null
              */
             withdrawalNoticeAgreedAt: string | null;
+        };
+        V1PhoneVerificationResponse: {
+            /**
+             * @description 남은 인증번호 확인 횟수예요.
+             * @example 5
+             */
+            attemptsLeft: number;
+            /**
+             * @description 인증 발송 채널이에요.
+             * @example sms
+             * @enum {string}
+             */
+            channel: "sms" | "firebase";
+            /**
+             * @description 전화번호 국가의 ISO 3166-1 alpha-2 코드예요.
+             * @example KR
+             */
+            country: string;
+            /**
+             * @description 인증 요청이 생성된 시각이에요.
+             * @example 2026-11-09T00:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description 인증번호 만료 시각이에요.
+             * @example 2026-11-09T00:03:00.000Z
+             */
+            expiresAt: string;
+            /**
+             * @description 실패 사유예요.
+             * @example null
+             * @enum {string|null}
+             */
+            failedReason: "too_many_attempts" | "send_failed" | null;
+            /**
+             * @description 전화번호 인증 식별자예요.
+             * @example pv_123
+             */
+            id: string;
+            /**
+             * @description API 키의 결제 환경이에요.
+             * @example test
+             * @enum {string}
+             */
+            mode: "live" | "test";
+            /**
+             * @description E.164 형식의 전화번호예요.
+             * @example +821012345678
+             */
+            phone: string;
+            /**
+             * @description 인증 범위 서비스예요. null이면 숍 전체 범위예요.
+             * @example course
+             */
+            service: string | null;
+            /**
+             * @description 인증 상태예요.
+             * @example pending
+             * @enum {string}
+             */
+            status: "pending" | "verified" | "failed" | "expired";
+            /**
+             * @description 해외 인증 페이지 URL이에요. 인증 시작 응답에서만 제공해요.
+             * @example https://app.payri.kr/verify/phone/pv_123#t=one-time-token
+             */
+            url?: string;
+            /**
+             * @description 인증이 완료된 시각이에요.
+             * @example null
+             */
+            verifiedAt: string | null;
         };
         V1PlanInterval: {
             /**
@@ -1919,6 +3390,23 @@ export interface components {
              */
             url: string;
         };
+        V1ProductAddon: {
+            /**
+             * @description 구매할 수 있는 최대 수량이에요.
+             * @example 10
+             */
+            maxQuantity: number;
+            /**
+             * @description 추가 상품이 연결될 기본 상품 식별자예요.
+             * @example prod_parent
+             */
+            parentProductId: string;
+            /**
+             * @description 수량 단위 표시 이름이에요.
+             * @example 명
+             */
+            unitLabel: string | null;
+        };
         V1ProductContentItem: {
             /**
              * @description 콘텐츠 항목의 표시 이름이에요.
@@ -1964,7 +3452,22 @@ export interface components {
              * @example file
              * @enum {string}
              */
-            type: "file" | "license" | "link" | "service";
+            type: "file" | "license" | "link" | "service" | "credit";
+        };
+        V1ProductOptionAxis: {
+            /**
+             * @description 옵션 항목 이름이에요.
+             * @example 용량
+             */
+            name: string;
+            /**
+             * @description 옵션 항목에서 선택할 수 있는 값이에요.
+             * @example [
+             *       "20GB",
+             *       "50GB"
+             *     ]
+             */
+            values: string[];
         };
         V1ProductPageResponse: {
             /** @description 페이지에 포함된 상품 목록이에요. */
@@ -1993,12 +3496,12 @@ export interface components {
              */
             currency: "KRW";
             /**
-             * @description 고정 위약금을 원 단위로 알려줘요.
+             * @description 고정 위약금을 원 단위로 알려줘요. 생략하면 기본값은 0원이에요.
              * @example 0
              */
             fixedAmount: number | null;
             /**
-             * @description 위약금 비율을 1만분율로 알려줘요.
+             * @description 위약금 비율을 1만분율로 알려줘요. 생략하면 기본값은 0예요.
              * @example 0
              */
             rateBps: number | null;
@@ -2014,6 +3517,18 @@ export interface components {
             access: {
                 [key: string]: unknown;
             } | null;
+            /**
+             * @description 단건 옵션의 가격이에요. 구독 플랜이면 null이에요.
+             * @example null
+             */
+            amount: number | null;
+            /** @description 단건 옵션 속성 값이에요. */
+            attributes: string[] | null;
+            /**
+             * @description 단건 옵션이 지급하는 크레딧 수량이에요. 크레딧 상품이 아니면 null이에요.
+             * @example null
+             */
+            credits: number | null;
             /**
              * @description 금액 통화를 알려줘요.
              * @example KRW
@@ -2036,12 +3551,22 @@ export interface components {
              * @description 월간 결제 금액을 원 단위로 알려줘요.
              * @example 9900
              */
-            monthlyAmount: number;
+            monthlyAmount: number | null;
             /**
              * @description 플랜 이름이에요.
              * @example Basic
              */
             name: string;
+            /**
+             * @description 단건 옵션 재고가 모두 판매됐는지 알려줘요.
+             * @example null
+             */
+            soldOut: boolean | null;
+            /**
+             * @description 단건 옵션 재고 상한이에요.
+             * @example null
+             */
+            stockLimit: number | null;
             /**
              * @description 플랜 요약 문구예요.
              * @example null
@@ -2074,6 +3599,11 @@ export interface components {
              */
             amount: number | null;
             /**
+             * @description 옵션이 없는 단건 상품이 지급하는 크레딧 수량이에요. 크레딧 상품이 아니면 null이에요.
+             * @example null
+             */
+            credits: number | null;
+            /**
              * @description 금액 통화를 알려줘요.
              * @example KRW
              * @enum {string}
@@ -2085,7 +3615,9 @@ export interface components {
              * @enum {string|null}
              */
             interval: "monthly" | "yearly" | null;
-            /** @description 구독 상품의 플랜 목록이에요. */
+            /** @description 단건 옵션의 선택 항목이에요. */
+            optionAxes: components["schemas"]["V1ProductOptionAxis"][] | null;
+            /** @description 구독 요금제 또는 판매 중 단건 옵션 목록이에요. */
             plans: components["schemas"]["V1ProductPlan"][] | null;
             /**
              * @description 가격 유형이에요.
@@ -2096,30 +3628,38 @@ export interface components {
         };
         V1ProductRefundPolicy: {
             /**
+             * @description 단건 before_delivery 제공 개시 뒤 환불 조건이에요. 기본값은 blocked예요.
+             * @example null
+             * @enum {string|null}
+             */
+            afterDelivery: "blocked" | "approval" | null;
+            /**
              * @description 사용자에게 표시할 환불 안내예요.
              * @example null
              */
             customText: string | null;
             /**
-             * @description custom 정책의 결제 후 환불 요청 가능 일수예요. 이후 자동 구매확정돼요.
+             * @description custom 또는 단건 before_delivery 정책에서 환불을 요청할 수 있는 일수예요. 7~90일이며 기본값은 7일이에요.
              * @example null
              */
             refundDays: number | null;
             /**
-             * @description 환불 요청에 판매자 승인이 필요한지 알려줘요.
+             * @description 단건 before_delivery의 7일 이후 미사용 환불에 판매자 승인이 필요한지 알려줘요. refundDays가 7일을 넘고 생략하면 true예요.
              * @example false
              */
             requireApproval: boolean | null;
             /** @description 구독 상품의 환불 조건이에요. */
             subscription: components["schemas"]["V1ProductSubscriptionRefundTerms"] | null;
             /**
-             * @description 환불 정책 유형이에요. before_delivery는 제공 개시 전·결제 후 7일 이내에만 환불 요청할 수 있고, 제공 개시 시 즉시 또는 미제공 상태로 7일이 지나면 자동 구매확정돼요.
+             * @description 환불 정책 유형이에요. 단건 before_delivery는 제공 개시 전 결제 후 refundDays일까지 환불을 요청할 수 있고, 제공 개시 뒤 조건은 afterDelivery로 정해요.
              * @example within_7days
              * @enum {string|null}
              */
             type: "no_refund" | "before_delivery" | "within_7days" | "custom" | null;
         };
         V1ProductResponse: {
+            /** @description 기본 상품에 연결된 추가 상품 설정이에요. */
+            addon: components["schemas"]["V1ProductAddon"] | null;
             /** @description 상품에 포함된 콘텐츠예요. */
             contents: components["schemas"]["V1ProductContentItem"][];
             /**
@@ -2159,6 +3699,11 @@ export interface components {
              * @example null
              */
             imageUrl: string | null;
+            /**
+             * @description 이 상품이 고객 외부 ID에 연결할 서비스 구분자예요.
+             * @example null
+             */
+            linkCustomerService: string | null;
             /**
              * @description 결제 페이지 링크 식별자예요.
              * @example link_123
@@ -2218,33 +3763,45 @@ export interface components {
         };
         V1ProductSubscriptionRefundTerms: {
             /**
-             * @description 환불 일수 계산 방식이에요.
+             * @description 환불 일수 계산 방식이에요. 생략하면 기본값은 ceil이에요.
              * @example ceil
              * @enum {string|null}
              */
             dayRounding: "ceil" | "floor" | null;
             /**
-             * @description 최초 결제의 전액 환불 가능 일수예요.
+             * @description 최초 결제의 전액 환불 가능 일수예요. 생략하면 기본값은 7일이에요.
              * @example 7
              */
             initialFullRefundDays: number | null;
-            /** @description 환불 위약금 조건이에요. */
+            /**
+             * @description 이용을 기록한 이용월을 환불하지 않는지 알려줘요. 생략하면 기본값은 false예요.
+             * @example false
+             */
+            noRefundForUsedMonths: boolean;
+            /** @description 환불 위약금 조건이에요. 생략하면 기본값은 rateBps 0, fixedAmount 0예요. */
             penalty: components["schemas"]["V1ProductPenalty"] | null;
             /**
-             * @description 갱신 결제의 전액 환불 가능 일수예요.
-             * @example 7
+             * @description 갱신 결제의 전액 환불 가능 일수예요. 생략하면 기본값은 0일이에요.
+             * @example 0
              */
             renewalFullRefundDays: number | null;
             /**
-             * @description 반복 전액 환불 제한 여부예요.
-             * @example false
+             * @description 반복 전액 환불 제한 여부예요. 생략하면 기본값은 true예요.
+             * @example true
              */
             restrictRepeatFullRefund: boolean | null;
             /**
-             * @description 연간 할인 환수 여부예요.
+             * @description 연간 할인 환수 여부예요. 생략하면 기본값은 false예요.
              * @example false
              */
             yearlyDiscountClawback: boolean | null;
+        };
+        V1RecordDeliveryDto: {
+            /**
+             * @description 전달 완료 기록에 남길 메모예요. 앞뒤 공백은 제거돼요.
+             * @example 계정에 이용 권한을 추가했어요.
+             */
+            note?: string;
         };
         V1RefundActionResponse: {
             /** @description 환불 요청 처리 후의 정보예요. */
@@ -2253,8 +3810,54 @@ export interface components {
             warnings: components["schemas"]["V1Warning"][];
         };
         V1RefundBreakdown: {
+            /** @description 크레딧 이의 신청의 로트와 사용 내역이에요. */
+            credit: components["schemas"]["V1RefundBreakdownCredit"] | null;
             /** @description 환불 대상 주문별 금액이에요. */
             orders: components["schemas"]["V1RefundBreakdownOrder"][];
+        };
+        V1RefundBreakdownCredit: {
+            /**
+             * @description 이의 신청한 크레딧 수량이에요.
+             * @example 5
+             */
+            credits: number;
+            /** @description 이의 신청한 사용이 속한 차감과 차감별 크레딧이에요. 차감할 때 보낸 reference로 앱의 작업과 맞춰 보세요. */
+            debits: components["schemas"]["V1RefundBreakdownCreditDebit"][];
+            /**
+             * @description 크레딧 이의 처리 결과예요.
+             * @example null
+             * @enum {string|null}
+             */
+            disposition: "restore" | "expire" | "refund" | null;
+            /**
+             * @description 이의 신청한 크레딧 로트 식별자예요.
+             * @example crl_123
+             */
+            lotId: string;
+            /**
+             * @description 이의 신청한 크레딧 사용 식별자 목록이에요.
+             * @example [
+             *       "cru_123"
+             *     ]
+             */
+            usageIds: string[];
+        };
+        V1RefundBreakdownCreditDebit: {
+            /**
+             * @description 이 차감에서 이의 신청한 크레딧 수량이에요.
+             * @example 3
+             */
+            credits: number;
+            /**
+             * @description 차감 식별자예요.
+             * @example crd_123
+             */
+            debitId: string;
+            /**
+             * @description 차감할 때 보낸 reference예요.
+             * @example null
+             */
+            reference: string | null;
         };
         V1RefundBreakdownOrder: {
             /**
@@ -2411,7 +4014,7 @@ export interface components {
              * @example order
              * @enum {string}
              */
-            kind: "order" | "subscription_cancel";
+            kind: "order" | "subscription_cancel" | "credit_dispute";
             /**
              * @description test 또는 live 환불 환경을 알려줘요.
              * @example test
@@ -2496,7 +4099,7 @@ export interface components {
              * @example plan_changed
              * @enum {string}
              */
-            kind: "created" | "plan_changed" | "plan_change_scheduled" | "billing_interval_changed" | "billing_interval_change_scheduled" | "cancel_scheduled" | "cancel_resumed" | "period_renewed" | "period_extended" | "price_change_scheduled" | "price_change_consented" | "pass_continued";
+            kind: "created" | "plan_changed" | "plan_change_scheduled" | "billing_interval_changed" | "billing_interval_change_scheduled" | "cancel_scheduled" | "cancel_resumed" | "period_renewed" | "period_extended" | "price_change_scheduled" | "price_change_consented" | "pass_continued" | "quantity_changed" | "quantity_change_scheduled";
             /**
              * @description 변경과 연결된 주문 식별자예요.
              * @example null
@@ -2507,6 +4110,11 @@ export interface components {
              * @example null
              */
             prorationAmount: number | null;
+            /**
+             * @description 추가 상품 수량 변경에 적용된 수량이에요.
+             * @example null
+             */
+            quantity: number | null;
             /** @description 변경 후 플랜과 주기예요. */
             to: components["schemas"]["V1PlanInterval"] | null;
         };
@@ -2543,6 +4151,11 @@ export interface components {
              * @example null
              */
             prorationAmount: number | null;
+            /**
+             * @description 추가 상품 수량 변경에 적용된 수량이에요.
+             * @example null
+             */
+            quantity: number | null;
             /** @description 변경 후 플랜과 주기예요. */
             to: components["schemas"]["V1PlanInterval"] | null;
             /**
@@ -2550,7 +4163,7 @@ export interface components {
              * @example renewed
              * @enum {string|null}
              */
-            type: "created" | "renewed" | "upgraded" | "downgrade_scheduled" | "downgrade_applied" | "interval_changed" | "cancel_scheduled" | "cancel_undone" | "ended" | "refunded" | "canceled_with_refund" | "comp_upgraded" | "period_extended" | "payment_failed" | "price_change_noticed" | "price_change_consented" | "pass_continued" | null;
+            type: "created" | "renewed" | "upgraded" | "downgrade_scheduled" | "downgrade_applied" | "interval_changed" | "cancel_scheduled" | "cancel_undone" | "ended" | "refunded" | "canceled_with_refund" | "comp_upgraded" | "period_extended" | "payment_failed" | "price_change_noticed" | "price_change_consented" | "pass_continued" | "quantity_changed" | "quantity_change_scheduled" | null;
         };
         V1SubscriptionListAmounts: {
             /**
@@ -2597,13 +4210,13 @@ export interface components {
              */
             currency: "KRW";
             /**
-             * @description 고정 위약금을 원 단위로 알려줘요.
-             * @example null
+             * @description 고정 위약금을 원 단위로 알려줘요. 생략하면 기본값은 0원이에요.
+             * @example 0
              */
             fixedAmount: number | null;
             /**
-             * @description 위약금 비율을 1만분율로 알려줘요.
-             * @example null
+             * @description 위약금 비율을 1만분율로 알려줘요. 생략하면 기본값은 0예요.
+             * @example 0
              */
             rateBps: number | null;
         };
@@ -2637,19 +4250,24 @@ export interface components {
         };
         V1SubscriptionRefundTerms: {
             /**
-             * @description 일수 계산 방식이에요.
-             * @example null
+             * @description 일수 계산 방식이에요. 생략하면 기본값은 ceil이에요.
+             * @example ceil
              * @enum {string|null}
              */
             dayRounding: "ceil" | "floor" | null;
             /**
-             * @description 최초 결제 전액 환불 가능 일수예요.
-             * @example null
+             * @description 최초 결제 전액 환불 가능 일수예요. 생략하면 기본값은 7일이에요.
+             * @example 7
              */
             initialFullRefundDays: number | null;
             /** @description 환불 계산에 사용하는 기준 금액이에요. */
             listAmounts: components["schemas"]["V1SubscriptionListAmounts"] | null;
-            /** @description 환불 위약금 조건이에요. */
+            /**
+             * @description 이용을 기록한 이용월을 환불하지 않는지 알려줘요. 생략하면 기본값은 false예요.
+             * @example false
+             */
+            noRefundForUsedMonths: boolean;
+            /** @description 환불 위약금 조건이에요. 생략하면 기본값은 rateBps 0, fixedAmount 0예요. */
             penalty: components["schemas"]["V1SubscriptionPenalty"] | null;
             /**
              * @description 구독 환불 정책 유형이에요.
@@ -2658,8 +4276,8 @@ export interface components {
              */
             policyType: "no_refund" | "before_delivery" | "within_7days" | "custom" | null;
             /**
-             * @description 갱신 결제 전액 환불 가능 일수예요.
-             * @example null
+             * @description 갱신 결제 전액 환불 가능 일수예요. 생략하면 기본값은 0일이에요.
+             * @example 0
              */
             renewalFullRefundDays: number | null;
             /**
@@ -2668,13 +4286,13 @@ export interface components {
              */
             requireApproval: boolean | null;
             /**
-             * @description 반복 전액 환불 제한 여부예요.
-             * @example null
+             * @description 반복 전액 환불 제한 여부예요. 생략하면 기본값은 true예요.
+             * @example true
              */
             restrictRepeatFullRefund: boolean | null;
             /**
-             * @description 연간 할인 환수 여부예요.
-             * @example null
+             * @description 연간 할인 환수 여부예요. 생략하면 기본값은 false예요.
+             * @example false
              */
             yearlyDiscountClawback: boolean | null;
         };
@@ -2727,12 +4345,39 @@ export interface components {
              */
             currentPeriodStart: string;
             /**
+             * @description 내부 고객 식별자예요.
+             * @example null
+             */
+            customerId: string | null;
+            /**
+             * @description 고객 연결 방식이에요.
+             * @example null
+             * @enum {string|null}
+             */
+            customerLink: "assigned" | "verified_email" | "email" | null;
+            /**
              * @description 셀러 서비스의 고객 ID예요.
              * @example null
              */
             customerRef: string | null;
             /**
-             * @description 구독 종료 사유예요.
+             * @description 구독 이용 시작 기록 시각이에요.
+             * @example null
+             */
+            deliveredAt: string | null;
+            /**
+             * @description 구독 이용 시작 메모예요.
+             * @example null
+             */
+            deliveryNote: string | null;
+            /**
+             * @description 구독 이용 시작 기록 출처예요. 셀러 API 또는 콘솔에서 기록해요.
+             * @example null
+             * @enum {string|null}
+             */
+            deliverySource: "seller_api" | "seller_console" | null;
+            /**
+             * @description 구독 종료 사유예요. 조회 응답에서는 환불로 끝난 구독만 refunded이고 그 밖에는 null이에요. 종료 사유는 subscription.ended 웹훅에서 받으세요.
              * @example null
              * @enum {string|null}
              */
@@ -2755,6 +4400,11 @@ export interface components {
              * @enum {string}
              */
             mode: "live" | "test";
+            /**
+             * @description 기본 구독 식별자예요. 추가 상품 구독에만 값이 있어요.
+             * @example null
+             */
+            parentSubscriptionId: string | null;
             /**
              * @description 1회권을 만든 출처예요. 쿠폰 또는 체험이고 일반 구독은 null이에요.
              * @example null
@@ -2784,6 +4434,11 @@ export interface components {
              */
             productName: string;
             /**
+             * @description 구독에 적용되는 수량이에요.
+             * @example 1
+             */
+            quantity: number;
+            /**
              * @description 최초 결제 환불 가능 기한이에요.
              * @example 2026-10-08T00:00:00.000Z
              */
@@ -2809,6 +4464,8 @@ export interface components {
              * @enum {string|null}
              */
             testRenewalOutcome: "succeed" | "fail" | null;
+            /** @description 지금 이용월과 그 이용월의 이용 기록이에요. 이용월은 월 결제면 결제 주기 하나, 연 결제면 결제 주기 시작일부터 한 달씩이에요. 끝난 구독이면 null이에요. */
+            usagePeriod: components["schemas"]["V1UsagePeriod"] | null;
         };
         V1SubscriptionScheduledChange: {
             /**
@@ -2828,11 +4485,100 @@ export interface components {
              */
             planId: string | null;
             /**
+             * @description 예약된 추가 상품 수량이에요.
+             * @example null
+             */
+            quantity: number | null;
+            /**
              * @description 예약 변경 유형이에요.
              * @example cancel
              * @enum {string}
              */
-            type: "downgrade" | "interval_change" | "cancel";
+            type: "downgrade" | "interval_change" | "cancel" | "quantity_change";
+        };
+        V1UpdateCustomerRequestDto: {
+            /** @description 고객에 외부 ID가 없을 때만 새 ID를 설정해요. 설정한 ID는 바꿀 수 없어요. */
+            customerRef?: string | null;
+            /**
+             * Format: email
+             * @description 고객 이메일을 바꾸거나 null로 지워요.
+             */
+            email?: string | null;
+            /** @description 고객 메모를 바꾸거나 null로 지워요. */
+            memo?: string | null;
+            /** @description 고객 이름을 바꾸거나 null로 지워요. */
+            name?: string | null;
+            /** @description E.164 형식 전화번호예요. */
+            phone?: string | null;
+            /** @description 외부 ID 서비스 구분자예요. */
+            service?: string | null;
+        };
+        V1UsagePeriod: {
+            /**
+             * @description 이용월 끝 시각이에요. 이 시각부터 다음 이용월이에요.
+             * @example 2026-11-01T00:00:00.000Z
+             */
+            end: string;
+            /**
+             * @description 이 이용월에 셀러가 이용을 기록한 시각이에요. 기록이 없으면 null이에요.
+             * @example null
+             */
+            recordedAt: string | null;
+            /**
+             * @description 이용월 시작 시각이에요.
+             * @example 2026-10-01T00:00:00.000Z
+             */
+            start: string;
+        };
+        V1VerificationWebhookData: {
+            /**
+             * @description 실패 사유예요.
+             * @example null
+             * @enum {string|null}
+             */
+            failedReason: "too_many_attempts" | "send_failed" | "underage" | null;
+            /**
+             * @description 해당 범위에서 처음 확인된 동일인인지 알려줘요.
+             * @example true
+             */
+            firstSeen?: boolean;
+            /**
+             * @description 전화번호 인증 식별자예요.
+             * @example pv_123
+             */
+            id: string;
+            /**
+             * @description 인증 처리 종류예요.
+             * @example phone
+             * @enum {string}
+             */
+            kind: "phone" | "identity";
+            /**
+             * @description E.164 형식의 전화번호예요. 전화번호 인증에서 제공해요.
+             * @example +821012345678
+             */
+            phone?: string;
+            /**
+             * @description 인증 범위 서비스예요. null이면 숍 전체 범위예요.
+             * @example null
+             */
+            service: string | null;
+            /**
+             * @description 인증 상태예요.
+             * @example verified
+             * @enum {string}
+             */
+            status: "verified" | "failed";
+            /**
+             * @description 본인확인 완료 시 범위별 동일인 식별자예요.
+             * @example sub_abc
+             */
+            subjectId?: string;
+            /**
+             * @description 인증이 완료된 시각이에요.
+             * @example 2026-11-09T00:02:00.000Z
+             */
+            verifiedAt: string | null;
         };
         V1Warning: {
             /**
@@ -2981,8 +4727,24 @@ export interface components {
                  * @description 이 이벤트에서 발생한 구독 변경 유형이에요.
                  * @enum {string}
                  */
-                kind: "plan_changed" | "plan_change_scheduled" | "billing_interval_changed" | "billing_interval_change_scheduled" | "cancel_scheduled" | "cancel_resumed" | "period_renewed" | "period_extended" | "price_change_scheduled" | "price_change_consented";
+                kind: "plan_changed" | "plan_change_scheduled" | "billing_interval_changed" | "billing_interval_change_scheduled" | "cancel_scheduled" | "cancel_resumed" | "period_renewed" | "period_extended" | "price_change_scheduled" | "price_change_consented" | "pass_continued" | "quantity_changed" | "quantity_change_scheduled";
             };
+            /**
+             * @description 이벤트의 결제 환경이에요.
+             * @enum {string}
+             */
+            mode: "live" | "test";
+        };
+        /** verification.completed webhook data */
+        V1WebhookData_verification_completed: components["schemas"]["V1VerificationWebhookData"] & {
+            /**
+             * @description 이벤트의 결제 환경이에요.
+             * @enum {string}
+             */
+            mode: "live" | "test";
+        };
+        /** verification.failed webhook data */
+        V1WebhookData_verification_failed: components["schemas"]["V1VerificationWebhookData"] & {
             /**
              * @description 이벤트의 결제 환경이에요.
              * @enum {string}
@@ -3335,6 +5097,58 @@ export interface components {
              */
             type: "subscription.updated";
         };
+        /** verification.completed webhook envelope */
+        V1WebhookEnvelope_verification_completed: {
+            /**
+             * Format: date-time
+             * @description 이벤트가 생성된 시각이에요.
+             */
+            createdAt: string;
+            /** @description 전화번호 인증 또는 본인확인이 완료된 이벤트 데이터예요. */
+            data: components["schemas"]["V1WebhookData_verification_completed"];
+            /**
+             * @description 이벤트를 유일하게 구분해요.
+             * @example evt_123
+             */
+            id: string;
+            /**
+             * @description 이벤트의 결제 환경이에요.
+             * @enum {string}
+             */
+            mode: "live" | "test";
+            /**
+             * @description 구독한 웹훅 이벤트 이름이에요.
+             * @constant
+             * @enum {string}
+             */
+            type: "verification.completed";
+        };
+        /** verification.failed webhook envelope */
+        V1WebhookEnvelope_verification_failed: {
+            /**
+             * Format: date-time
+             * @description 이벤트가 생성된 시각이에요.
+             */
+            createdAt: string;
+            /** @description 전화번호 인증이 too_many_attempts 또는 send_failed 사유로 실패한 데이터예요. 만료에는 웹훅이 없고, 본인확인 실패 데이터도 포함해요. */
+            data: components["schemas"]["V1WebhookData_verification_failed"];
+            /**
+             * @description 이벤트를 유일하게 구분해요.
+             * @example evt_123
+             */
+            id: string;
+            /**
+             * @description 이벤트의 결제 환경이에요.
+             * @enum {string}
+             */
+            mode: "live" | "test";
+            /**
+             * @description 구독한 웹훅 이벤트 이름이에요.
+             * @constant
+             * @enum {string}
+             */
+            type: "verification.failed";
+        };
         /** webhook.test webhook envelope */
         V1WebhookEnvelope_webhook_test: {
             /**
@@ -3383,7 +5197,18 @@ export interface components {
     responses: never;
     parameters: never;
     requestBodies: never;
-    headers: never;
+    headers: {
+        /** @description 다시 요청할 수 있을 때까지 남은 초예요. */
+        RetryAfter: number;
+        /** @description 현재 API 키에 적용된 60초 호출 한도예요. */
+        XRateLimitLimit: number;
+        /** @description 이번 요청을 센 뒤 현재 창에서 남은 호출 수예요. */
+        XRateLimitRemaining: number;
+        /** @description 남은 호출 수가 하나 이상 늘어나기까지 남은 초예요. */
+        XRateLimitReset: number;
+        /** @description 요청마다 다른 ID예요. 문의할 때 이 값을 알려 주세요. */
+        XRequestId: string;
+    };
     pathItems: never;
 }
 export type $defs = Record<string, never>;
@@ -3407,18 +5232,24 @@ export interface operations {
             /** @description 요청 결과를 반환해요. */
             201: {
                 headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
                     /**
                      * @example {
                      *       "cancelUrl": "https://shop.example.com/cancel",
+                     *       "couponCode": null,
                      *       "createdAt": "2026-10-15T00:00:00.000Z",
                      *       "customer": {
                      *         "email": "buyer@example.com",
                      *         "name": "홍길동",
                      *         "phone": null
                      *       },
+                     *       "customerId": "cus_123",
                      *       "customerRef": "user_123",
                      *       "expiresAt": "2026-10-15T00:30:00.000Z",
                      *       "id": "cs_123",
@@ -3440,6 +5271,7 @@ export interface operations {
             /** @description 요청 값이 올바르지 않아요. */
             400: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -3464,6 +5296,7 @@ export interface operations {
             /** @description API 키가 없거나 올바르지 않아요. */
             401: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -3480,6 +5313,7 @@ export interface operations {
             /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
             403: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -3488,7 +5322,7 @@ export interface operations {
                      *       "code": "API_KEY_SCOPE_MISSING",
                      *       "details": {
                      *         "required": [
-                     *           "orders:read"
+                     *           "checkout:write"
                      *         ]
                      *       },
                      *       "message": "요청에 필요한 권한이 없어요.",
@@ -3501,12 +5335,13 @@ export interface operations {
             /** @description 요청한 리소스를 찾을 수 없어요. */
             404: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
                     /**
                      * @example {
-                     *       "code": "NOT_FOUND",
+                     *       "code": "PRODUCT_NOT_FOUND",
                      *       "message": "요청한 리소스를 찾을 수 없어요.",
                      *       "statusCode": 404
                      *     }
@@ -3517,6 +5352,7 @@ export interface operations {
             /** @description 현재 상태에서 처리할 수 없거나 멱등키 충돌이 있어요. */
             409: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -3533,6 +5369,11 @@ export interface operations {
             /** @description 호출 한도를 초과했어요. */
             429: {
                 headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -3549,6 +5390,7 @@ export interface operations {
             /** @description 요청을 처리하는 중 오류가 발생했어요. */
             500: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -3579,18 +5421,24 @@ export interface operations {
             /** @description 요청 결과를 반환해요. */
             200: {
                 headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
                     /**
                      * @example {
                      *       "cancelUrl": "https://shop.example.com/cancel",
+                     *       "couponCode": null,
                      *       "createdAt": "2026-10-15T00:00:00.000Z",
                      *       "customer": {
                      *         "email": "buyer@example.com",
                      *         "name": "홍길동",
                      *         "phone": null
                      *       },
+                     *       "customerId": "cus_123",
                      *       "customerRef": "user_123",
                      *       "expiresAt": "2026-10-15T00:30:00.000Z",
                      *       "id": "cs_123",
@@ -3609,9 +5457,155 @@ export interface operations {
                     "application/json": components["schemas"]["V1CheckoutSessionResponse"];
                 };
             };
+            /** @description API 키가 없거나 올바르지 않아요. */
+            401: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_INVALID",
+                     *       "message": "API 키가 없거나 올바르지 않아요.",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
+            403: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_SCOPE_MISSING",
+                     *       "details": {
+                     *         "required": [
+                     *           "checkout:read"
+                     *         ]
+                     *       },
+                     *       "message": "요청에 필요한 권한이 없어요.",
+                     *       "statusCode": 403
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청한 리소스를 찾을 수 없어요. */
+            404: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "CHECKOUT_SESSION_NOT_FOUND",
+                     *       "message": "요청한 리소스를 찾을 수 없어요.",
+                     *       "statusCode": 404
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 호출 한도를 초과했어요. */
+            429: {
+                headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "RATE_LIMITED",
+                     *       "message": "잠시 후 다시 시도해 주세요.",
+                     *       "statusCode": 429
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청을 처리하는 중 오류가 발생했어요. */
+            500: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "INTERNAL_ERROR",
+                     *       "message": "요청을 처리하는 중 오류가 발생했어요.",
+                     *       "statusCode": 500
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    CreditsV1Controller_balance: {
+        parameters: {
+            query: {
+                /** @description 크레딧 상품 식별자예요. */
+                productId: string;
+                /** @description 셀러 서비스에서 구매자를 식별하는 ID예요. */
+                customerRef?: string;
+                /** @description 기존 고객 식별자예요. */
+                customerId?: string;
+                /** @description customerRef의 서비스 구분자예요. */
+                service?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 요청 결과를 반환해요. */
+            200: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "customerId": "cus_123",
+                     *       "customerRef": "user_123",
+                     *       "expiring": [
+                     *         {
+                     *           "credits": 5,
+                     *           "expiresAt": "2027-11-11T00:00:00.000Z",
+                     *           "kind": "free"
+                     *         }
+                     *       ],
+                     *       "free": 5,
+                     *       "mode": "test",
+                     *       "paid": 20,
+                     *       "productId": "prod_123",
+                     *       "total": 25
+                     *     }
+                     */
+                    "application/json": components["schemas"]["V1CreditBalanceResponse"];
+                };
+            };
             /** @description 요청 값이 올바르지 않아요. */
             400: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -3636,6 +5630,7 @@ export interface operations {
             /** @description API 키가 없거나 올바르지 않아요. */
             401: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -3652,6 +5647,7 @@ export interface operations {
             /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
             403: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -3660,7 +5656,7 @@ export interface operations {
                      *       "code": "API_KEY_SCOPE_MISSING",
                      *       "details": {
                      *         "required": [
-                     *           "orders:read"
+                     *           "credits:read"
                      *         ]
                      *       },
                      *       "message": "요청에 필요한 권한이 없어요.",
@@ -3673,30 +5669,15 @@ export interface operations {
             /** @description 요청한 리소스를 찾을 수 없어요. */
             404: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
                     /**
                      * @example {
-                     *       "code": "NOT_FOUND",
+                     *       "code": "CREDIT_PRODUCT_NOT_FOUND",
                      *       "message": "요청한 리소스를 찾을 수 없어요.",
                      *       "statusCode": 404
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description 현재 상태에서 처리할 수 없거나 멱등키 충돌이 있어요. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "IDEMPOTENCY_KEY_CONFLICT",
-                     *       "message": "같은 Idempotency-Key 를 다른 요청에 사용할 수 없어요.",
-                     *       "statusCode": 409
                      *     }
                      */
                     "application/json": components["schemas"]["ApiError"];
@@ -3705,6 +5686,11 @@ export interface operations {
             /** @description 호출 한도를 초과했어요. */
             429: {
                 headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -3721,6 +5707,1928 @@ export interface operations {
             /** @description 요청을 처리하는 중 오류가 발생했어요. */
             500: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "INTERNAL_ERROR",
+                     *       "message": "요청을 처리하는 중 오류가 발생했어요.",
+                     *       "statusCode": 500
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    CreditsV1Controller_listDebits: {
+        parameters: {
+            query: {
+                /** @description 조회할 페이지 번호예요. */
+                page?: number;
+                /** @description 페이지마다 조회할 항목 수예요. */
+                limit?: number;
+                /** @description 크레딧 상품 식별자로 결과를 좁혀요. */
+                productId: string;
+                /** @description 차감할 때 보낸 reference로 결과를 좁혀요. 응답을 받지 못한 차감이 실제로 기록됐는지 확인할 때 써요. */
+                reference?: string;
+                /** @description 셀러 서비스에서 구매자를 식별하는 ID로 결과를 좁혀요. */
+                customerRef?: string;
+                /** @description 기존 고객 식별자로 차감 기록을 좁혀요. */
+                customerId?: string;
+                /** @description customerRef의 서비스 구분자예요. */
+                service?: string;
+                /** @description 차감 상태로 결과를 좁혀요. */
+                status?: "active" | "cancelled" | "partially_cancelled";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 요청 결과를 반환해요. */
+            200: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": [
+                     *         {
+                     *           "balance": {
+                     *             "free": 1,
+                     *             "paid": 14,
+                     *             "total": 15
+                     *           },
+                     *           "cancelledAt": null,
+                     *           "createdAt": "2026-11-11T00:00:00.000Z",
+                     *           "credits": 10,
+                     *           "customerId": "cus_123",
+                     *           "customerRef": "user_123",
+                     *           "description": "이미지 생성",
+                     *           "freeCredits": 4,
+                     *           "id": "crd_123",
+                     *           "metadata": {
+                     *             "taskId": "task_123"
+                     *           },
+                     *           "mode": "test",
+                     *           "paidCredits": 6,
+                     *           "productId": "prod_123",
+                     *           "reference": "generation_123",
+                     *           "status": "active"
+                     *         }
+                     *       ],
+                     *       "limit": 20,
+                     *       "page": 1,
+                     *       "total": 1
+                     *     }
+                     */
+                    "application/json": components["schemas"]["V1CreditDebitPageResponse"];
+                };
+            };
+            /** @description 요청 값이 올바르지 않아요. */
+            400: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "VALIDATION_FAILED",
+                     *       "details": {
+                     *         "fields": [
+                     *           {
+                     *             "field": "page",
+                     *             "message": "필수 값이에요."
+                     *           }
+                     *         ]
+                     *       },
+                     *       "message": "요청 필드를 확인해 주세요.",
+                     *       "statusCode": 400
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description API 키가 없거나 올바르지 않아요. */
+            401: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_INVALID",
+                     *       "message": "API 키가 없거나 올바르지 않아요.",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
+            403: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_SCOPE_MISSING",
+                     *       "details": {
+                     *         "required": [
+                     *           "credits:read"
+                     *         ]
+                     *       },
+                     *       "message": "요청에 필요한 권한이 없어요.",
+                     *       "statusCode": 403
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청한 리소스를 찾을 수 없어요. */
+            404: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "CREDIT_PRODUCT_NOT_FOUND",
+                     *       "message": "요청한 리소스를 찾을 수 없어요.",
+                     *       "statusCode": 404
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 호출 한도를 초과했어요. */
+            429: {
+                headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "RATE_LIMITED",
+                     *       "message": "잠시 후 다시 시도해 주세요.",
+                     *       "statusCode": 429
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청을 처리하는 중 오류가 발생했어요. */
+            500: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "INTERNAL_ERROR",
+                     *       "message": "요청을 처리하는 중 오류가 발생했어요.",
+                     *       "statusCode": 500
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    CreditsV1Controller_debit: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description POST 요청의 중복 실행을 막는 키예요. 24시간 보관하며 본문이 다른 요청에는 같은 키를 쓸 수 없어요. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V1CreditDebitRequestDto"];
+            };
+        };
+        responses: {
+            /** @description 요청 결과를 반환해요. */
+            201: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "balance": {
+                     *         "free": 1,
+                     *         "paid": 14,
+                     *         "total": 15
+                     *       },
+                     *       "cancelledAt": null,
+                     *       "createdAt": "2026-11-11T00:00:00.000Z",
+                     *       "credits": 10,
+                     *       "customerId": "cus_123",
+                     *       "customerRef": "user_123",
+                     *       "description": "이미지 생성",
+                     *       "freeCredits": 4,
+                     *       "id": "crd_123",
+                     *       "metadata": {
+                     *         "taskId": "task_123"
+                     *       },
+                     *       "mode": "test",
+                     *       "paidCredits": 6,
+                     *       "productId": "prod_123",
+                     *       "reference": "generation_123",
+                     *       "status": "active"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["V1CreditDebitResponse"];
+                };
+            };
+            /** @description 요청 값이 올바르지 않아요. */
+            400: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "VALIDATION_FAILED",
+                     *       "details": {
+                     *         "fields": [
+                     *           {
+                     *             "field": "productId",
+                     *             "message": "필수 값이에요."
+                     *           }
+                     *         ]
+                     *       },
+                     *       "message": "요청 필드를 확인해 주세요.",
+                     *       "statusCode": 400
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description API 키가 없거나 올바르지 않아요. */
+            401: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_INVALID",
+                     *       "message": "API 키가 없거나 올바르지 않아요.",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 사용할 수 있는 크레딧 잔액이 부족해요. */
+            402: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "CREDIT_INSUFFICIENT",
+                     *       "details": {
+                     *         "available": 5
+                     *       },
+                     *       "message": "사용할 수 있는 크레딧이 부족해요.",
+                     *       "statusCode": 402
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
+            403: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_SCOPE_MISSING",
+                     *       "details": {
+                     *         "required": [
+                     *           "credits:write"
+                     *         ]
+                     *       },
+                     *       "message": "요청에 필요한 권한이 없어요.",
+                     *       "statusCode": 403
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청한 리소스를 찾을 수 없어요. */
+            404: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "CREDIT_PRODUCT_NOT_FOUND",
+                     *       "message": "요청한 리소스를 찾을 수 없어요.",
+                     *       "statusCode": 404
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 현재 상태에서 처리할 수 없거나 멱등키 충돌이 있어요. */
+            409: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "IDEMPOTENCY_KEY_CONFLICT",
+                     *       "message": "같은 Idempotency-Key 를 다른 요청에 사용할 수 없어요.",
+                     *       "statusCode": 409
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 호출 한도를 초과했어요. */
+            429: {
+                headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "RATE_LIMITED",
+                     *       "message": "잠시 후 다시 시도해 주세요.",
+                     *       "statusCode": 429
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청을 처리하는 중 오류가 발생했어요. */
+            500: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "INTERNAL_ERROR",
+                     *       "message": "요청을 처리하는 중 오류가 발생했어요.",
+                     *       "statusCode": 500
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    CreditsV1Controller_getDebit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 조회할 차감 식별자예요. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 요청 결과를 반환해요. */
+            200: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "balance": {
+                     *         "free": 1,
+                     *         "paid": 14,
+                     *         "total": 15
+                     *       },
+                     *       "cancelledAt": null,
+                     *       "createdAt": "2026-11-11T00:00:00.000Z",
+                     *       "credits": 10,
+                     *       "customerId": "cus_123",
+                     *       "customerRef": "user_123",
+                     *       "description": "이미지 생성",
+                     *       "freeCredits": 4,
+                     *       "id": "crd_123",
+                     *       "metadata": {
+                     *         "taskId": "task_123"
+                     *       },
+                     *       "mode": "test",
+                     *       "paidCredits": 6,
+                     *       "productId": "prod_123",
+                     *       "reference": "generation_123",
+                     *       "status": "active"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["V1CreditDebitResponse"];
+                };
+            };
+            /** @description API 키가 없거나 올바르지 않아요. */
+            401: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_INVALID",
+                     *       "message": "API 키가 없거나 올바르지 않아요.",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
+            403: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_SCOPE_MISSING",
+                     *       "details": {
+                     *         "required": [
+                     *           "credits:read"
+                     *         ]
+                     *       },
+                     *       "message": "요청에 필요한 권한이 없어요.",
+                     *       "statusCode": 403
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청한 리소스를 찾을 수 없어요. */
+            404: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "CREDIT_DEBIT_NOT_FOUND",
+                     *       "message": "요청한 리소스를 찾을 수 없어요.",
+                     *       "statusCode": 404
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 호출 한도를 초과했어요. */
+            429: {
+                headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "RATE_LIMITED",
+                     *       "message": "잠시 후 다시 시도해 주세요.",
+                     *       "statusCode": 429
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청을 처리하는 중 오류가 발생했어요. */
+            500: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "INTERNAL_ERROR",
+                     *       "message": "요청을 처리하는 중 오류가 발생했어요.",
+                     *       "statusCode": 500
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    CreditsV1Controller_cancelDebit: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description POST 요청의 중복 실행을 막는 키예요. 24시간 보관하며 본문이 다른 요청에는 같은 키를 쓸 수 없어요. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description 취소할 차감 식별자예요. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V1CreditCancelDebitRequestDto"];
+            };
+        };
+        responses: {
+            /** @description 요청 결과를 반환해요. */
+            201: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "balance": {
+                     *         "free": 1,
+                     *         "paid": 14,
+                     *         "total": 15
+                     *       },
+                     *       "cancelledAt": "2026-11-11T00:01:00.000Z",
+                     *       "createdAt": "2026-11-11T00:00:00.000Z",
+                     *       "credits": 10,
+                     *       "customerId": "cus_123",
+                     *       "customerRef": "user_123",
+                     *       "description": "이미지 생성",
+                     *       "freeCredits": 4,
+                     *       "id": "crd_123",
+                     *       "metadata": {
+                     *         "taskId": "task_123"
+                     *       },
+                     *       "mode": "test",
+                     *       "paidCredits": 6,
+                     *       "productId": "prod_123",
+                     *       "reference": "generation_123",
+                     *       "restored": {
+                     *         "free": 4,
+                     *         "paid": 6
+                     *       },
+                     *       "status": "cancelled"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["V1CreditDebitResponse"];
+                };
+            };
+            /** @description 요청 값이 올바르지 않아요. */
+            400: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "VALIDATION_FAILED",
+                     *       "details": {
+                     *         "fields": [
+                     *           {
+                     *             "field": "reason",
+                     *             "message": "필수 값이에요."
+                     *           }
+                     *         ]
+                     *       },
+                     *       "message": "요청 필드를 확인해 주세요.",
+                     *       "statusCode": 400
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description API 키가 없거나 올바르지 않아요. */
+            401: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_INVALID",
+                     *       "message": "API 키가 없거나 올바르지 않아요.",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
+            403: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_SCOPE_MISSING",
+                     *       "details": {
+                     *         "required": [
+                     *           "credits:write"
+                     *         ]
+                     *       },
+                     *       "message": "요청에 필요한 권한이 없어요.",
+                     *       "statusCode": 403
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청한 리소스를 찾을 수 없어요. */
+            404: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "CREDIT_DEBIT_NOT_FOUND",
+                     *       "message": "요청한 리소스를 찾을 수 없어요.",
+                     *       "statusCode": 404
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 현재 상태에서 처리할 수 없거나 멱등키 충돌이 있어요. */
+            409: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "IDEMPOTENCY_KEY_CONFLICT",
+                     *       "message": "같은 Idempotency-Key 를 다른 요청에 사용할 수 없어요.",
+                     *       "statusCode": 409
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 호출 한도를 초과했어요. */
+            429: {
+                headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "RATE_LIMITED",
+                     *       "message": "잠시 후 다시 시도해 주세요.",
+                     *       "statusCode": 429
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청을 처리하는 중 오류가 발생했어요. */
+            500: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "INTERNAL_ERROR",
+                     *       "message": "요청을 처리하는 중 오류가 발생했어요.",
+                     *       "statusCode": 500
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    CreditsV1Controller_deductFree: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description POST 요청의 중복 실행을 막는 키예요. 24시간 보관하며 본문이 다른 요청에는 같은 키를 쓸 수 없어요. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V1CreditFreeDeductionRequestDto"];
+            };
+        };
+        responses: {
+            /** @description 요청 결과를 반환해요. */
+            201: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "balance": {
+                     *         "free": 2,
+                     *         "paid": 20,
+                     *         "total": 22
+                     *       },
+                     *       "createdAt": "2026-11-11T00:00:00.000Z",
+                     *       "credits": 3,
+                     *       "customerId": "cus_123",
+                     *       "id": "crg_123",
+                     *       "mode": "test"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["V1CreditFreeDeductionResponse"];
+                };
+            };
+            /** @description 요청 값이 올바르지 않아요. */
+            400: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "VALIDATION_FAILED",
+                     *       "details": {
+                     *         "fields": [
+                     *           {
+                     *             "field": "productId",
+                     *             "message": "필수 값이에요."
+                     *           }
+                     *         ]
+                     *       },
+                     *       "message": "요청 필드를 확인해 주세요.",
+                     *       "statusCode": 400
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description API 키가 없거나 올바르지 않아요. */
+            401: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_INVALID",
+                     *       "message": "API 키가 없거나 올바르지 않아요.",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
+            403: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_SCOPE_MISSING",
+                     *       "details": {
+                     *         "required": [
+                     *           "credits:write"
+                     *         ]
+                     *       },
+                     *       "message": "요청에 필요한 권한이 없어요.",
+                     *       "statusCode": 403
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청한 리소스를 찾을 수 없어요. */
+            404: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "CREDIT_PRODUCT_NOT_FOUND",
+                     *       "message": "요청한 리소스를 찾을 수 없어요.",
+                     *       "statusCode": 404
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 현재 상태에서 처리할 수 없거나 멱등키 충돌이 있어요. */
+            409: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "IDEMPOTENCY_KEY_CONFLICT",
+                     *       "message": "같은 Idempotency-Key 를 다른 요청에 사용할 수 없어요.",
+                     *       "statusCode": 409
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 호출 한도를 초과했어요. */
+            429: {
+                headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "RATE_LIMITED",
+                     *       "message": "잠시 후 다시 시도해 주세요.",
+                     *       "statusCode": 429
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청을 처리하는 중 오류가 발생했어요. */
+            500: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "INTERNAL_ERROR",
+                     *       "message": "요청을 처리하는 중 오류가 발생했어요.",
+                     *       "statusCode": 500
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    CreditsV1Controller_grant: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description POST 요청의 중복 실행을 막는 키예요. 24시간 보관하며 본문이 다른 요청에는 같은 키를 쓸 수 없어요. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V1CreditGrantRequestDto"];
+            };
+        };
+        responses: {
+            /** @description 요청 결과를 반환해요. */
+            201: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "balance": {
+                     *         "free": 5,
+                     *         "paid": 20,
+                     *         "total": 25
+                     *       },
+                     *       "createdAt": "2026-11-11T00:00:00.000Z",
+                     *       "credits": 10,
+                     *       "customerId": "cus_123",
+                     *       "customerRef": "user_123",
+                     *       "expiresAt": "2027-11-11T00:00:00.000Z",
+                     *       "id": "crl_123",
+                     *       "memo": "신규 가입 이벤트",
+                     *       "mode": "test",
+                     *       "productId": "prod_123",
+                     *       "reason": "promotion"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["V1CreditGrantResponse"];
+                };
+            };
+            /** @description 요청 값이 올바르지 않아요. */
+            400: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "VALIDATION_FAILED",
+                     *       "details": {
+                     *         "fields": [
+                     *           {
+                     *             "field": "productId",
+                     *             "message": "필수 값이에요."
+                     *           }
+                     *         ]
+                     *       },
+                     *       "message": "요청 필드를 확인해 주세요.",
+                     *       "statusCode": 400
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description API 키가 없거나 올바르지 않아요. */
+            401: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_INVALID",
+                     *       "message": "API 키가 없거나 올바르지 않아요.",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
+            403: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_SCOPE_MISSING",
+                     *       "details": {
+                     *         "required": [
+                     *           "credits:write"
+                     *         ]
+                     *       },
+                     *       "message": "요청에 필요한 권한이 없어요.",
+                     *       "statusCode": 403
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청한 리소스를 찾을 수 없어요. */
+            404: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "CREDIT_PRODUCT_NOT_FOUND",
+                     *       "message": "요청한 리소스를 찾을 수 없어요.",
+                     *       "statusCode": 404
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 현재 상태에서 처리할 수 없거나 멱등키 충돌이 있어요. */
+            409: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "IDEMPOTENCY_KEY_CONFLICT",
+                     *       "message": "같은 Idempotency-Key 를 다른 요청에 사용할 수 없어요.",
+                     *       "statusCode": 409
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 호출 한도를 초과했어요. */
+            429: {
+                headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "RATE_LIMITED",
+                     *       "message": "잠시 후 다시 시도해 주세요.",
+                     *       "statusCode": 429
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청을 처리하는 중 오류가 발생했어요. */
+            500: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "INTERNAL_ERROR",
+                     *       "message": "요청을 처리하는 중 오류가 발생했어요.",
+                     *       "statusCode": 500
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    CreditsV1Controller_listLedger: {
+        parameters: {
+            query: {
+                /** @description 조회할 페이지 번호예요. */
+                page?: number;
+                /** @description 페이지마다 조회할 항목 수예요. */
+                limit?: number;
+                /** @description 크레딧 상품 식별자로 결과를 좁혀요. */
+                productId: string;
+                /** @description 셀러 서비스에서 구매자를 식별하는 ID로 결과를 좁혀요. */
+                customerRef?: string;
+                /** @description 기존 고객 식별자로 원장 기록을 좁혀요. */
+                customerId?: string;
+                /** @description customerRef의 서비스 구분자예요. */
+                service?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 요청 결과를 반환해요. */
+            200: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": [
+                     *         {
+                     *           "createdAt": "2026-11-11T00:00:00.000Z",
+                     *           "customerId": "cus_123",
+                     *           "freeBalanceAfter": 1,
+                     *           "freeDelta": -4,
+                     *           "id": "crg_123",
+                     *           "mode": "test",
+                     *           "paidBalanceAfter": 14,
+                     *           "paidDelta": -6,
+                     *           "refId": "crd_123",
+                     *           "refType": "credit_debit",
+                     *           "type": "debit"
+                     *         }
+                     *       ],
+                     *       "limit": 20,
+                     *       "page": 1,
+                     *       "total": 1
+                     *     }
+                     */
+                    "application/json": components["schemas"]["V1CreditLedgerPageResponse"];
+                };
+            };
+            /** @description 요청 값이 올바르지 않아요. */
+            400: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "VALIDATION_FAILED",
+                     *       "details": {
+                     *         "fields": [
+                     *           {
+                     *             "field": "page",
+                     *             "message": "필수 값이에요."
+                     *           }
+                     *         ]
+                     *       },
+                     *       "message": "요청 필드를 확인해 주세요.",
+                     *       "statusCode": 400
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description API 키가 없거나 올바르지 않아요. */
+            401: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_INVALID",
+                     *       "message": "API 키가 없거나 올바르지 않아요.",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
+            403: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_SCOPE_MISSING",
+                     *       "details": {
+                     *         "required": [
+                     *           "credits:read"
+                     *         ]
+                     *       },
+                     *       "message": "요청에 필요한 권한이 없어요.",
+                     *       "statusCode": 403
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청한 리소스를 찾을 수 없어요. */
+            404: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "CREDIT_PRODUCT_NOT_FOUND",
+                     *       "message": "요청한 리소스를 찾을 수 없어요.",
+                     *       "statusCode": 404
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 호출 한도를 초과했어요. */
+            429: {
+                headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "RATE_LIMITED",
+                     *       "message": "잠시 후 다시 시도해 주세요.",
+                     *       "statusCode": 429
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청을 처리하는 중 오류가 발생했어요. */
+            500: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "INTERNAL_ERROR",
+                     *       "message": "요청을 처리하는 중 오류가 발생했어요.",
+                     *       "statusCode": 500
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    CustomersV1Controller_list: {
+        parameters: {
+            query?: {
+                /** @description 조회할 페이지 번호예요. */
+                page?: number;
+                /** @description 페이지마다 조회할 항목 수예요. */
+                limit?: number;
+                /** @description 외부 고객 ID로 고객을 정확히 찾아요. 앞뒤 공백은 제거돼요. */
+                customerRef?: string;
+                /** @description customerRef의 서비스 구분자예요. 생략하면 service가 없는 고객을 찾아요. */
+                service?: string;
+                /** @description 소문자로 정규화해 이메일이 정확히 같은 고객을 찾아요. */
+                email?: string;
+                /** @description 입력값을 E.164 형식으로 정규화해 정확히 찾아요. */
+                phone?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 요청 결과를 반환해요. */
+            200: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": [
+                     *         {
+                     *           "createdAt": "2026-11-11T00:00:00.000Z",
+                     *           "customerRef": "user_123",
+                     *           "email": "buyer@example.com",
+                     *           "emailVerified": false,
+                     *           "id": "cus_123",
+                     *           "memo": "연간 이용 고객",
+                     *           "mode": "test",
+                     *           "name": "홍길동",
+                     *           "phone": "+821012345678",
+                     *           "service": "course",
+                     *           "updatedAt": "2026-11-11T00:00:00.000Z"
+                     *         }
+                     *       ],
+                     *       "limit": 20,
+                     *       "page": 1,
+                     *       "total": 1
+                     *     }
+                     */
+                    "application/json": components["schemas"]["V1CustomerPageResponse"];
+                };
+            };
+            /** @description 요청 값이 올바르지 않아요. */
+            400: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "VALIDATION_FAILED",
+                     *       "details": {
+                     *         "fields": [
+                     *           {
+                     *             "field": "page",
+                     *             "message": "필수 값이에요."
+                     *           }
+                     *         ]
+                     *       },
+                     *       "message": "요청 필드를 확인해 주세요.",
+                     *       "statusCode": 400
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description API 키가 없거나 올바르지 않아요. */
+            401: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_INVALID",
+                     *       "message": "API 키가 없거나 올바르지 않아요.",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
+            403: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_SCOPE_MISSING",
+                     *       "details": {
+                     *         "required": [
+                     *           "customers:read"
+                     *         ]
+                     *       },
+                     *       "message": "요청에 필요한 권한이 없어요.",
+                     *       "statusCode": 403
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 호출 한도를 초과했어요. */
+            429: {
+                headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "RATE_LIMITED",
+                     *       "message": "잠시 후 다시 시도해 주세요.",
+                     *       "statusCode": 429
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청을 처리하는 중 오류가 발생했어요. */
+            500: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "INTERNAL_ERROR",
+                     *       "message": "요청을 처리하는 중 오류가 발생했어요.",
+                     *       "statusCode": 500
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    CustomersV1Controller_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description POST 요청의 중복 실행을 막는 키예요. 24시간 보관하며 본문이 다른 요청에는 같은 키를 쓸 수 없어요. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V1CreateCustomerRequestDto"];
+            };
+        };
+        responses: {
+            /** @description 요청 결과를 반환해요. */
+            201: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "createdAt": "2026-11-11T00:00:00.000Z",
+                     *       "customerRef": "user_123",
+                     *       "email": "buyer@example.com",
+                     *       "emailVerified": false,
+                     *       "id": "cus_123",
+                     *       "memo": "연간 이용 고객",
+                     *       "mode": "test",
+                     *       "name": "홍길동",
+                     *       "phone": "+821012345678",
+                     *       "service": "course",
+                     *       "updatedAt": "2026-11-11T00:00:00.000Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["V1CustomerResponse"];
+                };
+            };
+            /** @description 요청 값이 올바르지 않아요. */
+            400: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "VALIDATION_FAILED",
+                     *       "details": {
+                     *         "fields": [
+                     *           {
+                     *             "field": "customerRef",
+                     *             "message": "필수 값이에요."
+                     *           }
+                     *         ]
+                     *       },
+                     *       "message": "요청 필드를 확인해 주세요.",
+                     *       "statusCode": 400
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description API 키가 없거나 올바르지 않아요. */
+            401: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_INVALID",
+                     *       "message": "API 키가 없거나 올바르지 않아요.",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
+            403: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_SCOPE_MISSING",
+                     *       "details": {
+                     *         "required": [
+                     *           "customers:write"
+                     *         ]
+                     *       },
+                     *       "message": "요청에 필요한 권한이 없어요.",
+                     *       "statusCode": 403
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 현재 상태에서 처리할 수 없거나 멱등키 충돌이 있어요. */
+            409: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "IDEMPOTENCY_KEY_CONFLICT",
+                     *       "message": "같은 Idempotency-Key 를 다른 요청에 사용할 수 없어요.",
+                     *       "statusCode": 409
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 호출 한도를 초과했어요. */
+            429: {
+                headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "RATE_LIMITED",
+                     *       "message": "잠시 후 다시 시도해 주세요.",
+                     *       "statusCode": 429
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청을 처리하는 중 오류가 발생했어요. */
+            500: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "INTERNAL_ERROR",
+                     *       "message": "요청을 처리하는 중 오류가 발생했어요.",
+                     *       "statusCode": 500
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    CustomersV1Controller_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 조회할 고객 식별자예요. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 요청 결과를 반환해요. */
+            200: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "createdAt": "2026-11-11T00:00:00.000Z",
+                     *       "customerRef": "user_123",
+                     *       "email": "buyer@example.com",
+                     *       "emailVerified": false,
+                     *       "id": "cus_123",
+                     *       "memo": "연간 이용 고객",
+                     *       "mode": "test",
+                     *       "name": "홍길동",
+                     *       "phone": "+821012345678",
+                     *       "service": "course",
+                     *       "updatedAt": "2026-11-11T00:00:00.000Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["V1CustomerResponse"];
+                };
+            };
+            /** @description API 키가 없거나 올바르지 않아요. */
+            401: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_INVALID",
+                     *       "message": "API 키가 없거나 올바르지 않아요.",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
+            403: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_SCOPE_MISSING",
+                     *       "details": {
+                     *         "required": [
+                     *           "customers:read"
+                     *         ]
+                     *       },
+                     *       "message": "요청에 필요한 권한이 없어요.",
+                     *       "statusCode": 403
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청한 리소스를 찾을 수 없어요. */
+            404: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "CUSTOMER_NOT_FOUND",
+                     *       "message": "고객을 찾을 수 없어요.",
+                     *       "statusCode": 404
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 호출 한도를 초과했어요. */
+            429: {
+                headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "RATE_LIMITED",
+                     *       "message": "잠시 후 다시 시도해 주세요.",
+                     *       "statusCode": 429
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청을 처리하는 중 오류가 발생했어요. */
+            500: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "INTERNAL_ERROR",
+                     *       "message": "요청을 처리하는 중 오류가 발생했어요.",
+                     *       "statusCode": 500
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    CustomersV1Controller_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 수정할 고객 식별자예요. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V1UpdateCustomerRequestDto"];
+            };
+        };
+        responses: {
+            /** @description 요청 결과를 반환해요. */
+            200: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "createdAt": "2026-11-11T00:00:00.000Z",
+                     *       "customerRef": "user_123",
+                     *       "email": "buyer@example.com",
+                     *       "emailVerified": false,
+                     *       "id": "cus_123",
+                     *       "memo": "연간 이용 고객",
+                     *       "mode": "test",
+                     *       "name": "홍길동",
+                     *       "phone": "+821012345678",
+                     *       "service": "course",
+                     *       "updatedAt": "2026-11-11T00:00:00.000Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["V1CustomerResponse"];
+                };
+            };
+            /** @description 요청 값이 올바르지 않아요. */
+            400: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "VALIDATION_FAILED",
+                     *       "details": {
+                     *         "fields": [
+                     *           {
+                     *             "field": "customerRef",
+                     *             "message": "필수 값이에요."
+                     *           }
+                     *         ]
+                     *       },
+                     *       "message": "요청 필드를 확인해 주세요.",
+                     *       "statusCode": 400
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description API 키가 없거나 올바르지 않아요. */
+            401: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_INVALID",
+                     *       "message": "API 키가 없거나 올바르지 않아요.",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
+            403: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_SCOPE_MISSING",
+                     *       "details": {
+                     *         "required": [
+                     *           "customers:write"
+                     *         ]
+                     *       },
+                     *       "message": "요청에 필요한 권한이 없어요.",
+                     *       "statusCode": 403
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청한 리소스를 찾을 수 없어요. */
+            404: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "CUSTOMER_NOT_FOUND",
+                     *       "message": "고객을 찾을 수 없어요.",
+                     *       "statusCode": 404
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 호출 한도를 초과했어요. */
+            429: {
+                headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "RATE_LIMITED",
+                     *       "message": "잠시 후 다시 시도해 주세요.",
+                     *       "statusCode": 429
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청을 처리하는 중 오류가 발생했어요. */
+            500: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -3745,6 +7653,10 @@ export interface operations {
                 limit?: number;
                 /** @description 셀러 서비스의 고객 ID로 권한을 좁혀요. */
                 customerRef?: string;
+                /** @description 고객 식별자로 권한을 좁혀요. */
+                customerId?: string;
+                /** @description customerRef의 서비스 구분자예요. */
+                service?: string;
                 /** @description 상품 식별자로 권한을 좁혀요. */
                 productId?: string;
                 /** @description 구독 플랜 식별자로 권한을 좁혀요. 단건 권한은 planId가 없어요. */
@@ -3761,6 +7673,10 @@ export interface operations {
             /** @description 요청 결과를 반환해요. */
             200: {
                 headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -3772,19 +7688,31 @@ export interface operations {
                      *             "export": true,
                      *             "projects": 10
                      *           },
+                     *           "addons": [],
                      *           "buyerEmail": "buyer@example.com",
                      *           "currentPeriodEnd": "2026-11-12T00:00:00.000Z",
+                     *           "customerId": "cus_123",
+                     *           "customerLink": "assigned",
                      *           "customerRef": "user_123",
+                     *           "deliveredAt": null,
+                     *           "deliverySource": null,
                      *           "id": "ent_sub_123",
                      *           "mode": "test",
+                     *           "parentSubscriptionId": null,
                      *           "planId": "plan_pro",
                      *           "productId": "prod_123",
+                     *           "quantity": 1,
                      *           "source": {
                      *             "id": "sub_123",
                      *             "type": "subscription"
                      *           },
                      *           "status": "active",
                      *           "updatedAt": "2026-10-15T00:00:00.000Z",
+                     *           "usagePeriod": {
+                     *             "end": "2026-12-01T00:00:00.000Z",
+                     *             "recordedAt": null,
+                     *             "start": "2026-11-01T00:00:00.000Z"
+                     *           },
                      *           "validUntil": "2026-11-15T00:00:00.000Z"
                      *         }
                      *       ],
@@ -3799,6 +7727,7 @@ export interface operations {
             /** @description 요청 값이 올바르지 않아요. */
             400: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -3808,7 +7737,7 @@ export interface operations {
                      *       "details": {
                      *         "fields": [
                      *           {
-                     *             "field": "productId",
+                     *             "field": "page",
                      *             "message": "필수 값이에요."
                      *           }
                      *         ]
@@ -3823,6 +7752,7 @@ export interface operations {
             /** @description API 키가 없거나 올바르지 않아요. */
             401: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -3839,6 +7769,7 @@ export interface operations {
             /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
             403: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -3847,7 +7778,7 @@ export interface operations {
                      *       "code": "API_KEY_SCOPE_MISSING",
                      *       "details": {
                      *         "required": [
-                     *           "orders:read"
+                     *           "entitlements:read"
                      *         ]
                      *       },
                      *       "message": "요청에 필요한 권한이 없어요.",
@@ -3857,41 +7788,14 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description 요청한 리소스를 찾을 수 없어요. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "NOT_FOUND",
-                     *       "message": "요청한 리소스를 찾을 수 없어요.",
-                     *       "statusCode": 404
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description 현재 상태에서 처리할 수 없거나 멱등키 충돌이 있어요. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "IDEMPOTENCY_KEY_CONFLICT",
-                     *       "message": "같은 Idempotency-Key 를 다른 요청에 사용할 수 없어요.",
-                     *       "statusCode": 409
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
             /** @description 호출 한도를 초과했어요. */
             429: {
                 headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -3908,6 +7812,7 @@ export interface operations {
             /** @description 요청을 처리하는 중 오류가 발생했어요. */
             500: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -3938,6 +7843,10 @@ export interface operations {
             /** @description 요청 결과를 반환해요. */
             200: {
                 headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -3947,52 +7856,41 @@ export interface operations {
                      *         "export": true,
                      *         "projects": 10
                      *       },
+                     *       "addons": [],
                      *       "buyerEmail": "buyer@example.com",
                      *       "currentPeriodEnd": "2026-11-12T00:00:00.000Z",
+                     *       "customerId": "cus_123",
+                     *       "customerLink": "assigned",
                      *       "customerRef": "user_123",
+                     *       "deliveredAt": null,
+                     *       "deliverySource": null,
                      *       "id": "ent_sub_123",
                      *       "mode": "test",
+                     *       "parentSubscriptionId": null,
                      *       "planId": "plan_pro",
                      *       "productId": "prod_123",
+                     *       "quantity": 1,
                      *       "source": {
                      *         "id": "sub_123",
                      *         "type": "subscription"
                      *       },
                      *       "status": "active",
                      *       "updatedAt": "2026-10-15T00:00:00.000Z",
+                     *       "usagePeriod": {
+                     *         "end": "2026-12-01T00:00:00.000Z",
+                     *         "recordedAt": null,
+                     *         "start": "2026-11-01T00:00:00.000Z"
+                     *       },
                      *       "validUntil": "2026-11-15T00:00:00.000Z"
                      *     }
                      */
                     "application/json": components["schemas"]["V1EntitlementResponse"];
                 };
             };
-            /** @description 요청 값이 올바르지 않아요. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "VALIDATION_FAILED",
-                     *       "details": {
-                     *         "fields": [
-                     *           {
-                     *             "field": "productId",
-                     *             "message": "필수 값이에요."
-                     *           }
-                     *         ]
-                     *       },
-                     *       "message": "요청 필드를 확인해 주세요.",
-                     *       "statusCode": 400
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
             /** @description API 키가 없거나 올바르지 않아요. */
             401: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4009,6 +7907,7 @@ export interface operations {
             /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
             403: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4017,7 +7916,7 @@ export interface operations {
                      *       "code": "API_KEY_SCOPE_MISSING",
                      *       "details": {
                      *         "required": [
-                     *           "orders:read"
+                     *           "entitlements:read"
                      *         ]
                      *       },
                      *       "message": "요청에 필요한 권한이 없어요.",
@@ -4030,30 +7929,15 @@ export interface operations {
             /** @description 요청한 리소스를 찾을 수 없어요. */
             404: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
                     /**
                      * @example {
-                     *       "code": "NOT_FOUND",
+                     *       "code": "ENTITLEMENT_NOT_FOUND",
                      *       "message": "요청한 리소스를 찾을 수 없어요.",
                      *       "statusCode": 404
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description 현재 상태에서 처리할 수 없거나 멱등키 충돌이 있어요. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "IDEMPOTENCY_KEY_CONFLICT",
-                     *       "message": "같은 Idempotency-Key 를 다른 요청에 사용할 수 없어요.",
-                     *       "statusCode": 409
                      *     }
                      */
                     "application/json": components["schemas"]["ApiError"];
@@ -4062,6 +7946,11 @@ export interface operations {
             /** @description 호출 한도를 초과했어요. */
             429: {
                 headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4078,6 +7967,537 @@ export interface operations {
             /** @description 요청을 처리하는 중 오류가 발생했어요. */
             500: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "INTERNAL_ERROR",
+                     *       "message": "요청을 처리하는 중 오류가 발생했어요.",
+                     *       "statusCode": 500
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    EntitlementsV1Controller_deliver: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description POST 요청의 중복 실행을 막는 키예요. 24시간 보관하며 본문이 다른 요청에는 같은 키를 쓸 수 없어요. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description 전달을 기록할 권한 ID예요. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V1RecordDeliveryDto"];
+            };
+        };
+        responses: {
+            /** @description 요청 결과를 반환해요. */
+            201: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "access": {
+                     *         "export": true,
+                     *         "projects": 10
+                     *       },
+                     *       "addons": [],
+                     *       "buyerEmail": "buyer@example.com",
+                     *       "currentPeriodEnd": "2026-11-12T00:00:00.000Z",
+                     *       "customerId": "cus_123",
+                     *       "customerLink": "assigned",
+                     *       "customerRef": "user_123",
+                     *       "deliveredAt": "2026-11-06T02:30:00.000Z",
+                     *       "deliverySource": "seller_api",
+                     *       "id": "ent_sub_123",
+                     *       "mode": "test",
+                     *       "parentSubscriptionId": null,
+                     *       "planId": "plan_pro",
+                     *       "productId": "prod_123",
+                     *       "quantity": 1,
+                     *       "source": {
+                     *         "id": "sub_123",
+                     *         "type": "subscription"
+                     *       },
+                     *       "status": "active",
+                     *       "updatedAt": "2026-10-15T00:00:00.000Z",
+                     *       "usagePeriod": {
+                     *         "end": "2026-12-01T00:00:00.000Z",
+                     *         "recordedAt": "2026-11-06T02:30:00.000Z",
+                     *         "start": "2026-11-01T00:00:00.000Z"
+                     *       },
+                     *       "validUntil": "2026-11-15T00:00:00.000Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["V1EntitlementResponse"];
+                };
+            };
+            /** @description 요청 값이 올바르지 않아요. */
+            400: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "VALIDATION_FAILED",
+                     *       "details": {
+                     *         "fields": [
+                     *           {
+                     *             "field": "note",
+                     *             "message": "필수 값이에요."
+                     *           }
+                     *         ]
+                     *       },
+                     *       "message": "요청 필드를 확인해 주세요.",
+                     *       "statusCode": 400
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description API 키가 없거나 올바르지 않아요. */
+            401: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_INVALID",
+                     *       "message": "API 키가 없거나 올바르지 않아요.",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
+            403: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_SCOPE_MISSING",
+                     *       "details": {
+                     *         "required": [
+                     *           "entitlements:write"
+                     *         ]
+                     *       },
+                     *       "message": "요청에 필요한 권한이 없어요.",
+                     *       "statusCode": 403
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청한 리소스를 찾을 수 없어요. */
+            404: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ENTITLEMENT_NOT_FOUND",
+                     *       "message": "요청한 리소스를 찾을 수 없어요.",
+                     *       "statusCode": 404
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 현재 상태에서 처리할 수 없거나 멱등키 충돌이 있어요. */
+            409: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "IDEMPOTENCY_KEY_CONFLICT",
+                     *       "message": "같은 Idempotency-Key 를 다른 요청에 사용할 수 없어요.",
+                     *       "statusCode": 409
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 호출 한도를 초과했어요. */
+            429: {
+                headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "RATE_LIMITED",
+                     *       "message": "잠시 후 다시 시도해 주세요.",
+                     *       "statusCode": 429
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청을 처리하는 중 오류가 발생했어요. */
+            500: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "INTERNAL_ERROR",
+                     *       "message": "요청을 처리하는 중 오류가 발생했어요.",
+                     *       "statusCode": 500
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    IdentityVerificationV1Controller_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description POST 요청의 중복 실행을 막는 키예요. 24시간 보관하며 본문이 다른 요청에는 같은 키를 쓸 수 없어요. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateIdentityVerificationV1Dto"];
+            };
+        };
+        responses: {
+            /** @description 요청 결과를 반환해요. */
+            201: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "expiresAt": "2026-11-09T12:15:00.000Z",
+                     *       "fields": [
+                     *         "name",
+                     *         "isAdult"
+                     *       ],
+                     *       "id": "idv_123abc",
+                     *       "mode": "test",
+                     *       "service": "course",
+                     *       "status": "pending",
+                     *       "url": "https://payri.kr/verify/identity/idv_123abc#t=token"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["CreateIdentityVerificationV1Response"];
+                };
+            };
+            /** @description 요청 값이 올바르지 않아요. */
+            400: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "VALIDATION_FAILED",
+                     *       "details": {
+                     *         "fields": [
+                     *           {
+                     *             "field": "returnUrl",
+                     *             "message": "필수 값이에요."
+                     *           }
+                     *         ]
+                     *       },
+                     *       "message": "요청 필드를 확인해 주세요.",
+                     *       "statusCode": 400
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description API 키가 없거나 올바르지 않아요. */
+            401: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_INVALID",
+                     *       "message": "API 키가 없거나 올바르지 않아요.",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description PP 잔액이 부족해요. */
+            402: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
+            403: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_SCOPE_MISSING",
+                     *       "details": {
+                     *         "required": [
+                     *           "verifications:write"
+                     *         ]
+                     *       },
+                     *       "message": "요청에 필요한 권한이 없어요.",
+                     *       "statusCode": 403
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 현재 상태에서 처리할 수 없거나 멱등키 충돌이 있어요. */
+            409: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "IDEMPOTENCY_KEY_CONFLICT",
+                     *       "message": "같은 Idempotency-Key 를 다른 요청에 사용할 수 없어요.",
+                     *       "statusCode": 409
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 호출 한도를 초과했어요. */
+            429: {
+                headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "RATE_LIMITED",
+                     *       "message": "잠시 후 다시 시도해 주세요.",
+                     *       "statusCode": 429
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청을 처리하는 중 오류가 발생했어요. */
+            500: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "INTERNAL_ERROR",
+                     *       "message": "요청을 처리하는 중 오류가 발생했어요.",
+                     *       "statusCode": 500
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 본인확인 설정이 없어요. */
+            503: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    IdentityVerificationV1Controller_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 본인확인 식별자예요. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 요청 결과를 반환해요. */
+            200: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "createdAt": "2026-11-09T12:00:00.000Z",
+                     *       "failedReason": null,
+                     *       "fields": [
+                     *         "name",
+                     *         "isAdult"
+                     *       ],
+                     *       "firstSeen": true,
+                     *       "id": "idv_123abc",
+                     *       "mode": "test",
+                     *       "result": {
+                     *         "isAdult": true,
+                     *         "name": "홍길동"
+                     *       },
+                     *       "service": "course",
+                     *       "status": "verified",
+                     *       "subjectId": "sub_abc",
+                     *       "verifiedAt": "2026-11-09T12:03:00.000Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["GetIdentityVerificationV1Response"];
+                };
+            };
+            /** @description API 키가 없거나 올바르지 않아요. */
+            401: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_INVALID",
+                     *       "message": "API 키가 없거나 올바르지 않아요.",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
+            403: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_SCOPE_MISSING",
+                     *       "details": {
+                     *         "required": [
+                     *           "verifications:read"
+                     *         ]
+                     *       },
+                     *       "message": "요청에 필요한 권한이 없어요.",
+                     *       "statusCode": 403
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청한 리소스를 찾을 수 없어요. */
+            404: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "IDENTITY_VERIFICATION_NOT_FOUND",
+                     *       "message": "본인확인을 찾을 수 없어요.",
+                     *       "statusCode": 404
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 호출 한도를 초과했어요. */
+            429: {
+                headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "RATE_LIMITED",
+                     *       "message": "잠시 후 다시 시도해 주세요.",
+                     *       "statusCode": 429
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청을 처리하는 중 오류가 발생했어요. */
+            500: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4120,6 +8540,10 @@ export interface operations {
             /** @description 요청 결과를 반환해요. */
             200: {
                 headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4166,6 +8590,7 @@ export interface operations {
             /** @description 요청 값이 올바르지 않아요. */
             400: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4175,7 +8600,7 @@ export interface operations {
                      *       "details": {
                      *         "fields": [
                      *           {
-                     *             "field": "productId",
+                     *             "field": "page",
                      *             "message": "필수 값이에요."
                      *           }
                      *         ]
@@ -4190,6 +8615,7 @@ export interface operations {
             /** @description API 키가 없거나 올바르지 않아요. */
             401: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4206,6 +8632,7 @@ export interface operations {
             /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
             403: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4214,7 +8641,7 @@ export interface operations {
                      *       "code": "API_KEY_SCOPE_MISSING",
                      *       "details": {
                      *         "required": [
-                     *           "orders:read"
+                     *           "licenses:read"
                      *         ]
                      *       },
                      *       "message": "요청에 필요한 권한이 없어요.",
@@ -4224,41 +8651,14 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description 요청한 리소스를 찾을 수 없어요. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "NOT_FOUND",
-                     *       "message": "요청한 리소스를 찾을 수 없어요.",
-                     *       "statusCode": 404
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description 현재 상태에서 처리할 수 없거나 멱등키 충돌이 있어요. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "IDEMPOTENCY_KEY_CONFLICT",
-                     *       "message": "같은 Idempotency-Key 를 다른 요청에 사용할 수 없어요.",
-                     *       "statusCode": 409
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
             /** @description 호출 한도를 초과했어요. */
             429: {
                 headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4275,6 +8675,7 @@ export interface operations {
             /** @description 요청을 처리하는 중 오류가 발생했어요. */
             500: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4308,6 +8709,7 @@ export interface operations {
                 headers: {
                     /** @description 응답 본문의 Ed25519 서명이에요. */
                     "Payri-Signature"?: string;
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4335,6 +8737,7 @@ export interface operations {
             /** @description 요청 값이 올바르지 않아요. */
             400: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4351,6 +8754,7 @@ export interface operations {
             /** @description 호출 한도를 초과했어요. */
             429: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4367,6 +8771,7 @@ export interface operations {
             /** @description 요청을 처리하는 중 오류가 발생했어요. */
             500: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4400,6 +8805,7 @@ export interface operations {
                 headers: {
                     /** @description 응답 본문의 Ed25519 서명이에요. */
                     "Payri-Signature"?: string;
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4427,6 +8833,7 @@ export interface operations {
             /** @description 요청 값이 올바르지 않아요. */
             400: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4443,6 +8850,7 @@ export interface operations {
             /** @description 호출 한도를 초과했어요. */
             429: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4459,6 +8867,7 @@ export interface operations {
             /** @description 요청을 처리하는 중 오류가 발생했어요. */
             500: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4486,6 +8895,7 @@ export interface operations {
             /** @description 요청 결과를 반환해요. */
             200: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4506,6 +8916,7 @@ export interface operations {
             /** @description 요청을 처리하는 중 오류가 발생했어요. */
             500: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4539,6 +8950,7 @@ export interface operations {
                 headers: {
                     /** @description 응답 본문의 Ed25519 서명이에요. */
                     "Payri-Signature"?: string;
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4566,6 +8978,7 @@ export interface operations {
             /** @description 요청 값이 올바르지 않아요. */
             400: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4582,6 +8995,7 @@ export interface operations {
             /** @description 호출 한도를 초과했어요. */
             429: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4598,6 +9012,7 @@ export interface operations {
             /** @description 요청을 처리하는 중 오류가 발생했어요. */
             500: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4628,6 +9043,10 @@ export interface operations {
             /** @description 요청 결과를 반환해요. */
             200: {
                 headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4664,33 +9083,10 @@ export interface operations {
                     "application/json": components["schemas"]["V1LicenseResponse"];
                 };
             };
-            /** @description 요청 값이 올바르지 않아요. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "VALIDATION_FAILED",
-                     *       "details": {
-                     *         "fields": [
-                     *           {
-                     *             "field": "productId",
-                     *             "message": "필수 값이에요."
-                     *           }
-                     *         ]
-                     *       },
-                     *       "message": "요청 필드를 확인해 주세요.",
-                     *       "statusCode": 400
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
             /** @description API 키가 없거나 올바르지 않아요. */
             401: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4707,6 +9103,7 @@ export interface operations {
             /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
             403: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4715,7 +9112,7 @@ export interface operations {
                      *       "code": "API_KEY_SCOPE_MISSING",
                      *       "details": {
                      *         "required": [
-                     *           "orders:read"
+                     *           "licenses:read"
                      *         ]
                      *       },
                      *       "message": "요청에 필요한 권한이 없어요.",
@@ -4728,30 +9125,15 @@ export interface operations {
             /** @description 요청한 리소스를 찾을 수 없어요. */
             404: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
                     /**
                      * @example {
-                     *       "code": "NOT_FOUND",
+                     *       "code": "LICENSE_NOT_FOUND",
                      *       "message": "요청한 리소스를 찾을 수 없어요.",
                      *       "statusCode": 404
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description 현재 상태에서 처리할 수 없거나 멱등키 충돌이 있어요. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "IDEMPOTENCY_KEY_CONFLICT",
-                     *       "message": "같은 Idempotency-Key 를 다른 요청에 사용할 수 없어요.",
-                     *       "statusCode": 409
                      *     }
                      */
                     "application/json": components["schemas"]["ApiError"];
@@ -4760,6 +9142,11 @@ export interface operations {
             /** @description 호출 한도를 초과했어요. */
             429: {
                 headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4776,6 +9163,7 @@ export interface operations {
             /** @description 요청을 처리하는 중 오류가 발생했어요. */
             500: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4805,6 +9193,7 @@ export interface operations {
                 headers: {
                     /** @description 문서를 5분 동안 공개 캐시할 수 있어요. */
                     "Cache-Control"?: string;
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4823,6 +9212,7 @@ export interface operations {
             /** @description 요청을 처리하는 중 오류가 발생했어요. */
             500: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4831,6 +9221,72 @@ export interface operations {
                      *       "code": "INTERNAL_ERROR",
                      *       "message": "요청을 처리하는 중 오류가 발생했어요.",
                      *       "statusCode": 500
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    OpenApiV1Controller_getOpenApiIndex: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OpenAPI 색인을 반환해요. */
+            200: {
+                headers: {
+                    /** @description 문서를 5분 동안 공개 캐시할 수 있어요. */
+                    "Cache-Control"?: string;
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    OpenApiV1Controller_getOpenApiTagDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description OpenAPI 색인에 표시된 태그 slug예요. */
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 태그에 해당하는 OpenAPI 문서를 반환해요. */
+            200: {
+                headers: {
+                    /** @description 문서를 5분 동안 공개 캐시할 수 있어요. */
+                    "Cache-Control"?: string;
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description OpenAPI 태그 slug를 찾을 수 없어요. */
+            404: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "NOT_FOUND",
+                     *       "message": "요청한 리소스를 찾을 수 없어요.",
+                     *       "statusCode": 404
                      *     }
                      */
                     "application/json": components["schemas"]["ApiError"];
@@ -4849,6 +9305,10 @@ export interface operations {
                 buyerEmail?: string;
                 /** @description 셀러 서비스의 고객 ID로 주문을 좁혀요. */
                 customerRef?: string;
+                /** @description 고객 식별자로 주문을 좁혀요. */
+                customerId?: string;
+                /** @description customerRef의 서비스 구분자예요. */
+                service?: string;
                 /** @description 주문 상태로 결과를 좁혀요. */
                 status?: "pending" | "paid" | "failed" | "refunded";
                 /** @description 상품 식별자로 주문을 좁혀요. */
@@ -4869,6 +9329,10 @@ export interface operations {
             /** @description 요청 결과를 반환해요. */
             200: {
                 headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4885,8 +9349,14 @@ export interface operations {
                      *           "confirmedAt": null,
                      *           "coupon": null,
                      *           "createdAt": "2026-10-15T00:00:00.000Z",
+                     *           "creditQuantity": null,
                      *           "currency": "KRW",
+                     *           "customerId": "cus_123",
+                     *           "customerLink": "assigned",
                      *           "customerRef": "user_123",
+                     *           "deliveryNote": null,
+                     *           "deliverySource": null,
+                     *           "firstDownloadAt": null,
                      *           "id": "ord_123",
                      *           "metadata": {
                      *             "campaign": "fall"
@@ -4897,6 +9367,7 @@ export interface operations {
                      *           "periodEnd": null,
                      *           "periodStart": null,
                      *           "planId": null,
+                     *           "planName": null,
                      *           "productId": "prod_123",
                      *           "productName": "디지털 가이드",
                      *           "refundedAmount": 0,
@@ -4919,6 +9390,7 @@ export interface operations {
             /** @description 요청 값이 올바르지 않아요. */
             400: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4928,7 +9400,7 @@ export interface operations {
                      *       "details": {
                      *         "fields": [
                      *           {
-                     *             "field": "productId",
+                     *             "field": "page",
                      *             "message": "필수 값이에요."
                      *           }
                      *         ]
@@ -4943,6 +9415,7 @@ export interface operations {
             /** @description API 키가 없거나 올바르지 않아요. */
             401: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4959,6 +9432,7 @@ export interface operations {
             /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
             403: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4977,41 +9451,14 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description 요청한 리소스를 찾을 수 없어요. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "NOT_FOUND",
-                     *       "message": "요청한 리소스를 찾을 수 없어요.",
-                     *       "statusCode": 404
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description 현재 상태에서 처리할 수 없거나 멱등키 충돌이 있어요. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "IDEMPOTENCY_KEY_CONFLICT",
-                     *       "message": "같은 Idempotency-Key 를 다른 요청에 사용할 수 없어요.",
-                     *       "statusCode": 409
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
             /** @description 호출 한도를 초과했어요. */
             429: {
                 headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -5028,6 +9475,7 @@ export interface operations {
             /** @description 요청을 처리하는 중 오류가 발생했어요. */
             500: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -5058,6 +9506,10 @@ export interface operations {
             /** @description 요청 결과를 반환해요. */
             200: {
                 headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -5072,8 +9524,14 @@ export interface operations {
                      *       "confirmedAt": null,
                      *       "coupon": null,
                      *       "createdAt": "2026-10-15T00:00:00.000Z",
+                     *       "creditQuantity": null,
                      *       "currency": "KRW",
+                     *       "customerId": "cus_123",
+                     *       "customerLink": "assigned",
                      *       "customerRef": "user_123",
+                     *       "deliveryNote": null,
+                     *       "deliverySource": null,
+                     *       "firstDownloadAt": null,
                      *       "id": "ord_123",
                      *       "metadata": {
                      *         "campaign": "fall"
@@ -5084,6 +9542,7 @@ export interface operations {
                      *       "periodEnd": null,
                      *       "periodStart": null,
                      *       "planId": null,
+                     *       "planName": null,
                      *       "productId": "prod_123",
                      *       "productName": "디지털 가이드",
                      *       "refundedAmount": 0,
@@ -5098,33 +9557,10 @@ export interface operations {
                     "application/json": components["schemas"]["V1OrderResponse"];
                 };
             };
-            /** @description 요청 값이 올바르지 않아요. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "VALIDATION_FAILED",
-                     *       "details": {
-                     *         "fields": [
-                     *           {
-                     *             "field": "productId",
-                     *             "message": "필수 값이에요."
-                     *           }
-                     *         ]
-                     *       },
-                     *       "message": "요청 필드를 확인해 주세요.",
-                     *       "statusCode": 400
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
             /** @description API 키가 없거나 올바르지 않아요. */
             401: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -5141,6 +9577,7 @@ export interface operations {
             /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
             403: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -5162,30 +9599,15 @@ export interface operations {
             /** @description 요청한 리소스를 찾을 수 없어요. */
             404: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
                     /**
                      * @example {
-                     *       "code": "NOT_FOUND",
+                     *       "code": "ORDER_NOT_FOUND",
                      *       "message": "요청한 리소스를 찾을 수 없어요.",
                      *       "statusCode": 404
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description 현재 상태에서 처리할 수 없거나 멱등키 충돌이 있어요. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "IDEMPOTENCY_KEY_CONFLICT",
-                     *       "message": "같은 Idempotency-Key 를 다른 요청에 사용할 수 없어요.",
-                     *       "statusCode": 409
                      *     }
                      */
                     "application/json": components["schemas"]["ApiError"];
@@ -5194,6 +9616,11 @@ export interface operations {
             /** @description 호출 한도를 초과했어요. */
             429: {
                 headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -5210,6 +9637,7 @@ export interface operations {
             /** @description 요청을 처리하는 중 오류가 발생했어요. */
             500: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -5247,6 +9675,10 @@ export interface operations {
             /** @description 요청 결과를 반환해요. */
             201: {
                 headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -5261,8 +9693,14 @@ export interface operations {
                      *       "confirmedAt": null,
                      *       "coupon": null,
                      *       "createdAt": "2026-10-15T00:00:00.000Z",
+                     *       "creditQuantity": null,
                      *       "currency": "KRW",
+                     *       "customerId": "cus_123",
+                     *       "customerLink": "assigned",
                      *       "customerRef": "user_123",
+                     *       "deliveryNote": null,
+                     *       "deliverySource": null,
+                     *       "firstDownloadAt": null,
                      *       "id": "ord_123",
                      *       "metadata": {
                      *         "campaign": "fall"
@@ -5273,6 +9711,7 @@ export interface operations {
                      *       "periodEnd": null,
                      *       "periodStart": null,
                      *       "planId": null,
+                     *       "planName": null,
                      *       "productId": "prod_123",
                      *       "productName": "디지털 가이드",
                      *       "refundedAmount": 5000,
@@ -5297,6 +9736,7 @@ export interface operations {
             /** @description 요청 값이 올바르지 않아요. */
             400: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -5306,7 +9746,7 @@ export interface operations {
                      *       "details": {
                      *         "fields": [
                      *           {
-                     *             "field": "productId",
+                     *             "field": "amount",
                      *             "message": "필수 값이에요."
                      *           }
                      *         ]
@@ -5321,6 +9761,7 @@ export interface operations {
             /** @description API 키가 없거나 올바르지 않아요. */
             401: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -5337,6 +9778,7 @@ export interface operations {
             /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
             403: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -5345,7 +9787,7 @@ export interface operations {
                      *       "code": "API_KEY_SCOPE_MISSING",
                      *       "details": {
                      *         "required": [
-                     *           "orders:read"
+                     *           "refunds:write"
                      *         ]
                      *       },
                      *       "message": "요청에 필요한 권한이 없어요.",
@@ -5358,12 +9800,13 @@ export interface operations {
             /** @description 요청한 리소스를 찾을 수 없어요. */
             404: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
                     /**
                      * @example {
-                     *       "code": "NOT_FOUND",
+                     *       "code": "ORDER_NOT_FOUND",
                      *       "message": "요청한 리소스를 찾을 수 없어요.",
                      *       "statusCode": 404
                      *     }
@@ -5374,6 +9817,7 @@ export interface operations {
             /** @description 현재 상태에서 처리할 수 없거나 멱등키 충돌이 있어요. */
             409: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -5390,6 +9834,11 @@ export interface operations {
             /** @description 호출 한도를 초과했어요. */
             429: {
                 headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -5406,6 +9855,639 @@ export interface operations {
             /** @description 요청을 처리하는 중 오류가 발생했어요. */
             500: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "INTERNAL_ERROR",
+                     *       "message": "요청을 처리하는 중 오류가 발생했어요.",
+                     *       "statusCode": 500
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    OrdersV1Controller_refundPreview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 미리보기할 주문 식별자예요. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 요청 결과를 반환해요. */
+            200: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "amount": 10000,
+                     *       "credit": null,
+                     *       "errorCode": null,
+                     *       "maxRefundAmount": 10000,
+                     *       "mode": "live",
+                     *       "orderId": "ord_123",
+                     *       "partialAllowed": true,
+                     *       "refundable": true,
+                     *       "refundedAmount": 0
+                     *     }
+                     */
+                    "application/json": components["schemas"]["V1OrderRefundPreviewResponse"];
+                };
+            };
+            /** @description API 키가 없거나 올바르지 않아요. */
+            401: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_INVALID",
+                     *       "message": "API 키가 없거나 올바르지 않아요.",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
+            403: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_SCOPE_MISSING",
+                     *       "details": {
+                     *         "required": [
+                     *           "refunds:read"
+                     *         ]
+                     *       },
+                     *       "message": "요청에 필요한 권한이 없어요.",
+                     *       "statusCode": 403
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청한 리소스를 찾을 수 없어요. */
+            404: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "ORDER_NOT_FOUND",
+                     *       "message": "요청한 리소스를 찾을 수 없어요.",
+                     *       "statusCode": 404
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 호출 한도를 초과했어요. */
+            429: {
+                headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "RATE_LIMITED",
+                     *       "message": "잠시 후 다시 시도해 주세요.",
+                     *       "statusCode": 429
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청을 처리하는 중 오류가 발생했어요. */
+            500: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "INTERNAL_ERROR",
+                     *       "message": "요청을 처리하는 중 오류가 발생했어요.",
+                     *       "statusCode": 500
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PhoneVerificationsV1Controller_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description POST 요청의 중복 실행을 막는 키예요. 24시간 보관하며 본문이 다른 요청에는 같은 키를 쓸 수 없어요. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePhoneVerificationV1Dto"];
+            };
+        };
+        responses: {
+            /** @description 요청 결과를 반환해요. */
+            201: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V1PhoneVerificationResponse"];
+                };
+            };
+            /** @description 요청 값이 올바르지 않아요. */
+            400: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "VALIDATION_FAILED",
+                     *       "details": {
+                     *         "fields": [
+                     *           {
+                     *             "field": "phone",
+                     *             "message": "필수 값이에요."
+                     *           }
+                     *         ]
+                     *       },
+                     *       "message": "요청 필드를 확인해 주세요.",
+                     *       "statusCode": 400
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description API 키가 없거나 올바르지 않아요. */
+            401: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_INVALID",
+                     *       "message": "API 키가 없거나 올바르지 않아요.",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description PP 잔액이 부족해요. */
+            402: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
+            403: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_SCOPE_MISSING",
+                     *       "details": {
+                     *         "required": [
+                     *           "verifications:write"
+                     *         ]
+                     *       },
+                     *       "message": "요청에 필요한 권한이 없어요.",
+                     *       "statusCode": 403
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 현재 상태에서 처리할 수 없거나 멱등키 충돌이 있어요. */
+            409: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "IDEMPOTENCY_KEY_CONFLICT",
+                     *       "message": "같은 Idempotency-Key 를 다른 요청에 사용할 수 없어요.",
+                     *       "statusCode": 409
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 호출 한도를 초과했어요. */
+            429: {
+                headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "RATE_LIMITED",
+                     *       "message": "잠시 후 다시 시도해 주세요.",
+                     *       "statusCode": 429
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청을 처리하는 중 오류가 발생했어요. */
+            500: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "INTERNAL_ERROR",
+                     *       "message": "요청을 처리하는 중 오류가 발생했어요.",
+                     *       "statusCode": 500
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 인증 문자 발송에 실패했어요. */
+            502: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 인증 문자 발송 설정이 없어요. */
+            503: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PhoneVerificationsV1Controller_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 인증 식별자예요. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 요청 결과를 반환해요. */
+            200: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "attemptsLeft": 5,
+                     *       "channel": "sms",
+                     *       "country": "KR",
+                     *       "createdAt": "2026-11-09T00:00:00.000Z",
+                     *       "expiresAt": "2026-11-09T00:03:00.000Z",
+                     *       "failedReason": null,
+                     *       "id": "pv_123",
+                     *       "mode": "test",
+                     *       "phone": "+821012345678",
+                     *       "service": "course",
+                     *       "status": "pending",
+                     *       "verifiedAt": null
+                     *     }
+                     */
+                    "application/json": components["schemas"]["V1PhoneVerificationResponse"];
+                };
+            };
+            /** @description API 키가 없거나 올바르지 않아요. */
+            401: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_INVALID",
+                     *       "message": "API 키가 없거나 올바르지 않아요.",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
+            403: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_SCOPE_MISSING",
+                     *       "details": {
+                     *         "required": [
+                     *           "verifications:read"
+                     *         ]
+                     *       },
+                     *       "message": "요청에 필요한 권한이 없어요.",
+                     *       "statusCode": 403
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청한 리소스를 찾을 수 없어요. */
+            404: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "PHONE_VERIFICATION_NOT_FOUND",
+                     *       "message": "요청한 리소스를 찾을 수 없어요.",
+                     *       "statusCode": 404
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 호출 한도를 초과했어요. */
+            429: {
+                headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "RATE_LIMITED",
+                     *       "message": "잠시 후 다시 시도해 주세요.",
+                     *       "statusCode": 429
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청을 처리하는 중 오류가 발생했어요. */
+            500: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "INTERNAL_ERROR",
+                     *       "message": "요청을 처리하는 중 오류가 발생했어요.",
+                     *       "statusCode": 500
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    PhoneVerificationsV1Controller_check: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description POST 요청의 중복 실행을 막는 키예요. 24시간 보관하며 본문이 다른 요청에는 같은 키를 쓸 수 없어요. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description 인증 식별자예요. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckPhoneVerificationV1Dto"];
+            };
+        };
+        responses: {
+            /** @description 요청 결과를 반환해요. */
+            200: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "attemptsLeft": 5,
+                     *       "channel": "sms",
+                     *       "country": "KR",
+                     *       "createdAt": "2026-11-09T00:00:00.000Z",
+                     *       "expiresAt": "2026-11-09T00:03:00.000Z",
+                     *       "failedReason": null,
+                     *       "id": "pv_123",
+                     *       "mode": "test",
+                     *       "phone": "+821012345678",
+                     *       "service": "course",
+                     *       "status": "verified",
+                     *       "verifiedAt": "2026-11-09T00:02:00.000Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["V1PhoneVerificationResponse"];
+                };
+            };
+            /** @description 인증번호가 틀리면 PHONE_VERIFICATION_CODE_INVALID와 details.attemptsLeft를, 형식이 맞지 않으면 VALIDATION_FAILED를 돌려줘요. attemptsLeft가 0이면 인증이 실패 처리돼요. */
+            400: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "PHONE_VERIFICATION_CODE_INVALID",
+                     *       "details": {
+                     *         "attemptsLeft": 4
+                     *       },
+                     *       "message": "인증번호가 맞지 않아요.",
+                     *       "statusCode": 400
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description API 키가 없거나 올바르지 않아요. */
+            401: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_INVALID",
+                     *       "message": "API 키가 없거나 올바르지 않아요.",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
+            403: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_SCOPE_MISSING",
+                     *       "details": {
+                     *         "required": [
+                     *           "verifications:write"
+                     *         ]
+                     *       },
+                     *       "message": "요청에 필요한 권한이 없어요.",
+                     *       "statusCode": 403
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청한 리소스를 찾을 수 없어요. */
+            404: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "PHONE_VERIFICATION_NOT_FOUND",
+                     *       "message": "요청한 리소스를 찾을 수 없어요.",
+                     *       "statusCode": 404
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 현재 상태에서 처리할 수 없거나 멱등키 충돌이 있어요. */
+            409: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "IDEMPOTENCY_KEY_CONFLICT",
+                     *       "message": "같은 Idempotency-Key 를 다른 요청에 사용할 수 없어요.",
+                     *       "statusCode": 409
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 호출 한도를 초과했어요. */
+            429: {
+                headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "RATE_LIMITED",
+                     *       "message": "잠시 후 다시 시도해 주세요.",
+                     *       "statusCode": 429
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청을 처리하는 중 오류가 발생했어요. */
+            500: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -5440,6 +10522,10 @@ export interface operations {
             /** @description 요청 결과를 반환해요. */
             201: {
                 headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -5457,6 +10543,7 @@ export interface operations {
             /** @description 요청 값이 올바르지 않아요. */
             400: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -5466,7 +10553,7 @@ export interface operations {
                      *       "details": {
                      *         "fields": [
                      *           {
-                     *             "field": "productId",
+                     *             "field": "subscriptionId",
                      *             "message": "필수 값이에요."
                      *           }
                      *         ]
@@ -5481,6 +10568,7 @@ export interface operations {
             /** @description API 키가 없거나 올바르지 않아요. */
             401: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -5497,6 +10585,7 @@ export interface operations {
             /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
             403: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -5505,7 +10594,7 @@ export interface operations {
                      *       "code": "API_KEY_SCOPE_MISSING",
                      *       "details": {
                      *         "required": [
-                     *           "orders:read"
+                     *           "subscriptions:write"
                      *         ]
                      *       },
                      *       "message": "요청에 필요한 권한이 없어요.",
@@ -5518,12 +10607,13 @@ export interface operations {
             /** @description 요청한 리소스를 찾을 수 없어요. */
             404: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
                     /**
                      * @example {
-                     *       "code": "NOT_FOUND",
+                     *       "code": "SUBSCRIPTION_NOT_FOUND",
                      *       "message": "요청한 리소스를 찾을 수 없어요.",
                      *       "statusCode": 404
                      *     }
@@ -5534,6 +10624,7 @@ export interface operations {
             /** @description 현재 상태에서 처리할 수 없거나 멱등키 충돌이 있어요. */
             409: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -5550,6 +10641,11 @@ export interface operations {
             /** @description 호출 한도를 초과했어요. */
             429: {
                 headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -5566,6 +10662,7 @@ export interface operations {
             /** @description 요청을 처리하는 중 오류가 발생했어요. */
             500: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -5600,74 +10697,20 @@ export interface operations {
             /** @description 요청 결과를 반환해요. */
             200: {
                 headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    /**
-                     * @example {
-                     *       "data": [
-                     *         {
-                     *           "contents": [
-                     *             {
-                     *               "label": "가이드 PDF",
-                     *               "type": "file"
-                     *             }
-                     *           ],
-                     *           "createdAt": "2026-10-01T00:00:00.000Z",
-                     *           "deliverable": {
-                     *             "fileName": "guide.pdf",
-                     *             "fileSize": 102400,
-                     *             "licenseIssuance": null,
-                     *             "maxActivations": null,
-                     *             "note": null,
-                     *             "type": "file"
-                     *           },
-                     *           "description": "상품 상세 설명이에요.",
-                     *           "displayOrder": 0,
-                     *           "icon": "",
-                     *           "iconColor": null,
-                     *           "id": "prod_123",
-                     *           "imageUrl": null,
-                     *           "linkId": "link_123",
-                     *           "listed": true,
-                     *           "mode": "test",
-                     *           "name": "디지털 가이드",
-                     *           "pastDueGraceHours": 72,
-                     *           "pricing": {
-                     *             "access": {
-                     *               "downloads": 5
-                     *             },
-                     *             "amount": 10000,
-                     *             "currency": "KRW",
-                     *             "interval": null,
-                     *             "plans": null,
-                     *             "type": "one_time"
-                     *           },
-                     *           "refundPolicy": {
-                     *             "customText": null,
-                     *             "refundDays": null,
-                     *             "requireApproval": false,
-                     *             "subscription": null,
-                     *             "type": "within_7days"
-                     *           },
-                     *           "saleEndsAt": null,
-                     *           "saleStartsAt": null,
-                     *           "status": "active",
-                     *           "stockLimit": null,
-                     *           "summary": "바로 내려받는 가이드예요."
-                     *         }
-                     *       ],
-                     *       "limit": 20,
-                     *       "page": 1,
-                     *       "total": 1
-                     *     }
-                     */
                     "application/json": components["schemas"]["V1ProductPageResponse"];
                 };
             };
             /** @description 요청 값이 올바르지 않아요. */
             400: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -5677,7 +10720,7 @@ export interface operations {
                      *       "details": {
                      *         "fields": [
                      *           {
-                     *             "field": "productId",
+                     *             "field": "page",
                      *             "message": "필수 값이에요."
                      *           }
                      *         ]
@@ -5692,6 +10735,7 @@ export interface operations {
             /** @description API 키가 없거나 올바르지 않아요. */
             401: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -5708,6 +10752,7 @@ export interface operations {
             /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
             403: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -5716,7 +10761,7 @@ export interface operations {
                      *       "code": "API_KEY_SCOPE_MISSING",
                      *       "details": {
                      *         "required": [
-                     *           "orders:read"
+                     *           "products:read"
                      *         ]
                      *       },
                      *       "message": "요청에 필요한 권한이 없어요.",
@@ -5726,41 +10771,14 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description 요청한 리소스를 찾을 수 없어요. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "NOT_FOUND",
-                     *       "message": "요청한 리소스를 찾을 수 없어요.",
-                     *       "statusCode": 404
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description 현재 상태에서 처리할 수 없거나 멱등키 충돌이 있어요. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "IDEMPOTENCY_KEY_CONFLICT",
-                     *       "message": "같은 Idempotency-Key 를 다른 요청에 사용할 수 없어요.",
-                     *       "statusCode": 409
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
             /** @description 호출 한도를 초과했어요. */
             429: {
                 headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -5777,6 +10795,7 @@ export interface operations {
             /** @description 요청을 처리하는 중 오류가 발생했어요. */
             500: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -5807,91 +10826,20 @@ export interface operations {
             /** @description 요청 결과를 반환해요. */
             200: {
                 headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
-                    /**
-                     * @example {
-                     *       "contents": [
-                     *         {
-                     *           "label": "가이드 PDF",
-                     *           "type": "file"
-                     *         }
-                     *       ],
-                     *       "createdAt": "2026-10-01T00:00:00.000Z",
-                     *       "deliverable": {
-                     *         "fileName": "guide.pdf",
-                     *         "fileSize": 102400,
-                     *         "licenseIssuance": null,
-                     *         "maxActivations": null,
-                     *         "note": null,
-                     *         "type": "file"
-                     *       },
-                     *       "description": "상품 상세 설명이에요.",
-                     *       "displayOrder": 0,
-                     *       "icon": "",
-                     *       "iconColor": null,
-                     *       "id": "prod_123",
-                     *       "imageUrl": null,
-                     *       "linkId": "link_123",
-                     *       "listed": true,
-                     *       "mode": "test",
-                     *       "name": "디지털 가이드",
-                     *       "pastDueGraceHours": 72,
-                     *       "pricing": {
-                     *         "access": {
-                     *           "downloads": 5
-                     *         },
-                     *         "amount": 10000,
-                     *         "currency": "KRW",
-                     *         "interval": null,
-                     *         "plans": null,
-                     *         "type": "one_time"
-                     *       },
-                     *       "refundPolicy": {
-                     *         "customText": null,
-                     *         "refundDays": null,
-                     *         "requireApproval": false,
-                     *         "subscription": null,
-                     *         "type": "within_7days"
-                     *       },
-                     *       "saleEndsAt": null,
-                     *       "saleStartsAt": null,
-                     *       "status": "active",
-                     *       "stockLimit": null,
-                     *       "summary": "바로 내려받는 가이드예요."
-                     *     }
-                     */
                     "application/json": components["schemas"]["V1ProductResponse"];
-                };
-            };
-            /** @description 요청 값이 올바르지 않아요. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "VALIDATION_FAILED",
-                     *       "details": {
-                     *         "fields": [
-                     *           {
-                     *             "field": "productId",
-                     *             "message": "필수 값이에요."
-                     *           }
-                     *         ]
-                     *       },
-                     *       "message": "요청 필드를 확인해 주세요.",
-                     *       "statusCode": 400
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiError"];
                 };
             };
             /** @description API 키가 없거나 올바르지 않아요. */
             401: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -5908,6 +10856,7 @@ export interface operations {
             /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
             403: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -5916,7 +10865,7 @@ export interface operations {
                      *       "code": "API_KEY_SCOPE_MISSING",
                      *       "details": {
                      *         "required": [
-                     *           "orders:read"
+                     *           "products:read"
                      *         ]
                      *       },
                      *       "message": "요청에 필요한 권한이 없어요.",
@@ -5929,30 +10878,15 @@ export interface operations {
             /** @description 요청한 리소스를 찾을 수 없어요. */
             404: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
                     /**
                      * @example {
-                     *       "code": "NOT_FOUND",
+                     *       "code": "PRODUCT_NOT_FOUND",
                      *       "message": "요청한 리소스를 찾을 수 없어요.",
                      *       "statusCode": 404
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description 현재 상태에서 처리할 수 없거나 멱등키 충돌이 있어요. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "IDEMPOTENCY_KEY_CONFLICT",
-                     *       "message": "같은 Idempotency-Key 를 다른 요청에 사용할 수 없어요.",
-                     *       "statusCode": 409
                      *     }
                      */
                     "application/json": components["schemas"]["ApiError"];
@@ -5961,6 +10895,11 @@ export interface operations {
             /** @description 호출 한도를 초과했어요. */
             429: {
                 headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -5977,6 +10916,7 @@ export interface operations {
             /** @description 요청을 처리하는 중 오류가 발생했어요. */
             500: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6013,6 +10953,10 @@ export interface operations {
             /** @description 요청 결과를 반환해요. */
             200: {
                 headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6023,6 +10967,7 @@ export interface operations {
                      *           "approvedAmount": null,
                      *           "autoApproveAt": "2026-10-18T00:00:00.000Z",
                      *           "breakdown": {
+                     *             "credit": null,
                      *             "orders": [
                      *               {
                      *                 "amount": 10000,
@@ -6064,6 +11009,7 @@ export interface operations {
             /** @description 요청 값이 올바르지 않아요. */
             400: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6073,7 +11019,7 @@ export interface operations {
                      *       "details": {
                      *         "fields": [
                      *           {
-                     *             "field": "productId",
+                     *             "field": "page",
                      *             "message": "필수 값이에요."
                      *           }
                      *         ]
@@ -6088,6 +11034,7 @@ export interface operations {
             /** @description API 키가 없거나 올바르지 않아요. */
             401: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6104,6 +11051,7 @@ export interface operations {
             /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
             403: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6112,7 +11060,7 @@ export interface operations {
                      *       "code": "API_KEY_SCOPE_MISSING",
                      *       "details": {
                      *         "required": [
-                     *           "orders:read"
+                     *           "refunds:read"
                      *         ]
                      *       },
                      *       "message": "요청에 필요한 권한이 없어요.",
@@ -6122,41 +11070,14 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description 요청한 리소스를 찾을 수 없어요. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "NOT_FOUND",
-                     *       "message": "요청한 리소스를 찾을 수 없어요.",
-                     *       "statusCode": 404
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description 현재 상태에서 처리할 수 없거나 멱등키 충돌이 있어요. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "IDEMPOTENCY_KEY_CONFLICT",
-                     *       "message": "같은 Idempotency-Key 를 다른 요청에 사용할 수 없어요.",
-                     *       "statusCode": 409
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
             /** @description 호출 한도를 초과했어요. */
             429: {
                 headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6173,6 +11094,7 @@ export interface operations {
             /** @description 요청을 처리하는 중 오류가 발생했어요. */
             500: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6203,6 +11125,10 @@ export interface operations {
             /** @description 요청 결과를 반환해요. */
             200: {
                 headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6211,6 +11137,7 @@ export interface operations {
                      *       "approvedAmount": null,
                      *       "autoApproveAt": "2026-10-18T00:00:00.000Z",
                      *       "breakdown": {
+                     *         "credit": null,
                      *         "orders": [
                      *           {
                      *             "amount": 10000,
@@ -6244,33 +11171,10 @@ export interface operations {
                     "application/json": components["schemas"]["V1RefundRequestResponse"];
                 };
             };
-            /** @description 요청 값이 올바르지 않아요. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "VALIDATION_FAILED",
-                     *       "details": {
-                     *         "fields": [
-                     *           {
-                     *             "field": "productId",
-                     *             "message": "필수 값이에요."
-                     *           }
-                     *         ]
-                     *       },
-                     *       "message": "요청 필드를 확인해 주세요.",
-                     *       "statusCode": 400
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
             /** @description API 키가 없거나 올바르지 않아요. */
             401: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6287,6 +11191,7 @@ export interface operations {
             /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
             403: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6295,7 +11200,7 @@ export interface operations {
                      *       "code": "API_KEY_SCOPE_MISSING",
                      *       "details": {
                      *         "required": [
-                     *           "orders:read"
+                     *           "refunds:read"
                      *         ]
                      *       },
                      *       "message": "요청에 필요한 권한이 없어요.",
@@ -6308,30 +11213,15 @@ export interface operations {
             /** @description 요청한 리소스를 찾을 수 없어요. */
             404: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
                     /**
                      * @example {
-                     *       "code": "NOT_FOUND",
+                     *       "code": "REFUND_REQUEST_NOT_FOUND",
                      *       "message": "요청한 리소스를 찾을 수 없어요.",
                      *       "statusCode": 404
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description 현재 상태에서 처리할 수 없거나 멱등키 충돌이 있어요. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "IDEMPOTENCY_KEY_CONFLICT",
-                     *       "message": "같은 Idempotency-Key 를 다른 요청에 사용할 수 없어요.",
-                     *       "statusCode": 409
                      *     }
                      */
                     "application/json": components["schemas"]["ApiError"];
@@ -6340,6 +11230,11 @@ export interface operations {
             /** @description 호출 한도를 초과했어요. */
             429: {
                 headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6356,6 +11251,7 @@ export interface operations {
             /** @description 요청을 처리하는 중 오류가 발생했어요. */
             500: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6393,6 +11289,10 @@ export interface operations {
             /** @description 요청 결과를 반환해요. */
             201: {
                 headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6402,6 +11302,7 @@ export interface operations {
                      *         "approvedAmount": null,
                      *         "autoApproveAt": "2026-10-18T00:00:00.000Z",
                      *         "breakdown": {
+                     *           "credit": null,
                      *           "orders": [
                      *             {
                      *               "amount": 10000,
@@ -6440,6 +11341,7 @@ export interface operations {
             /** @description 요청 값이 올바르지 않아요. */
             400: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6449,7 +11351,7 @@ export interface operations {
                      *       "details": {
                      *         "fields": [
                      *           {
-                     *             "field": "productId",
+                     *             "field": "amount",
                      *             "message": "필수 값이에요."
                      *           }
                      *         ]
@@ -6464,6 +11366,7 @@ export interface operations {
             /** @description API 키가 없거나 올바르지 않아요. */
             401: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6480,6 +11383,7 @@ export interface operations {
             /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
             403: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6488,7 +11392,7 @@ export interface operations {
                      *       "code": "API_KEY_SCOPE_MISSING",
                      *       "details": {
                      *         "required": [
-                     *           "orders:read"
+                     *           "refunds:write"
                      *         ]
                      *       },
                      *       "message": "요청에 필요한 권한이 없어요.",
@@ -6501,12 +11405,13 @@ export interface operations {
             /** @description 요청한 리소스를 찾을 수 없어요. */
             404: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
                     /**
                      * @example {
-                     *       "code": "NOT_FOUND",
+                     *       "code": "REFUND_REQUEST_NOT_FOUND",
                      *       "message": "요청한 리소스를 찾을 수 없어요.",
                      *       "statusCode": 404
                      *     }
@@ -6517,6 +11422,7 @@ export interface operations {
             /** @description 현재 상태에서 처리할 수 없거나 멱등키 충돌이 있어요. */
             409: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6533,6 +11439,11 @@ export interface operations {
             /** @description 호출 한도를 초과했어요. */
             429: {
                 headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6549,6 +11460,7 @@ export interface operations {
             /** @description 요청을 처리하는 중 오류가 발생했어요. */
             500: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6586,6 +11498,10 @@ export interface operations {
             /** @description 요청 결과를 반환해요. */
             201: {
                 headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6595,6 +11511,7 @@ export interface operations {
                      *         "approvedAmount": null,
                      *         "autoApproveAt": "2026-10-18T00:00:00.000Z",
                      *         "breakdown": {
+                     *           "credit": null,
                      *           "orders": [
                      *             {
                      *               "amount": 10000,
@@ -6633,6 +11550,7 @@ export interface operations {
             /** @description 요청 값이 올바르지 않아요. */
             400: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6642,7 +11560,7 @@ export interface operations {
                      *       "details": {
                      *         "fields": [
                      *           {
-                     *             "field": "productId",
+                     *             "field": "type",
                      *             "message": "필수 값이에요."
                      *           }
                      *         ]
@@ -6657,6 +11575,7 @@ export interface operations {
             /** @description API 키가 없거나 올바르지 않아요. */
             401: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6673,6 +11592,7 @@ export interface operations {
             /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
             403: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6681,7 +11601,7 @@ export interface operations {
                      *       "code": "API_KEY_SCOPE_MISSING",
                      *       "details": {
                      *         "required": [
-                     *           "orders:read"
+                     *           "refunds:write"
                      *         ]
                      *       },
                      *       "message": "요청에 필요한 권한이 없어요.",
@@ -6694,12 +11614,13 @@ export interface operations {
             /** @description 요청한 리소스를 찾을 수 없어요. */
             404: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
                     /**
                      * @example {
-                     *       "code": "NOT_FOUND",
+                     *       "code": "REFUND_REQUEST_NOT_FOUND",
                      *       "message": "요청한 리소스를 찾을 수 없어요.",
                      *       "statusCode": 404
                      *     }
@@ -6710,6 +11631,7 @@ export interface operations {
             /** @description 현재 상태에서 처리할 수 없거나 멱등키 충돌이 있어요. */
             409: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6726,6 +11648,11 @@ export interface operations {
             /** @description 호출 한도를 초과했어요. */
             429: {
                 headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6742,6 +11669,7 @@ export interface operations {
             /** @description 요청을 처리하는 중 오류가 발생했어요. */
             500: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6779,6 +11707,10 @@ export interface operations {
             /** @description 요청 결과를 반환해요. */
             201: {
                 headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6788,6 +11720,7 @@ export interface operations {
                      *         "approvedAmount": null,
                      *         "autoApproveAt": "2026-10-18T00:00:00.000Z",
                      *         "breakdown": {
+                     *           "credit": null,
                      *           "orders": [
                      *             {
                      *               "amount": 10000,
@@ -6826,6 +11759,7 @@ export interface operations {
             /** @description 요청 값이 올바르지 않아요. */
             400: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6835,7 +11769,7 @@ export interface operations {
                      *       "details": {
                      *         "fields": [
                      *           {
-                     *             "field": "productId",
+                     *             "field": "reason",
                      *             "message": "필수 값이에요."
                      *           }
                      *         ]
@@ -6850,6 +11784,7 @@ export interface operations {
             /** @description API 키가 없거나 올바르지 않아요. */
             401: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6866,6 +11801,7 @@ export interface operations {
             /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
             403: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6874,7 +11810,7 @@ export interface operations {
                      *       "code": "API_KEY_SCOPE_MISSING",
                      *       "details": {
                      *         "required": [
-                     *           "orders:read"
+                     *           "refunds:write"
                      *         ]
                      *       },
                      *       "message": "요청에 필요한 권한이 없어요.",
@@ -6887,12 +11823,13 @@ export interface operations {
             /** @description 요청한 리소스를 찾을 수 없어요. */
             404: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
                     /**
                      * @example {
-                     *       "code": "NOT_FOUND",
+                     *       "code": "REFUND_REQUEST_NOT_FOUND",
                      *       "message": "요청한 리소스를 찾을 수 없어요.",
                      *       "statusCode": 404
                      *     }
@@ -6903,6 +11840,7 @@ export interface operations {
             /** @description 현재 상태에서 처리할 수 없거나 멱등키 충돌이 있어요. */
             409: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6919,6 +11857,11 @@ export interface operations {
             /** @description 호출 한도를 초과했어요. */
             429: {
                 headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6935,6 +11878,7 @@ export interface operations {
             /** @description 요청을 처리하는 중 오류가 발생했어요. */
             500: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6961,10 +11905,16 @@ export interface operations {
                 buyerEmail?: string;
                 /** @description 셀러 서비스의 고객 ID로 구독을 좁혀요. */
                 customerRef?: string;
+                /** @description 고객 식별자로 구독을 좁혀요. */
+                customerId?: string;
+                /** @description customerRef의 서비스 구분자예요. */
+                service?: string;
                 /** @description 구독의 공개 상태로 결과를 좁혀요. 결제가 밀린 채 해지를 예약한 구독도 past_due 로 조회돼요. */
                 status?: "active" | "past_due" | "ended";
                 /** @description 상품 식별자로 구독을 좁혀요. */
                 productId?: string;
+                /** @description 기본 구독 식별자로 구독을 좁혀요. 추가 상품 구독 조회에 사용해요. */
+                parentSubscriptionId?: string;
             };
             header?: never;
             path?: never;
@@ -6975,6 +11925,10 @@ export interface operations {
             /** @description 요청 결과를 반환해요. */
             200: {
                 headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6991,34 +11945,51 @@ export interface operations {
                      *           "currency": "KRW",
                      *           "currentPeriodEnd": "2026-11-01T00:00:00.000Z",
                      *           "currentPeriodStart": "2026-10-01T00:00:00.000Z",
+                     *           "customerId": "cus_123",
+                     *           "customerLink": "assigned",
                      *           "customerRef": "user_123",
+                     *           "deliveredAt": null,
+                     *           "deliveryNote": null,
+                     *           "deliverySource": null,
                      *           "endReason": null,
                      *           "endedAt": null,
                      *           "history": [],
                      *           "id": "sub_123",
                      *           "mode": "test",
+                     *           "parentSubscriptionId": null,
                      *           "passSource": null,
                      *           "pastDueSince": null,
                      *           "pendingPriceChange": null,
                      *           "planId": "plan_basic",
                      *           "productId": "prod_123",
                      *           "productName": "멤버십",
+                     *           "quantity": 1,
                      *           "refundEligibleUntil": "2026-10-08T00:00:00.000Z",
                      *           "refundTerms": {
                      *             "dayRounding": "ceil",
                      *             "initialFullRefundDays": 7,
                      *             "listAmounts": null,
-                     *             "penalty": null,
+                     *             "noRefundForUsedMonths": false,
+                     *             "penalty": {
+                     *               "currency": "KRW",
+                     *               "fixedAmount": 0,
+                     *               "rateBps": 0
+                     *             },
                      *             "policyType": "within_7days",
-                     *             "renewalFullRefundDays": 7,
+                     *             "renewalFullRefundDays": 0,
                      *             "requireApproval": false,
-                     *             "restrictRepeatFullRefund": false,
+                     *             "restrictRepeatFullRefund": true,
                      *             "yearlyDiscountClawback": false
                      *           },
                      *           "scheduledChange": null,
                      *           "startedAt": "2026-10-01T00:00:00.000Z",
                      *           "status": "active",
-                     *           "testRenewalOutcome": "succeed"
+                     *           "testRenewalOutcome": "succeed",
+                     *           "usagePeriod": {
+                     *             "end": "2026-11-01T00:00:00.000Z",
+                     *             "recordedAt": "2026-10-02T02:30:00.000Z",
+                     *             "start": "2026-10-01T00:00:00.000Z"
+                     *           }
                      *         }
                      *       ],
                      *       "limit": 20,
@@ -7032,6 +12003,7 @@ export interface operations {
             /** @description 요청 값이 올바르지 않아요. */
             400: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -7041,7 +12013,7 @@ export interface operations {
                      *       "details": {
                      *         "fields": [
                      *           {
-                     *             "field": "productId",
+                     *             "field": "page",
                      *             "message": "필수 값이에요."
                      *           }
                      *         ]
@@ -7056,6 +12028,7 @@ export interface operations {
             /** @description API 키가 없거나 올바르지 않아요. */
             401: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -7072,6 +12045,7 @@ export interface operations {
             /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
             403: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -7080,7 +12054,7 @@ export interface operations {
                      *       "code": "API_KEY_SCOPE_MISSING",
                      *       "details": {
                      *         "required": [
-                     *           "orders:read"
+                     *           "subscriptions:read"
                      *         ]
                      *       },
                      *       "message": "요청에 필요한 권한이 없어요.",
@@ -7090,41 +12064,14 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description 요청한 리소스를 찾을 수 없어요. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "NOT_FOUND",
-                     *       "message": "요청한 리소스를 찾을 수 없어요.",
-                     *       "statusCode": 404
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description 현재 상태에서 처리할 수 없거나 멱등키 충돌이 있어요. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "IDEMPOTENCY_KEY_CONFLICT",
-                     *       "message": "같은 Idempotency-Key 를 다른 요청에 사용할 수 없어요.",
-                     *       "statusCode": 409
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
             /** @description 호출 한도를 초과했어요. */
             429: {
                 headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -7141,6 +12088,7 @@ export interface operations {
             /** @description 요청을 처리하는 중 오류가 발생했어요. */
             500: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -7171,6 +12119,10 @@ export interface operations {
             /** @description 요청 결과를 반환해요. */
             200: {
                 headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -7185,66 +12137,60 @@ export interface operations {
                      *       "currency": "KRW",
                      *       "currentPeriodEnd": "2026-11-01T00:00:00.000Z",
                      *       "currentPeriodStart": "2026-10-01T00:00:00.000Z",
+                     *       "customerId": "cus_123",
+                     *       "customerLink": "assigned",
                      *       "customerRef": "user_123",
+                     *       "deliveredAt": null,
+                     *       "deliveryNote": null,
+                     *       "deliverySource": null,
                      *       "endReason": null,
                      *       "endedAt": null,
                      *       "history": [],
                      *       "id": "sub_123",
                      *       "mode": "test",
+                     *       "parentSubscriptionId": null,
                      *       "passSource": null,
                      *       "pastDueSince": null,
                      *       "pendingPriceChange": null,
                      *       "planId": "plan_basic",
                      *       "productId": "prod_123",
                      *       "productName": "멤버십",
+                     *       "quantity": 1,
                      *       "refundEligibleUntil": "2026-10-08T00:00:00.000Z",
                      *       "refundTerms": {
                      *         "dayRounding": "ceil",
                      *         "initialFullRefundDays": 7,
                      *         "listAmounts": null,
-                     *         "penalty": null,
+                     *         "noRefundForUsedMonths": false,
+                     *         "penalty": {
+                     *           "currency": "KRW",
+                     *           "fixedAmount": 0,
+                     *           "rateBps": 0
+                     *         },
                      *         "policyType": "within_7days",
-                     *         "renewalFullRefundDays": 7,
+                     *         "renewalFullRefundDays": 0,
                      *         "requireApproval": false,
-                     *         "restrictRepeatFullRefund": false,
+                     *         "restrictRepeatFullRefund": true,
                      *         "yearlyDiscountClawback": false
                      *       },
                      *       "scheduledChange": null,
                      *       "startedAt": "2026-10-01T00:00:00.000Z",
                      *       "status": "active",
-                     *       "testRenewalOutcome": "succeed"
+                     *       "testRenewalOutcome": "succeed",
+                     *       "usagePeriod": {
+                     *         "end": "2026-11-01T00:00:00.000Z",
+                     *         "recordedAt": "2026-10-02T02:30:00.000Z",
+                     *         "start": "2026-10-01T00:00:00.000Z"
+                     *       }
                      *     }
                      */
                     "application/json": components["schemas"]["V1SubscriptionResponse"];
                 };
             };
-            /** @description 요청 값이 올바르지 않아요. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "VALIDATION_FAILED",
-                     *       "details": {
-                     *         "fields": [
-                     *           {
-                     *             "field": "productId",
-                     *             "message": "필수 값이에요."
-                     *           }
-                     *         ]
-                     *       },
-                     *       "message": "요청 필드를 확인해 주세요.",
-                     *       "statusCode": 400
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
             /** @description API 키가 없거나 올바르지 않아요. */
             401: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -7261,6 +12207,7 @@ export interface operations {
             /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
             403: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -7269,7 +12216,7 @@ export interface operations {
                      *       "code": "API_KEY_SCOPE_MISSING",
                      *       "details": {
                      *         "required": [
-                     *           "orders:read"
+                     *           "subscriptions:read"
                      *         ]
                      *       },
                      *       "message": "요청에 필요한 권한이 없어요.",
@@ -7282,30 +12229,15 @@ export interface operations {
             /** @description 요청한 리소스를 찾을 수 없어요. */
             404: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
                     /**
                      * @example {
-                     *       "code": "NOT_FOUND",
+                     *       "code": "SUBSCRIPTION_NOT_FOUND",
                      *       "message": "요청한 리소스를 찾을 수 없어요.",
                      *       "statusCode": 404
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description 현재 상태에서 처리할 수 없거나 멱등키 충돌이 있어요. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "IDEMPOTENCY_KEY_CONFLICT",
-                     *       "message": "같은 Idempotency-Key 를 다른 요청에 사용할 수 없어요.",
-                     *       "statusCode": 409
                      *     }
                      */
                     "application/json": components["schemas"]["ApiError"];
@@ -7314,6 +12246,11 @@ export interface operations {
             /** @description 호출 한도를 초과했어요. */
             429: {
                 headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -7330,6 +12267,7 @@ export interface operations {
             /** @description 요청을 처리하는 중 오류가 발생했어요. */
             500: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -7367,6 +12305,10 @@ export interface operations {
             /** @description 요청 결과를 반환해요. */
             201: {
                 headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -7386,39 +12328,57 @@ export interface operations {
                      *         "currency": "KRW",
                      *         "currentPeriodEnd": "2026-11-01T00:00:00.000Z",
                      *         "currentPeriodStart": "2026-10-01T00:00:00.000Z",
+                     *         "customerId": "cus_123",
+                     *         "customerLink": "assigned",
                      *         "customerRef": "user_123",
+                     *         "deliveredAt": null,
+                     *         "deliveryNote": null,
+                     *         "deliverySource": null,
                      *         "endReason": null,
                      *         "endedAt": null,
                      *         "history": [],
                      *         "id": "sub_123",
                      *         "mode": "test",
+                     *         "parentSubscriptionId": null,
                      *         "passSource": null,
                      *         "pastDueSince": null,
                      *         "pendingPriceChange": null,
                      *         "planId": "plan_basic",
                      *         "productId": "prod_123",
                      *         "productName": "멤버십",
+                     *         "quantity": 1,
                      *         "refundEligibleUntil": "2026-10-08T00:00:00.000Z",
                      *         "refundTerms": {
                      *           "dayRounding": "ceil",
                      *           "initialFullRefundDays": 7,
                      *           "listAmounts": null,
-                     *           "penalty": null,
+                     *           "noRefundForUsedMonths": false,
+                     *           "penalty": {
+                     *             "currency": "KRW",
+                     *             "fixedAmount": 0,
+                     *             "rateBps": 0
+                     *           },
                      *           "policyType": "within_7days",
-                     *           "renewalFullRefundDays": 7,
+                     *           "renewalFullRefundDays": 0,
                      *           "requireApproval": false,
-                     *           "restrictRepeatFullRefund": false,
+                     *           "restrictRepeatFullRefund": true,
                      *           "yearlyDiscountClawback": false
                      *         },
                      *         "scheduledChange": {
                      *           "billingInterval": null,
                      *           "effectiveAt": "2026-11-01T00:00:00.000Z",
                      *           "planId": null,
+                     *           "quantity": null,
                      *           "type": "cancel"
                      *         },
                      *         "startedAt": "2026-10-01T00:00:00.000Z",
                      *         "status": "active",
-                     *         "testRenewalOutcome": "succeed"
+                     *         "testRenewalOutcome": "succeed",
+                     *         "usagePeriod": {
+                     *           "end": "2026-11-01T00:00:00.000Z",
+                     *           "recordedAt": "2026-10-02T02:30:00.000Z",
+                     *           "start": "2026-10-01T00:00:00.000Z"
+                     *         }
                      *       },
                      *       "timing": "period_end"
                      *     }
@@ -7429,6 +12389,7 @@ export interface operations {
             /** @description 요청 값이 올바르지 않아요. */
             400: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -7438,7 +12399,7 @@ export interface operations {
                      *       "details": {
                      *         "fields": [
                      *           {
-                     *             "field": "productId",
+                     *             "field": "timing",
                      *             "message": "필수 값이에요."
                      *           }
                      *         ]
@@ -7453,6 +12414,7 @@ export interface operations {
             /** @description API 키가 없거나 올바르지 않아요. */
             401: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -7469,6 +12431,7 @@ export interface operations {
             /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
             403: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -7477,7 +12440,7 @@ export interface operations {
                      *       "code": "API_KEY_SCOPE_MISSING",
                      *       "details": {
                      *         "required": [
-                     *           "orders:read"
+                     *           "subscriptions:write"
                      *         ]
                      *       },
                      *       "message": "요청에 필요한 권한이 없어요.",
@@ -7490,12 +12453,13 @@ export interface operations {
             /** @description 요청한 리소스를 찾을 수 없어요. */
             404: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
                     /**
                      * @example {
-                     *       "code": "NOT_FOUND",
+                     *       "code": "SUBSCRIPTION_NOT_FOUND",
                      *       "message": "요청한 리소스를 찾을 수 없어요.",
                      *       "statusCode": 404
                      *     }
@@ -7506,6 +12470,7 @@ export interface operations {
             /** @description 현재 상태에서 처리할 수 없거나 멱등키 충돌이 있어요. */
             409: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -7522,6 +12487,11 @@ export interface operations {
             /** @description 호출 한도를 초과했어요. */
             429: {
                 headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -7538,6 +12508,7 @@ export interface operations {
             /** @description 요청을 처리하는 중 오류가 발생했어요. */
             500: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -7568,6 +12539,10 @@ export interface operations {
             /** @description 요청 결과를 반환해요. */
             200: {
                 headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -7603,39 +12578,21 @@ export interface operations {
                      *       "pendingRefundRequest": null,
                      *       "periodEnd": {
                      *         "effectiveAt": "2026-11-01T00:00:00.000Z"
+                     *       },
+                     *       "usagePeriod": {
+                     *         "end": "2026-11-01T00:00:00.000Z",
+                     *         "recordedAt": "2026-10-02T02:30:00.000Z",
+                     *         "start": "2026-10-01T00:00:00.000Z"
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["V1CancelPreviewResponse"];
                 };
             };
-            /** @description 요청 값이 올바르지 않아요. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "VALIDATION_FAILED",
-                     *       "details": {
-                     *         "fields": [
-                     *           {
-                     *             "field": "productId",
-                     *             "message": "필수 값이에요."
-                     *           }
-                     *         ]
-                     *       },
-                     *       "message": "요청 필드를 확인해 주세요.",
-                     *       "statusCode": 400
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
             /** @description API 키가 없거나 올바르지 않아요. */
             401: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -7652,6 +12609,7 @@ export interface operations {
             /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
             403: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -7660,7 +12618,7 @@ export interface operations {
                      *       "code": "API_KEY_SCOPE_MISSING",
                      *       "details": {
                      *         "required": [
-                     *           "orders:read"
+                     *           "subscriptions:read"
                      *         ]
                      *       },
                      *       "message": "요청에 필요한 권한이 없어요.",
@@ -7673,30 +12631,15 @@ export interface operations {
             /** @description 요청한 리소스를 찾을 수 없어요. */
             404: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
                     /**
                      * @example {
-                     *       "code": "NOT_FOUND",
+                     *       "code": "SUBSCRIPTION_NOT_FOUND",
                      *       "message": "요청한 리소스를 찾을 수 없어요.",
                      *       "statusCode": 404
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiError"];
-                };
-            };
-            /** @description 현재 상태에서 처리할 수 없거나 멱등키 충돌이 있어요. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "IDEMPOTENCY_KEY_CONFLICT",
-                     *       "message": "같은 Idempotency-Key 를 다른 요청에 사용할 수 없어요.",
-                     *       "statusCode": 409
                      *     }
                      */
                     "application/json": components["schemas"]["ApiError"];
@@ -7705,6 +12648,11 @@ export interface operations {
             /** @description 호출 한도를 초과했어요. */
             429: {
                 headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -7721,6 +12669,235 @@ export interface operations {
             /** @description 요청을 처리하는 중 오류가 발생했어요. */
             500: {
                 headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "INTERNAL_ERROR",
+                     *       "message": "요청을 처리하는 중 오류가 발생했어요.",
+                     *       "statusCode": 500
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    SubscriptionsV1Controller_resume: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description POST 요청의 중복 실행을 막는 키예요. 24시간 보관하며 본문이 다른 요청에는 같은 키를 쓸 수 없어요. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description 재개할 구독 식별자예요. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description 요청 결과를 반환해요. */
+            201: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "amount": 9900,
+                     *       "billingInterval": "monthly",
+                     *       "buyerEmail": "buyer@example.com",
+                     *       "buyerName": "홍길동",
+                     *       "cancelAtPeriodEnd": false,
+                     *       "continuableFrom": null,
+                     *       "currency": "KRW",
+                     *       "currentPeriodEnd": "2026-11-01T00:00:00.000Z",
+                     *       "currentPeriodStart": "2026-10-01T00:00:00.000Z",
+                     *       "customerId": "cus_123",
+                     *       "customerLink": "assigned",
+                     *       "customerRef": "user_123",
+                     *       "deliveredAt": null,
+                     *       "deliveryNote": null,
+                     *       "deliverySource": null,
+                     *       "endReason": null,
+                     *       "endedAt": null,
+                     *       "history": [],
+                     *       "id": "sub_123",
+                     *       "mode": "test",
+                     *       "parentSubscriptionId": null,
+                     *       "passSource": null,
+                     *       "pastDueSince": null,
+                     *       "pendingPriceChange": null,
+                     *       "planId": "plan_basic",
+                     *       "productId": "prod_123",
+                     *       "productName": "멤버십",
+                     *       "quantity": 1,
+                     *       "refundEligibleUntil": "2026-10-08T00:00:00.000Z",
+                     *       "refundTerms": {
+                     *         "dayRounding": "ceil",
+                     *         "initialFullRefundDays": 7,
+                     *         "listAmounts": null,
+                     *         "noRefundForUsedMonths": false,
+                     *         "penalty": {
+                     *           "currency": "KRW",
+                     *           "fixedAmount": 0,
+                     *           "rateBps": 0
+                     *         },
+                     *         "policyType": "within_7days",
+                     *         "renewalFullRefundDays": 0,
+                     *         "requireApproval": false,
+                     *         "restrictRepeatFullRefund": true,
+                     *         "yearlyDiscountClawback": false
+                     *       },
+                     *       "scheduledChange": null,
+                     *       "startedAt": "2026-10-01T00:00:00.000Z",
+                     *       "status": "active",
+                     *       "testRenewalOutcome": "succeed",
+                     *       "usagePeriod": {
+                     *         "end": "2026-11-01T00:00:00.000Z",
+                     *         "recordedAt": "2026-10-02T02:30:00.000Z",
+                     *         "start": "2026-10-01T00:00:00.000Z"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["V1SubscriptionResponse"];
+                };
+            };
+            /** @description 요청 값이 올바르지 않아요. */
+            400: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "VALIDATION_FAILED",
+                     *       "details": {
+                     *         "fields": [
+                     *           {
+                     *             "field": "Idempotency-Key",
+                     *             "message": "필수 값이에요."
+                     *           }
+                     *         ]
+                     *       },
+                     *       "message": "요청 필드를 확인해 주세요.",
+                     *       "statusCode": 400
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description API 키가 없거나 올바르지 않아요. */
+            401: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_INVALID",
+                     *       "message": "API 키가 없거나 올바르지 않아요.",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
+            403: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_SCOPE_MISSING",
+                     *       "details": {
+                     *         "required": [
+                     *           "subscriptions:write"
+                     *         ]
+                     *       },
+                     *       "message": "요청에 필요한 권한이 없어요.",
+                     *       "statusCode": 403
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청한 리소스를 찾을 수 없어요. */
+            404: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "SUBSCRIPTION_NOT_FOUND",
+                     *       "message": "요청한 리소스를 찾을 수 없어요.",
+                     *       "statusCode": 404
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 현재 상태에서 처리할 수 없거나 멱등키 충돌이 있어요. */
+            409: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "IDEMPOTENCY_KEY_CONFLICT",
+                     *       "message": "같은 Idempotency-Key 를 다른 요청에 사용할 수 없어요.",
+                     *       "statusCode": 409
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 호출 한도를 초과했어요. */
+            429: {
+                headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "RATE_LIMITED",
+                     *       "message": "잠시 후 다시 시도해 주세요.",
+                     *       "statusCode": 429
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청을 처리하는 중 오류가 발생했어요. */
+            500: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -8185,6 +13362,78 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["V1WebhookEnvelope_subscription_updated"];
+            };
+        };
+        responses: {
+            /** @description 이벤트를 수신했어요. */
+            "2XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "received": true
+                     *     }
+                     */
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    webhook_verification_completed: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 이벤트 ID예요. 본문 id와 같고 재시도에도 유지돼요. */
+                "webhook-id": string;
+                /** @description 서명 시각을 초 단위 문자열로 전달해요. */
+                "webhook-timestamp": string;
+                /** @description HMAC-SHA256 v1 서명 목록이에요. */
+                "webhook-signature": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V1WebhookEnvelope_verification_completed"];
+            };
+        };
+        responses: {
+            /** @description 이벤트를 수신했어요. */
+            "2XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "received": true
+                     *     }
+                     */
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    webhook_verification_failed: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 이벤트 ID예요. 본문 id와 같고 재시도에도 유지돼요. */
+                "webhook-id": string;
+                /** @description 서명 시각을 초 단위 문자열로 전달해요. */
+                "webhook-timestamp": string;
+                /** @description HMAC-SHA256 v1 서명 목록이에요. */
+                "webhook-signature": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V1WebhookEnvelope_verification_failed"];
             };
         };
         responses: {

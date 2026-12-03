@@ -10,13 +10,18 @@ const ED25519_SPKI_PREFIX = new Uint8Array([0x30, 0x2a, 0x30, 0x05, 0x06, 0x03, 
 
 /** PayriLicensing 앱 클라이언트 설정입니다. */
 export interface PayriLicensingOptions {
+  /** 라이선스를 확인할 상품 ID입니다. */
   productId: string;
-  baseUrl?: string;
-  fetch?: FetchLike;
-  timeoutMs?: number;
-  maxRetries?: number;
+  /** API 주소이며 기본값은 `DEFAULT_BASE_URL`입니다. */
+  baseUrl?: string | undefined;
+  /** 사용할 fetch 구현이며 생략하면 전역 `fetch`를 사용합니다. */
+  fetch?: FetchLike | undefined;
+  /** 요청 한 번의 제한 시간(밀리초)이며 기본값은 30000입니다. 재시도마다 따로 적용됩니다. */
+  timeoutMs?: number | undefined;
+  /** `verify()`·`deactivate()`를 다시 보내는 최대 횟수이며 기본값은 2입니다. `activate()`는 다시 보내지 않습니다. */
+  maxRetries?: number | undefined;
   /** raw 32바이트 또는 SPKI DER 공개 키의 base64 값입니다. */
-  publicKeys?: Record<string, string>;
+  publicKeys?: Record<string, string> | undefined;
 }
 
 /** 라이선스 검증 요청에서 앱이 전달하는 필드입니다. */

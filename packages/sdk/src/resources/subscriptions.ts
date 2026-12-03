@@ -39,4 +39,14 @@ export class Subscriptions {
       idempotencyKey: options?.idempotencyKey,
     });
   }
+
+  /** 셀러가 예약한 기간 종료 해지를 취소합니다. */
+  resume(id: string, options?: PostRequestOptions): Promise<Subscription> {
+    return this.http.request({
+      method: 'POST',
+      path: `/v1/subscriptions/${encodeURIComponent(id)}/resume`,
+      body: {},
+      idempotencyKey: options?.idempotencyKey,
+    });
+  }
 }

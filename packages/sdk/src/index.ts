@@ -10,8 +10,12 @@ export type {
 
 export { Products } from './resources/products.js';
 export { Checkout, CheckoutSessions } from './resources/checkout.js';
+export { Customers } from './resources/customers.js';
+export { Credits, CreditBalances, CreditDebits, CreditGrants, CreditFreeDeductions, CreditLedger } from './resources/credits.js';
 export { Orders } from './resources/orders.js';
 export { Subscriptions } from './resources/subscriptions.js';
+export { IdentityVerifications } from './resources/identity-verifications.js';
+export { PhoneVerifications } from './resources/phone-verifications.js';
 export { PortalSessions } from './resources/portal-sessions.js';
 export { RefundRequests } from './resources/refund-requests.js';
 export { Licenses } from './resources/licenses.js';
@@ -33,6 +37,14 @@ export type {
   ValidationErrorField,
   ValidationErrorDetails,
   ScopeMissingErrorDetails,
+  PayriErrorDetailsByCode,
+  CreditInsufficientErrorDetails,
+  CreditDebitDuplicateReferenceErrorDetails,
+  CreditLimitExceededErrorDetails,
+  CreditRefundAmountMismatchErrorDetails,
+  CreditPricingInvalidErrorDetails,
+  CreditDebitInvalidErrorDetails,
+  CreditFreeInsufficientErrorDetails,
   WebhookVerificationFailureReason,
   PayriLicenseSignatureFailureReason,
 } from './errors.js';

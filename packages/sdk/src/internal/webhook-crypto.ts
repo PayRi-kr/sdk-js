@@ -15,6 +15,9 @@ function getSubtle(): SubtleCrypto {
 
 /** 시크릿(base64 문자열, `whsec_` 접두사 허용 또는 raw bytes)으로부터 HMAC 키를 만든다. */
 export async function importSecret(secret: string | Uint8Array): Promise<CryptoKey> {
+  if (typeof secret !== 'string' && !(secret instanceof Uint8Array)) {
+    throw new PayriWebhookError('INVALID_SECRET');
+  }
   const cacheKey = typeof secret === 'string' ? secret : `bytes:${secret.join(',')}`;
   const cached = keyCache.get(cacheKey);
   if (cached) return cached;

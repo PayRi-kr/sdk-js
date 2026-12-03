@@ -7,6 +7,12 @@ export type Subscription = components['schemas']['V1SubscriptionResponse'];
 /** 구독 상태입니다. */
 export type SubscriptionStatus = Subscription['status'];
 
+/** 구독 전달 출처입니다. */
+export type SubscriptionDeliverySource = Subscription['deliverySource'];
+
+/** 구독의 이용 달 경계와 그 달의 이용 기록 시각입니다. */
+export type UsagePeriod = components['schemas']['V1UsagePeriod'];
+
 /** 구독 종료 사유입니다. */
 export type SubscriptionEndReason = NonNullable<Subscription['endReason']>;
 

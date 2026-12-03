@@ -1,6 +1,6 @@
 {
   "name": "@payri/sdk",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "PayRi SDK — 서버 API 클라이언트·라이선스 앱 클라이언트·웹훅 검증",
   "license": "Apache-2.0",
   "type": "module",
