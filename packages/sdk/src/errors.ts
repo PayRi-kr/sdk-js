@@ -157,6 +157,7 @@ export type PayriLicenseSignatureFailureReason =
   | 'INVALID_SIGNATURE'
   | 'INVALID_RESPONSE'
   | 'NONCE_MISMATCH'
+  | 'REQUEST_MISMATCH'
   | 'RESPONSE_EXPIRED';
 
 const LICENSE_SIGNATURE_MESSAGES: Record<PayriLicenseSignatureFailureReason, string> = {
@@ -165,6 +166,7 @@ const LICENSE_SIGNATURE_MESSAGES: Record<PayriLicenseSignatureFailureReason, str
   INVALID_SIGNATURE: '라이선스 응답 서명을 검증하지 못했습니다.',
   INVALID_RESPONSE: '라이선스 응답 형식이 올바르지 않습니다.',
   NONCE_MISMATCH: '라이선스 응답 nonce가 요청과 일치하지 않습니다.',
+  REQUEST_MISMATCH: '라이선스 응답이 요청한 동작, 상품, 키 또는 기기와 일치하지 않습니다.',
   RESPONSE_EXPIRED: '라이선스 응답 발급 시간이 허용 범위를 벗어났습니다.',
 };
 

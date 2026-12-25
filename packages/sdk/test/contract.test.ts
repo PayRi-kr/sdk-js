@@ -27,6 +27,11 @@ import {
   type RefundOrderParams,
   type CancelSubscriptionParams,
   type CreatePortalSessionParams,
+  type StartTrialParams,
+  type ProductTrial,
+  type CreditGrantReason,
+  type PortalSessionFlow,
+  type SubscriptionPassWillEndEvent,
   type EntitlementDeliverParams,
   type EntitlementDeliverySource,
   type Entitlement,
@@ -96,6 +101,7 @@ interface SpecOperation {
   operationId?: string;
   'x-payri-idempotent'?: boolean;
   'x-payri-request-example'?: RequestExample;
+  'x-payri-response-example'?: JsonRecord;
   'x-payri-scope'?: string[];
   parameters?: Array<{ in?: string; name?: string }>;
   requestBody?: {
@@ -179,16 +185,10 @@ function createFetch(calls: CapturedRequest[]): FetchLike {
       body: requestBody,
     });
 
-    const isLicenseAppCall = new URL(url).pathname.startsWith('/v1/licenses/')
-      && ['/v1/licenses/verify', '/v1/licenses/activate', '/v1/licenses/deactivate'].includes(new URL(url).pathname);
-    if (isLicenseAppCall) {
+    const path = new URL(url).pathname;
+    if (['/v1/licenses/verify', '/v1/licenses/activate', '/v1/licenses/deactivate'].includes(path)) {
       const responseBody = {
-        status: 'active',
-        expiresAt: null,
-        maxActivations: null,
-        activationCount: 0,
-        mode: 'test',
-        activation: null,
+        ...spec.paths[path]?.post?.['x-payri-response-example'],
         nonce: requestBody?.nonce,
         issuedAt: new Date().toISOString(),
       };
@@ -327,6 +327,8 @@ const sdkCalls: Record<string, SdkCall> = {
     payri.subscriptions.cancel(pathId(url), body as unknown as CancelSubscriptionParams, postOptions(idempotencyKey)),
   SubscriptionsV1Controller_resume: ({ payri, url, idempotencyKey }) =>
     payri.subscriptions.resume(pathId(url), postOptions(idempotencyKey)),
+  SubscriptionsV1Controller_startTrial: ({ payri, body, idempotencyKey }) =>
+    payri.subscriptions.startTrial(body as unknown as StartTrialParams, postOptions(idempotencyKey)),
 };
 
 function postOptions(idempotencyKey: string | undefined): { idempotencyKey: string } | undefined {
@@ -400,9 +402,9 @@ describe('OpenAPI contract', () => {
     const excludedOperationIds = Object.keys(excludedOperations).sort();
     const covered = [...sdkOperationIds, ...excludedOperationIds].sort();
 
-    expect(specOperationIds).toHaveLength(48);
-    expect(sdkOperationIds).toHaveLength(44);
-    expect(Object.keys(spec.webhooks)).toHaveLength(16);
+    expect(specOperationIds).toHaveLength(49);
+    expect(sdkOperationIds).toHaveLength(45);
+    expect(Object.keys(spec.webhooks)).toHaveLength(17);
     expect(Object.keys(spec.webhooks)).not.toContain('license.issue');
     expect(covered).toEqual(specOperationIds);
   });
@@ -477,7 +479,7 @@ describe('OpenAPI contract', () => {
       ...Object.values(spec.webhooks).flatMap((item) => item.post === undefined ? [] : [item.post]),
     ];
     const expectedScopes = [...new Set(allOperations.flatMap((operation) => operation['x-payri-scope'] ?? []))].sort();
-    expect(expectedErrorCodes).toHaveLength(117);
+    expect(expectedErrorCodes).toHaveLength(128);
     expect(typeValues(generated, 'PayriKnownErrorCode')).toEqual(expectedErrorCodes);
     expect(typeValues(generated, 'ApiKeyScope')).toEqual(expectedScopes);
   });
@@ -604,7 +606,13 @@ describe('OpenAPI contract', () => {
     const subscriptionUpdateKind: SubscriptionUpdateKind = 'quantity_changed';
     const subscriptionChangeKind: SubscriptionChangeKind = 'quantity_change_scheduled';
     const listParams = { parentSubscriptionId: 'sub_parent' } satisfies SubscriptionListParams;
-    const addonCheckoutError: PayriKnownErrorCode = 'ADDON_REQUIRES_SUBSCRIPTION';
+    const addonCheckoutErrorCodes: PayriKnownErrorCode[] = [
+      'ADDON_REQUIRES_SUBSCRIPTION',
+      'ADDON_NOT_AVAILABLE',
+      'ADDON_ALREADY_ATTACHED',
+      'ADDON_INTERVAL_UNSUPPORTED',
+      'ADDON_QUANTITY_INVALID',
+    ];
     const calls: CapturedRequest[] = [];
 
     await createPayri('https://api.example.com', calls).subscriptions.list(listParams);
@@ -617,10 +625,77 @@ describe('OpenAPI contract', () => {
     expect(change).toEqual({ kind: 'quantity_changed', quantity: 3 });
     expect(historyEntry).toEqual({ type: 'quantity_change_scheduled', quantity: 3 });
     expect(webhookChange).toEqual({ kind: 'quantity_change_scheduled', quantity: 3 });
-    expect([subscriptionUpdateKind, subscriptionChangeKind, listParams.parentSubscriptionId, addonCheckoutError]).toEqual([
-      'quantity_changed', 'quantity_change_scheduled', 'sub_parent', 'ADDON_REQUIRES_SUBSCRIPTION',
+    expect([subscriptionUpdateKind, subscriptionChangeKind, listParams.parentSubscriptionId]).toEqual([
+      'quantity_changed', 'quantity_change_scheduled', 'sub_parent',
+    ]);
+    expect(addonCheckoutErrorCodes).toEqual([
+      'ADDON_REQUIRES_SUBSCRIPTION',
+      'ADDON_NOT_AVAILABLE',
+      'ADDON_ALREADY_ATTACHED',
+      'ADDON_INTERVAL_UNSUPPORTED',
+      'ADDON_QUANTITY_INVALID',
     ]);
     expect(new URL(calls[0]!.url).searchParams.get('parentSubscriptionId')).toBe('sub_parent');
+  });
+
+  it('starts a trial subscription with the generated request and idempotency key', async () => {
+    const trial: ProductTrial = { days: 7, requirement: 'none', credits: 0 };
+    const productTrialFields = {
+      trial,
+      creditWalletProductId: 'prod_credits_123',
+    } satisfies Pick<Product, 'trial' | 'creditWalletProductId'>;
+    const monthlyCredits = { monthlyCredits: 500 } satisfies Pick<PricingPlan, 'monthlyCredits'>;
+    const params = {
+      productId: 'prod_membership_123',
+      planId: 'plan_basic',
+      interval: 'monthly',
+      customerRef: 'user_123',
+      customer: { email: 'buyer@example.com', name: '홍길동' },
+      metadata: { campaign: 'fall' },
+    } satisfies StartTrialParams;
+    // @ts-expect-error 체험 시작 metadata 값은 문자열이어야 합니다.
+    const invalidTrialMetadata = { ...params, metadata: { campaign: 1 } } satisfies StartTrialParams;
+    const customerIdParams = {
+      productId: 'prod_membership_123',
+      customerId: 'cus_123',
+      customer: { email: 'buyer@example.com' },
+    } satisfies StartTrialParams;
+    // @ts-expect-error 체험 시작에는 customerId 또는 customerRef가 필요합니다.
+    const missingCustomerSelector: StartTrialParams = {
+      productId: 'prod_membership_123',
+      customer: { email: 'buyer@example.com' },
+    };
+    // @ts-expect-error customerId와 customerRef는 함께 지정할 수 없습니다.
+    const conflictingCustomerSelectors: StartTrialParams = {
+      productId: 'prod_membership_123',
+      customerId: 'cus_123',
+      customerRef: 'user_123',
+      customer: { email: 'buyer@example.com' },
+    };
+    const errorCodes: PayriKnownErrorCode[] = [
+      'NO_PLAN',
+      'PASS_CONTINUE_WINDOW_CLOSED',
+      'PASS_NOT_CONTINUABLE',
+      'PROVIDER_NO_RECURRING',
+      'TRIAL_ALREADY_USED',
+      'TRIAL_DAYS_REQUIRED',
+      'TRIAL_VERIFICATION_INVALID',
+    ];
+    const calls: CapturedRequest[] = [];
+    const payri = createPayri('https://api.example.com', calls);
+    await payri.subscriptions.startTrial(params, { idempotencyKey: 'trial-user-123' });
+
+    expect(customerIdParams.customerId).toBe('cus_123');
+    expect([productTrialFields, monthlyCredits, errorCodes.length]).toEqual([
+      { trial, creditWalletProductId: 'prod_credits_123' },
+      { monthlyCredits: 500 },
+      7,
+    ]);
+    expect(calls[0]?.url).toBe('https://api.example.com/v1/subscriptions/trials');
+    expect(calls[0]?.method).toBe('POST');
+    expect(calls[0]?.body).toEqual(params);
+    expect(calls[0]?.headers.get('Idempotency-Key')).toBe('trial-user-123');
+    void [missingCustomerSelector, conflictingCustomerSelectors, invalidTrialMetadata];
   });
 
   it('exposes the product option contract on products, checkout, orders, and entitlements', async () => {
@@ -637,6 +712,7 @@ describe('OpenAPI contract', () => {
       features: null,
       id: 'option_20gb',
       monthlyAmount: null,
+      monthlyCredits: null,
       name: '20GB',
       soldOut: false,
       stockLimit: 100,
@@ -657,6 +733,7 @@ describe('OpenAPI contract', () => {
       features: null,
       id: 'plan_yearly',
       monthlyAmount: null,
+      monthlyCredits: 100,
       name: '연간',
       soldOut: null,
       stockLimit: null,
@@ -675,11 +752,30 @@ describe('OpenAPI contract', () => {
     const calls: CapturedRequest[] = [];
     // @ts-expect-error 주기만 지정할 수는 없습니다.
     const intervalOnly = { productId: 'prod_options_123', interval: 'monthly' } satisfies CreateCheckoutSessionParams;
+    const addonCheckout = {
+      productId: 'prod_addon_123',
+      subscriptionId: 'sub_123',
+      quantity: 2,
+    } satisfies CreateCheckoutSessionParams;
+    // @ts-expect-error 추가 상품 체크아웃에는 요금제를 지정할 수 없습니다.
+    const addonWithPlan = { productId: 'prod_addon_123', subscriptionId: 'sub_123', planId: 'plan_basic' } satisfies CreateCheckoutSessionParams;
+    // @ts-expect-error 추가 상품 체크아웃에는 쿠폰을 지정할 수 없습니다.
+    const addonWithCoupon = { productId: 'prod_addon_123', subscriptionId: 'sub_123', couponCode: 'SUMMER20' } satisfies CreateCheckoutSessionParams;
+    // @ts-expect-error 추가 상품 체크아웃에는 고객 참조를 지정할 수 없습니다.
+    const addonWithCustomerRef = { productId: 'prod_addon_123', subscriptionId: 'sub_123', customerRef: 'user_123' } satisfies CreateCheckoutSessionParams;
+    // @ts-expect-error quantity는 subscriptionId와 함께 지정해야 합니다.
+    const quantityWithoutSubscription = { productId: 'prod_addon_123', quantity: 2 } satisfies CreateCheckoutSessionParams;
     void intervalOnly;
+    void [addonCheckout, addonWithPlan, addonWithCoupon, addonWithCustomerRef, quantityWithoutSubscription];
 
     await createPayri('https://api.example.com', calls).checkout.sessions.create({
       productId: 'prod_options_123',
       planId: 'option_20gb',
+    });
+    await createPayri('https://api.example.com', calls).checkout.sessions.create({
+      productId: 'prod_addon_123',
+      subscriptionId: 'sub_123',
+      quantity: 2,
     });
 
     expect(optionPlan).toMatchObject({ id: 'option_20gb', amount: 12000, attributes: ['20GB'] });
@@ -688,6 +784,7 @@ describe('OpenAPI contract', () => {
     expect(orderFields).toEqual({ planId: 'option_20gb', planName: '20GB', billingInterval: null });
     expect(entitlementFields).toEqual({ planId: 'option_20gb' });
     expect(calls[0]?.body).toEqual({ productId: 'prod_options_123', planId: 'option_20gb' });
+    expect(calls[1]?.body).toEqual({ productId: 'prod_addon_123', subscriptionId: 'sub_123', quantity: 2 });
   });
 
   it('exposes the subscription usage period contract on entitlements, subscriptions, cancel previews, and webhooks', () => {
@@ -702,6 +799,7 @@ describe('OpenAPI contract', () => {
     const cancelPreviewFields = { usagePeriod } satisfies Pick<SubscriptionCancelPreview, 'usagePeriod'>;
     const entitlementWebhookFields = { usagePeriod: recordedPeriod } satisfies Pick<EntitlementUpdatedData, 'usagePeriod'>;
     const subscriptionWebhookFields = { usagePeriod } satisfies Pick<SubscriptionUpdatedData, 'usagePeriod'>;
+    const passWillEndHandler = (event: SubscriptionPassWillEndEvent): string => event.data.id;
     const previewReason: ImmediateSubscriptionCancelPreview['reason'] = 'usage_recorded';
     const refundTerms = { noRefundForUsedMonths: true } satisfies Pick<SubscriptionRefundTerms, 'noRefundForUsedMonths'>;
     const productRefundTerms = { noRefundForUsedMonths: false } satisfies Pick<ProductSubscriptionRefundTerms, 'noRefundForUsedMonths'>;
@@ -718,6 +816,7 @@ describe('OpenAPI contract', () => {
     expect(cancelPreviewFields.usagePeriod.recordedAt).toBeNull();
     expect(entitlementWebhookFields.usagePeriod.recordedAt).toBe('2026-11-06T02:30:00.000Z');
     expect(subscriptionWebhookFields.usagePeriod.end).toBe('2026-12-01T00:00:00.000Z');
+    expect(passWillEndHandler).toBeTypeOf('function');
     expect(previewReason).toBe('usage_recorded');
     expect([refundTerms.noRefundForUsedMonths, productRefundTerms.noRefundForUsedMonths]).toEqual([true, false]);
   });
@@ -737,11 +836,19 @@ describe('OpenAPI contract', () => {
       customerRef: 'user_123',
       trialDays: 14,
     } satisfies CreateCheckoutSessionParams;
+    const checkoutSubscriptionId: CheckoutSession['subscriptionId'] = 'sub_123';
+    const nullableCheckoutSubscriptionId: CheckoutSession['subscriptionId'] = null;
+    const checkoutQuantity: CheckoutSession['quantity'] = 2;
+    const nullableCheckoutQuantity: CheckoutSession['quantity'] = null;
+    const continuesSubscriptionId: CheckoutSession['continuesSubscriptionId'] = 'sub_123';
+    const nullableContinuesSubscriptionId: CheckoutSession['continuesSubscriptionId'] = null;
     const couponCheckout = { productId: 'prod_123', couponCode: 'SUMMER20' } satisfies CreateCheckoutSessionParams;
     const trialDaysCheckout = { productId: 'prod_123', trialDays: 14 } satisfies CreateCheckoutSessionParams;
     // @ts-expect-error trialDays와 couponCode는 함께 지정할 수 없습니다.
     const checkoutWithTrialAndCoupon = { productId: 'prod_123', trialDays: 14, couponCode: 'SUMMER20' } satisfies CreateCheckoutSessionParams;
-    void [couponCheckout, trialDaysCheckout, checkoutWithTrialAndCoupon];
+    void [couponCheckout, trialDaysCheckout, checkoutWithTrialAndCoupon,
+      checkoutSubscriptionId, nullableCheckoutSubscriptionId, checkoutQuantity, nullableCheckoutQuantity];
+    void [continuesSubscriptionId, nullableContinuesSubscriptionId];
     const refundSettledCode: OrderRefundPreviewErrorCode = 'REFUND_SETTLED';
     // @ts-expect-error 환불 미리보기 오류 코드는 명세에 정의된 값만 허용합니다.
     const invalidRefundPreviewErrorCode: OrderRefundPreviewErrorCode = 'UNKNOWN_REFUND_ERROR';
@@ -821,6 +928,7 @@ describe('OpenAPI contract', () => {
 
   it('exposes the credit contract on products, orders, refund requests, and credits', async () => {
     const deliverableType: DeliverableType = 'credit';
+    const subscriptionGrantReason: CreditGrantReason = 'subscription';
     const pricingCredits = { credits: 100 } satisfies Pick<Pricing, 'credits'>;
     const planCredits = { credits: 100 } satisfies Pick<PricingPlan, 'credits'>;
     const orderCredits = { creditQuantity: 100 } satisfies Pick<Order, 'creditQuantity'>;
@@ -871,8 +979,8 @@ describe('OpenAPI contract', () => {
     });
     await payri.credits.debits.cancel('crd_123');
 
-    expect([deliverableType, refundKind, disposition, ledgerType]).toEqual([
-      'credit', 'credit_dispute', 'restore', 'dispute_restore',
+    expect([deliverableType, subscriptionGrantReason, refundKind, disposition, ledgerType]).toEqual([
+      'credit', 'subscription', 'credit_dispute', 'restore', 'dispute_restore',
     ]);
     expect([pricingCredits.credits, planCredits.credits, orderCredits.creditQuantity]).toEqual([100, 100, 100]);
     expect(refundCredit).toEqual({ lotId: 'crl_123', usageIds: ['cru_123'], credits: 5, disposition: null, debits: [{ debitId: 'crd_123', reference: 'generation_123', credits: 5 }] });
@@ -918,9 +1026,17 @@ describe('OpenAPI contract', () => {
       subscriptionId: optionalSubscriptionId,
       buyerEmail: 'a@example.com',
     } satisfies CreatePortalSessionParams;
+    const portalFlow: PortalSessionFlow = 'continue';
+    const portalWithFlow = {
+      subscriptionId: 'sub_123',
+      flow: portalFlow,
+      returnUrl: 'https://shop.example.com/account',
+    } satisfies CreatePortalSessionParams;
     // @ts-expect-error 구독 ID 또는 구매자 이메일이 필요합니다.
     const portalWithoutSelector: CreatePortalSessionParams = { returnUrl: 'https://shop.example.com/account' };
-    void [portalWithOptionalSubscriptionId, portalWithoutSelector];
+    // @ts-expect-error flow를 지정하면 subscriptionId가 필요합니다.
+    const portalFlowWithoutSubscription: CreatePortalSessionParams = { buyerEmail: 'a@example.com', flow: 'continue' };
+    void [portalWithOptionalSubscriptionId, portalWithFlow, portalWithoutSelector, portalFlowWithoutSubscription];
     const productCustomerService: Product['linkCustomerService'] = 'course';
     const nullableDebitCustomerRef: CreditDebit['customerRef'] = null;
     const customersReadScope: ApiKeyScope = 'customers:read';

@@ -6,6 +6,7 @@ import {
   type Subscription,
   type SubscriptionCreatedEvent,
   type SubscriptionHistoryEntry,
+  type SubscriptionPassWillEndEvent,
   type SubscriptionPendingPriceChange,
   type SubscriptionUpdateKind,
   type SubscriptionUpdatedEvent,
@@ -23,6 +24,7 @@ function eventPayload(type: string = 'order.paid'): string {
     createdAt: '2026-01-01T00:00:00.000Z',
     mode: 'live',
     data: type === 'subscription.created' || type === 'subscription.updated' || type === 'subscription.payment_failed'
+      || type === 'subscription.pass_will_end'
         ? {
             id: 'sub_1',
             productId: 'prod_1',
@@ -47,7 +49,9 @@ function eventPayload(type: string = 'order.paid'): string {
             mode: 'live',
             ...(type === 'subscription.payment_failed'
               ? { attempts: 2, amount: 1000, currency: 'KRW' }
-              : {
+              : type === 'subscription.pass_will_end'
+                ? {}
+                : {
                   change: {
                     kind: type === 'subscription.created' ? 'created' : 'plan_changed',
                     from: type === 'subscription.created' ? null : { planId: 'plan_basic', billingInterval: 'monthly' },
@@ -205,6 +209,32 @@ describe('Webhooks', () => {
     } else {
       throw new Error('Expected subscription.payment_failed');
     }
+  });
+
+  it('parses subscription.pass_will_end data with a narrowed event type', async () => {
+    const payload = eventPayload('subscription.pass_will_end');
+    const headers = await signedHeaders(payload);
+    const event = await Webhooks.constructEvent({ payload, headers, secret: SECRET, nowSeconds: NOW });
+    if (event.type === 'subscription.pass_will_end') {
+      const passWillEndEvent: SubscriptionPassWillEndEvent = event;
+      expect(passWillEndEvent.data.id).toBe('sub_1');
+      expect(passWillEndEvent.data.status).toBe('active');
+    } else {
+      throw new Error('Expected subscription.pass_will_end');
+    }
+
+    const handledIds: string[] = [];
+    const result = await Webhooks.handle({
+      payload,
+      headers,
+      secret: SECRET,
+      nowSeconds: NOW,
+      onEvent: (handledEvent) => {
+        if (handledEvent.type === 'subscription.pass_will_end') handledIds.push(handledEvent.data.id);
+      },
+    });
+    expect(result.status).toBe(200);
+    expect(handledIds).toEqual(['sub_1']);
   });
 
   it('parses entitlement.updated data with a narrowed event type', async () => {

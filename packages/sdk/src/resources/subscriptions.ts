@@ -6,15 +6,26 @@ import type {
   SubscriptionCancelPreview,
   SubscriptionListParams,
   SubscriptionListResponse,
+  StartTrialParams,
 } from '../types/subscriptions.js';
 
-/** 구독 조회와 해지를 제공합니다. */
+/** 구독 조회, 체험 시작과 해지를 제공합니다. */
 export class Subscriptions {
   constructor(private readonly http: HttpClient) {}
 
   /** 구독 목록을 조회합니다. */
   list(params: SubscriptionListParams = {}): Promise<SubscriptionListResponse> {
     return this.http.request({ method: 'GET', path: '/v1/subscriptions', query: { ...params } });
+  }
+
+  /** 구독 상품의 무료 체험을 시작합니다. 요청 옵션으로 멱등성 키를 지정할 수 있습니다. */
+  startTrial(params: StartTrialParams, options?: PostRequestOptions): Promise<Subscription> {
+    return this.http.request({
+      method: 'POST',
+      path: '/v1/subscriptions/trials',
+      body: params,
+      idempotencyKey: options?.idempotencyKey,
+    });
   }
 
   /** 구독을 조회합니다. */

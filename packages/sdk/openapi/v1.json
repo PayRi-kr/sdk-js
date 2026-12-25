@@ -327,6 +327,16 @@
             "format": "email",
             "type": "string"
           },
+          "flow": {
+            "description": "포털에서 바로 열 화면이에요. subscriptionId와 함께 보내야 해요.",
+            "enum": [
+              "plan",
+              "continue",
+              "payment_method"
+            ],
+            "example": "continue",
+            "type": "string"
+          },
           "returnUrl": {
             "description": "포털에서 돌아갈 때 사용할 URL이에요. 숍에 등록한 리디렉트 호스트와 그 하위 도메인의 https URL만 받아요. test 키는 http://localhost와 http://127.0.0.1도 받아요. URL에 사용자 정보(user:pass@)를 포함할 수 없어요. URL 형식·프로토콜·사용자 정보가 잘못되면 400 CHECKOUT_URL_INVALID, 허용 호스트가 아니면 400 RETURN_URL_NOT_ALLOWED 오류가 나요.",
             "example": "https://shop.example.com/account",
@@ -761,6 +771,14 @@
               "null"
             ]
           },
+          "continuesSubscriptionId": {
+            "description": "체험 또는 쿠폰 1회권 이어가기 대상 구독 식별자예요.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "couponCode": {
             "description": "결제 화면에 미리 적용할 쿠폰 코드예요. 구매자는 다른 쿠폰으로 바꿀 수 없어요. 구독 상품에 쿠폰을 쓰면 자동 갱신 없는 1회권으로 결제돼요. trialDays와 함께 쓸 수 없어요. 세션을 만들 때와 결제할 때 쿠폰 상태·만료·사용 한도·상품 범위를 확인해요.",
             "example": null,
@@ -843,6 +861,14 @@
             "example": "prod_123",
             "type": "string"
           },
+          "quantity": {
+            "description": "추가 상품 수량이에요.",
+            "example": null,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "status": {
             "description": "결제 세션 상태예요.",
             "enum": [
@@ -852,6 +878,14 @@
             ],
             "example": "open",
             "type": "string"
+          },
+          "subscriptionId": {
+            "description": "추가 상품을 붙일 기본 구독 식별자예요.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "successUrl": {
             "description": "결제 완료 후 이동할 URL이에요.",
@@ -871,7 +905,7 @@
           },
           "url": {
             "description": "구매자가 열 결제 페이지 URL이에요.",
-            "example": "https://payri.kr/checkout/cs_123",
+            "example": "https://payri.kr/pay/link_123?session=cs_123",
             "type": "string"
           }
         },
@@ -880,6 +914,9 @@
           "mode",
           "productId",
           "trialDays",
+          "subscriptionId",
+          "continuesSubscriptionId",
+          "quantity",
           "couponCode",
           "status",
           "orderId",
@@ -958,9 +995,22 @@
             "example": "prod_123",
             "type": "string"
           },
+          "quantity": {
+            "description": "추가 상품 수량이에요. 1~999개로 설정할 수 있어요.",
+            "example": 2,
+            "maximum": 999,
+            "minimum": 1,
+            "type": "integer"
+          },
           "service": {
             "description": "외부 고객 ID의 서비스 구분자예요. customerRef와 함께 보내 주세요.",
             "example": "course",
+            "type": "string"
+          },
+          "subscriptionId": {
+            "description": "추가 상품을 붙일 기본 구독 식별자예요.",
+            "example": "sub_123",
+            "minLength": 1,
             "type": "string"
           },
           "successUrl": {
@@ -1616,12 +1666,13 @@
             "type": "string"
           },
           "reason": {
-            "description": "무료 크레딧 지급 사유예요.",
+            "description": "무료 크레딧 지급 사유예요. subscription은 구독 크레딧(셀러가 직접 지급할 수 없음)이에요.",
             "enum": [
               "promotion",
               "compensation",
               "bonus",
               "trial",
+              "subscription",
               "other"
             ],
             "example": "promotion",
@@ -2506,6 +2557,16 @@
       },
       "V1LicenseAppResponse": {
         "properties": {
+          "action": {
+            "description": "서명한 요청의 동작이에요. 호출한 경로와 대조해 주세요.",
+            "enum": [
+              "verify",
+              "activate",
+              "deactivate"
+            ],
+            "example": "verify",
+            "type": "string"
+          },
           "activation": {
             "anyOf": [
               {
@@ -2540,6 +2601,11 @@
             "example": "2026-10-15T00:01:00.000Z",
             "type": "string"
           },
+          "keyHash": {
+            "description": "요청한 키의 UTF-8 원문에 대한 SHA-256 소문자 hex와 대조해 주세요.",
+            "example": "6c4da264b754f4825e5bdebdb98f49a289a7e61129e64eee9d455f0c4e553ca2",
+            "type": "string"
+          },
           "maxActivations": {
             "description": "허용된 최대 활성화 수예요. 무제한이면 null이에요.",
             "example": null,
@@ -2562,19 +2628,28 @@
             "example": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
             "type": "string"
           },
+          "productId": {
+            "description": "요청한 상품 ID와 일치해야 해요.",
+            "example": "prod_123",
+            "type": "string"
+          },
           "status": {
-            "description": "라이선스 검증 결과예요.",
+            "description": "라이선스 검증 결과예요. 해제된 기기로 검증하면 deactivated예요.",
             "enum": [
               "active",
               "expired",
               "revoked",
-              "not_found"
+              "not_found",
+              "deactivated"
             ],
             "example": "active",
             "type": "string"
           }
         },
         "required": [
+          "action",
+          "productId",
+          "keyHash",
           "status",
           "expiresAt",
           "maxActivations",
@@ -3717,7 +3792,7 @@
           },
           "url": {
             "description": "구매자 포털에 접속할 URL이에요.",
-            "example": "https://payri.kr/portal#token=...",
+            "example": "https://payri.kr/portal/subscriptions/sub_123/continue#token=...",
             "type": "string"
           }
         },
@@ -4022,6 +4097,16 @@
               "null"
             ]
           },
+          "monthlyCredits": {
+            "description": "월마다 지급하는 크레딧 수량이에요.",
+            "example": null,
+            "maximum": 10000000,
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "name": {
             "description": "플랜 이름이에요.",
             "example": "Basic",
@@ -4077,6 +4162,7 @@
           "features",
           "monthlyAmount",
           "yearlyAmount",
+          "monthlyCredits",
           "currency",
           "tier",
           "access"
@@ -4288,6 +4374,14 @@
             "example": "2026-10-15T00:00:00.000Z",
             "type": "string"
           },
+          "creditWalletProductId": {
+            "description": "구독 크레딧을 적립할 지갑 상품 식별자예요.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "deliverable": {
             "allOf": [
               {
@@ -4426,6 +4520,22 @@
             "description": "상품 한 줄 소개예요.",
             "example": "바로 내려받는 가이드예요.",
             "type": "string"
+          },
+          "trial": {
+            "anyOf": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/V1ProductTrial"
+                  }
+                ],
+                "description": "구독 상품의 무료 체험 설정이에요."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "구독 상품의 무료 체험 설정이에요."
           }
         },
         "required": [
@@ -4437,6 +4547,8 @@
           "icon",
           "pricing",
           "addon",
+          "trial",
+          "creditWalletProductId",
           "linkId",
           "linkCustomerService",
           "deliverable",
@@ -4537,6 +4649,40 @@
           "yearlyDiscountClawback",
           "restrictRepeatFullRefund",
           "noRefundForUsedMonths"
+        ],
+        "type": "object"
+      },
+      "V1ProductTrial": {
+        "properties": {
+          "credits": {
+            "description": "무료 체험 기간에 지급하는 크레딧 수량이에요.",
+            "example": 0,
+            "maximum": 10000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "days": {
+            "description": "무료 체험 기간이에요.",
+            "example": 7,
+            "maximum": 30,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "requirement": {
+            "description": "체험 전에 필요한 인증 유형이에요.",
+            "enum": [
+              "none",
+              "phone",
+              "identity"
+            ],
+            "example": "none",
+            "type": "string"
+          }
+        },
+        "required": [
+          "days",
+          "requirement",
+          "credits"
         ],
         "type": "object"
       },
@@ -5057,6 +5203,75 @@
           "mode",
           "createdAt",
           "updatedAt"
+        ],
+        "type": "object"
+      },
+      "V1StartTrialDto": {
+        "properties": {
+          "customer": {
+            "$ref": "#/components/schemas/V1TrialCustomerDto",
+            "description": "체험 구독을 시작할 구매자 정보예요."
+          },
+          "customerId": {
+            "description": "PayRi 고객 식별자예요. customerRef와 customerId 중 하나가 필요해요.",
+            "example": "cus_123",
+            "type": "string"
+          },
+          "customerRef": {
+            "description": "고객 식별자예요. customerId와 customerRef 중 하나가 필요해요.",
+            "example": "member_123",
+            "type": "string"
+          },
+          "interval": {
+            "description": "과금 주기예요. 월 금액이 있으면 monthly, 아니면 yearly가 기본값이에요.",
+            "enum": [
+              "monthly",
+              "yearly"
+            ],
+            "example": "monthly",
+            "type": "string"
+          },
+          "metadata": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "결제 후 웹훅과 조회 응답에서 받을 문자열 메타데이터예요.",
+            "example": {
+              "campaign": "fall"
+            },
+            "type": "object"
+          },
+          "planId": {
+            "description": "구독 플랜 식별자예요.",
+            "example": "plan_basic",
+            "type": "string"
+          },
+          "productId": {
+            "description": "체험을 시작할 구독 상품 식별자예요.",
+            "example": "prod_123",
+            "type": "string"
+          },
+          "service": {
+            "description": "customerRef가 속한 셀러 서비스예요.",
+            "example": "course",
+            "type": "string"
+          },
+          "trialDays": {
+            "description": "체험 기간이에요. 생략하면 상품에 설정한 체험 기간을 사용해요.",
+            "example": 14,
+            "maximum": 30,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "verificationId": {
+            "description": "기존 API 전화번호 또는 본인확인 식별자예요.",
+            "example": "pv_123",
+            "type": "string"
+          }
+        },
+        "required": [
+          "productId",
+          "customer"
         ],
         "type": "object"
       },
@@ -5995,6 +6210,29 @@
         ],
         "type": "object"
       },
+      "V1TrialCustomerDto": {
+        "properties": {
+          "email": {
+            "description": "구매자 이메일 주소예요.",
+            "example": "buyer@example.com",
+            "type": "string"
+          },
+          "name": {
+            "description": "구매자 이름이에요.",
+            "example": "홍길동",
+            "type": "string"
+          },
+          "phone": {
+            "description": "구매자 연락처예요.",
+            "example": "01012345678",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "type": "object"
+      },
       "V1UpdateCustomerRequestDto": {
         "properties": {
           "customerRef": {
@@ -6479,6 +6717,30 @@
           }
         ],
         "title": "subscription.ended webhook data"
+      },
+      "V1WebhookData_subscription_pass_will_end": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/V1SubscriptionResponse"
+          },
+          {
+            "properties": {
+              "mode": {
+                "description": "이벤트의 결제 환경이에요.",
+                "enum": [
+                  "live",
+                  "test"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "mode"
+            ],
+            "type": "object"
+          }
+        ],
+        "title": "subscription.pass_will_end webhook data"
       },
       "V1WebhookData_subscription_payment_failed": {
         "allOf": [
@@ -7152,6 +7414,50 @@
         "title": "subscription.ended webhook envelope",
         "type": "object"
       },
+      "V1WebhookEnvelope_subscription_pass_will_end": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "description": "이벤트가 생성된 시각이에요.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/V1WebhookData_subscription_pass_will_end",
+            "description": "체험 또는 쿠폰 1회권의 종료 임박 이벤트 데이터예요."
+          },
+          "id": {
+            "description": "이벤트를 유일하게 구분해요.",
+            "example": "evt_123",
+            "type": "string"
+          },
+          "mode": {
+            "description": "이벤트의 결제 환경이에요.",
+            "enum": [
+              "live",
+              "test"
+            ],
+            "type": "string"
+          },
+          "type": {
+            "const": "subscription.pass_will_end",
+            "description": "구독한 웹훅 이벤트 이름이에요.",
+            "enum": [
+              "subscription.pass_will_end"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "createdAt",
+          "mode",
+          "data"
+        ],
+        "title": "subscription.pass_will_end webhook envelope",
+        "type": "object"
+      },
       "V1WebhookEnvelope_subscription_payment_failed": {
         "additionalProperties": false,
         "properties": {
@@ -7413,7 +7719,7 @@
   },
   "info": {
     "contact": {},
-    "description": "PayRi 외부 API의 단일 계약이에요. 모든 시각은 ISO 8601 형식이고, 금액은 통화와 함께 원 단위 정수로 전달해요.\n\n## 인증과 환경 분리\n서버용 API 키는 'Authorization: Bearer <API 키>' 헤더로 보내요. 키는 발급할 때 정한 'live' 또는 'test' 환경에 고정돼요. test 키로 만든 결제 세션은 실제 PG를 호출하지 않으며 주문, 구독, 환불, 웹훅 데이터도 live 환경과 분리해요. API 키로 접근하는 리소스는 키의 환경과 상품 범위 안에서만 보여요.\n\n## 멱등 요청\nAPI 키가 필요한 모든 POST 요청에 'Idempotency-Key' 헤더를 보내요. 서버는 키와 요청 본문을 24시간 보관해요. 같은 키와 같은 본문을 다시 보내면 저장한 응답을 돌려줘요. 같은 키로 다른 본문을 보내면 '409 IDEMPOTENCY_KEY_CONFLICT'를 돌려줘요. '400 VALIDATION_FAILED' 응답은 멱등 키에 저장하지 않고, 같은 요청을 다시 검증해요. 라이선스 앱의 verify·activate·deactivate 요청은 이 규칙에서 제외해요.\n\n## 호출 제한\nAPI 키 요청은 키별 분당 300회까지 허용해요. 라이선스 앱 API는 IP별 분당 60회, 라이선스 키별 분당 30회까지 허용해요. 10분 안에 존재하지 않는 라이선스 키를 10회 조회하면 해당 IP의 조회를 15분 동안 차단해요. 제한 응답의 'Retry-After' 헤더를 확인해요.\n\n## 웹훅 검증\n웹훅 본문은 '{ id, type, createdAt, mode, data }' 형식이에요. 'webhook-id'는 본문 'id'와 같고, 'webhook-timestamp'는 서명 시각이에요. 수신한 원문 본문으로 'webhook-id.webhook-timestamp.rawBody'를 HMAC-SHA256 서명하고 'whsec_' 시크릿으로 'webhook-signature'의 'v1' 값을 검증해요. 재시도에도 이벤트 ID는 같지만 시각과 서명은 다시 계산해요.\n\n## 라이선스 앱 응답 서명\n라이선스 앱 요청에는 hex 또는 base64 형식의 'nonce'를 보내요. 디코딩한 값은 16바이트 이상이어야 하고, 32바이트 hex 사용을 권장해요. 응답의 원문 본문은 Ed25519로 서명하며 'Payri-Signature' 헤더에 'kid'와 서명을 담아요. 앱은 응답 서명, 요청 nonce 일치, 'issuedAt'이 현재 시각에서 5분 이내인지 모두 확인해요. 서명 검증 공개키는 API 키 없이 'GET /v1/licenses/signing-keys'에서 조회해요. 공개 라이선스 검증 API의 응답은 PII와 다른 기기 정보를 포함하지 않아요.\n\n모든 API 오류는 '{ statusCode, code, message, details? }' 형식이에요. 오류 메시지는 한국어로 제공해요.",
+    "description": "PayRi 외부 API의 단일 계약이에요. 모든 시각은 ISO 8601 형식이고, 금액은 통화와 함께 원 단위 정수로 전달해요.\n\n## 인증과 환경 분리\n서버용 API 키는 'Authorization: Bearer <API 키>' 헤더로 보내요. 키는 발급할 때 정한 'live' 또는 'test' 환경에 고정돼요. test 키로 만든 결제 세션은 실제 PG를 호출하지 않으며 주문, 구독, 환불, 웹훅 데이터도 live 환경과 분리해요. API 키로 접근하는 리소스는 키의 환경과 상품 범위 안에서만 보여요.\n\n## 멱등 요청\nAPI 키가 필요한 모든 POST 요청에 'Idempotency-Key' 헤더를 보내요. 서버는 키와 요청 본문을 24시간 보관해요. 같은 키와 같은 본문을 다시 보내면 저장한 응답을 돌려줘요. 같은 키로 다른 본문을 보내면 '409 IDEMPOTENCY_KEY_CONFLICT'를 돌려줘요. '400 VALIDATION_FAILED' 응답은 멱등 키에 저장하지 않고, 같은 요청을 다시 검증해요. 라이선스 앱의 verify·activate·deactivate 요청은 이 규칙에서 제외해요.\n\n## 호출 제한\nAPI 키 요청은 키별 분당 300회까지 허용해요. 라이선스 앱 API는 IP별 분당 60회, 라이선스 키별 분당 30회까지 허용해요. 10분 안에 존재하지 않는 라이선스 키를 10회 조회하면 해당 IP의 조회를 15분 동안 차단해요. 제한 응답의 'Retry-After' 헤더를 확인해요.\n\n## 웹훅 검증\n웹훅 본문은 '{ id, type, createdAt, mode, data }' 형식이에요. 'webhook-id'는 본문 'id'와 같고, 'webhook-timestamp'는 서명 시각이에요. 수신한 원문 본문으로 'webhook-id.webhook-timestamp.rawBody'를 HMAC-SHA256 서명하고 'whsec_' 시크릿으로 'webhook-signature'의 'v1' 값을 검증해요. 재시도에도 이벤트 ID는 같지만 시각과 서명은 다시 계산해요.\n\n## 라이선스 앱 응답 서명\n라이선스 앱 요청에는 hex 또는 base64 형식의 'nonce'를 보내요. 디코딩한 값은 16바이트 이상이어야 하고, 32바이트 hex 사용을 권장해요. 응답의 원문 본문은 Ed25519로 서명하며 'Payri-Signature' 헤더에 'kid'와 서명을 담아요. 앱은 'not_found'를 포함한 모든 서명 응답에서 원문 서명을 검증해요. 'issuedAt'은 현재 시각과 앞뒤로 5분 이내여야 해요. 'nonce', 'action', 'productId'는 요청과 일치해야 하고, 'keyHash'는 요청한 키 원문을 UTF-8로 인코딩해 SHA-256으로 해시한 소문자 16진수 값과 같아야 해요. 'activationId'를 보냈고 상태가 'not_found'가 아니면 'activation.id'도 대조해요. 필요한 값이 빠지거나 다르면 응답을 거부해요. 서명 검증 공개키는 API 키 없이 'GET /v1/licenses/signing-keys'에서 조회해요. 공개 라이선스 검증 API의 응답은 PII와 다른 기기 정보를 포함하지 않아요.\n\n모든 API 오류는 '{ statusCode, code, message, details? }' 형식이에요. 오류 메시지는 한국어로 제공해요.",
     "title": "PayRi API",
     "version": "2"
   },
@@ -7422,7 +7728,7 @@
   "paths": {
     "/v1/checkout/sessions": {
       "post": {
-        "description": "상품 식별자로 test 또는 live 결제 세션을 만들어요. 옵션 상품은 판매 중 옵션이 2개 이상이면 planId가 필요하고, 하나면 생략할 때 그 옵션을 선택해요. 옵션 상품에는 interval을 보낼 수 없어요. 공개 연락처 인증이 끝나지 않은 스토어는 409 응답을 돌려줘요. Idempotency-Key는 24시간 보관해요.",
+        "description": "상품 식별자로 test 또는 live 결제 세션을 만들어요. 체험 중인 고객의 대기 1회권에는 이어가기 세션을 만들어요. 추가 상품은 subscriptionId와 quantity로 기본 구독에 연결해요. 옵션 상품은 판매 중 옵션이 2개 이상이면 planId가 필요하고, 하나면 생략할 때 그 옵션을 선택해요. 옵션 상품에는 interval을 보낼 수 없어요. 공개 연락처 인증이 끝나지 않은 스토어는 409 응답을 돌려줘요. Idempotency-Key는 24시간 보관해요.",
         "operationId": "CheckoutV1Controller_create",
         "parameters": [
           {
@@ -7441,6 +7747,14 @@
           "content": {
             "application/json": {
               "examples": {
+                "addon": {
+                  "summary": "기본 구독에 추가 상품 연결",
+                  "value": {
+                    "productId": "prod_addon_123",
+                    "quantity": 2,
+                    "subscriptionId": "sub_123"
+                  }
+                },
                 "default": {
                   "summary": "단건 결제 세션",
                   "value": {
@@ -7466,6 +7780,7 @@
               "application/json": {
                 "example": {
                   "cancelUrl": "https://shop.example.com/cancel",
+                  "continuesSubscriptionId": null,
                   "couponCode": null,
                   "createdAt": "2026-10-15T00:00:00.000Z",
                   "customer": {
@@ -7483,10 +7798,12 @@
                   "mode": "test",
                   "orderId": null,
                   "productId": "prod_123",
+                  "quantity": null,
                   "status": "open",
+                  "subscriptionId": null,
                   "successUrl": "https://shop.example.com/complete",
                   "trialDays": null,
-                  "url": "https://payri.kr/checkout/cs_123"
+                  "url": "https://payri.kr/pay/link_123?session=cs_123"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/V1CheckoutSessionResponse"
@@ -7707,7 +8024,16 @@
           "RETURN_URL_NOT_ALLOWED",
           "METADATA_INVALID",
           "SUBSCRIPTION_ALREADY_ACTIVE",
+          "PASS_CONTINUE_WINDOW_CLOSED",
+          "REFUND_IN_PROGRESS",
+          "PROVIDER_NO_RECURRING",
           "ADDON_REQUIRES_SUBSCRIPTION",
+          "SUBSCRIPTION_NOT_FOUND",
+          "ADDON_NOT_AVAILABLE",
+          "ADDON_ALREADY_ATTACHED",
+          "ADDON_QUANTITY_INVALID",
+          "ADDON_PARENT_NOT_ELIGIBLE",
+          "ADDON_INTERVAL_UNSUPPORTED",
           "PAYMENT_AMOUNT_LIMIT_EXCEEDED",
           "CREDIT_CUSTOMER_REF_REQUIRED",
           "CUSTOMER_NOT_FOUND",
@@ -7740,6 +8066,7 @@
         },
         "x-payri-response-example": {
           "cancelUrl": "https://shop.example.com/cancel",
+          "continuesSubscriptionId": null,
           "couponCode": null,
           "createdAt": "2026-10-15T00:00:00.000Z",
           "customer": {
@@ -7757,10 +8084,12 @@
           "mode": "test",
           "orderId": null,
           "productId": "prod_123",
+          "quantity": null,
           "status": "open",
+          "subscriptionId": null,
           "successUrl": "https://shop.example.com/complete",
           "trialDays": null,
-          "url": "https://payri.kr/checkout/cs_123"
+          "url": "https://payri.kr/pay/link_123?session=cs_123"
         },
         "x-payri-scope": [
           "checkout:write"
@@ -7789,6 +8118,7 @@
               "application/json": {
                 "example": {
                   "cancelUrl": "https://shop.example.com/cancel",
+                  "continuesSubscriptionId": null,
                   "couponCode": null,
                   "createdAt": "2026-10-15T00:00:00.000Z",
                   "customer": {
@@ -7806,10 +8136,12 @@
                   "mode": "test",
                   "orderId": null,
                   "productId": "prod_123",
+                  "quantity": null,
                   "status": "open",
+                  "subscriptionId": null,
                   "successUrl": "https://shop.example.com/complete",
                   "trialDays": null,
-                  "url": "https://payri.kr/checkout/cs_123"
+                  "url": "https://payri.kr/pay/link_123?session=cs_123"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/V1CheckoutSessionResponse"
@@ -7977,6 +8309,7 @@
         },
         "x-payri-response-example": {
           "cancelUrl": "https://shop.example.com/cancel",
+          "continuesSubscriptionId": null,
           "couponCode": null,
           "createdAt": "2026-10-15T00:00:00.000Z",
           "customer": {
@@ -7994,10 +8327,12 @@
           "mode": "test",
           "orderId": null,
           "productId": "prod_123",
+          "quantity": null,
           "status": "open",
+          "subscriptionId": null,
           "successUrl": "https://shop.example.com/complete",
           "trialDays": null,
-          "url": "https://payri.kr/checkout/cs_123"
+          "url": "https://payri.kr/pay/link_123?session=cs_123"
         },
         "x-payri-scope": [
           "checkout:read"
@@ -13336,6 +13671,7 @@
             "content": {
               "application/json": {
                 "example": {
+                  "action": "activate",
                   "activation": {
                     "activatedAt": "2026-10-15T00:02:00.000Z",
                     "deactivatedAt": null,
@@ -13346,9 +13682,11 @@
                   "activationCount": 1,
                   "expiresAt": null,
                   "issuedAt": "2026-10-15T00:02:30.000Z",
+                  "keyHash": "6c4da264b754f4825e5bdebdb98f49a289a7e61129e64eee9d455f0c4e553ca2",
                   "maxActivations": null,
                   "mode": "test",
                   "nonce": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                  "productId": "prod_123",
                   "status": "active"
                 },
                 "schema": {
@@ -13456,6 +13794,7 @@
           "url": "https://api.payri.kr/v1/licenses/activate"
         },
         "x-payri-response-example": {
+          "action": "activate",
           "activation": {
             "activatedAt": "2026-10-15T00:02:00.000Z",
             "deactivatedAt": null,
@@ -13466,9 +13805,11 @@
           "activationCount": 1,
           "expiresAt": null,
           "issuedAt": "2026-10-15T00:02:30.000Z",
+          "keyHash": "6c4da264b754f4825e5bdebdb98f49a289a7e61129e64eee9d455f0c4e553ca2",
           "maxActivations": null,
           "mode": "test",
           "nonce": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "productId": "prod_123",
           "status": "active"
         },
         "x-payri-scope": []
@@ -13505,6 +13846,7 @@
             "content": {
               "application/json": {
                 "example": {
+                  "action": "deactivate",
                   "activation": {
                     "activatedAt": "2026-10-15T00:02:00.000Z",
                     "deactivatedAt": "2026-10-15T00:03:00.000Z",
@@ -13515,9 +13857,11 @@
                   "activationCount": 0,
                   "expiresAt": null,
                   "issuedAt": "2026-10-15T00:03:00.000Z",
+                  "keyHash": "6c4da264b754f4825e5bdebdb98f49a289a7e61129e64eee9d455f0c4e553ca2",
                   "maxActivations": null,
                   "mode": "test",
                   "nonce": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                  "productId": "prod_123",
                   "status": "active"
                 },
                 "schema": {
@@ -13625,6 +13969,7 @@
           "url": "https://api.payri.kr/v1/licenses/deactivate"
         },
         "x-payri-response-example": {
+          "action": "deactivate",
           "activation": {
             "activatedAt": "2026-10-15T00:02:00.000Z",
             "deactivatedAt": "2026-10-15T00:03:00.000Z",
@@ -13635,9 +13980,11 @@
           "activationCount": 0,
           "expiresAt": null,
           "issuedAt": "2026-10-15T00:03:00.000Z",
+          "keyHash": "6c4da264b754f4825e5bdebdb98f49a289a7e61129e64eee9d455f0c4e553ca2",
           "maxActivations": null,
           "mode": "test",
           "nonce": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "productId": "prod_123",
           "status": "active"
         },
         "x-payri-scope": []
@@ -13750,6 +14097,7 @@
             "content": {
               "application/json": {
                 "example": {
+                  "action": "verify",
                   "activation": {
                     "activatedAt": "2026-10-15T00:02:00.000Z",
                     "deactivatedAt": null,
@@ -13760,9 +14108,11 @@
                   "activationCount": 1,
                   "expiresAt": null,
                   "issuedAt": "2026-10-15T00:02:30.000Z",
+                  "keyHash": "6c4da264b754f4825e5bdebdb98f49a289a7e61129e64eee9d455f0c4e553ca2",
                   "maxActivations": null,
                   "mode": "test",
                   "nonce": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                  "productId": "prod_123",
                   "status": "active"
                 },
                 "schema": {
@@ -13870,6 +14220,7 @@
           "url": "https://api.payri.kr/v1/licenses/verify"
         },
         "x-payri-response-example": {
+          "action": "verify",
           "activation": {
             "activatedAt": "2026-10-15T00:02:00.000Z",
             "deactivatedAt": null,
@@ -13880,9 +14231,11 @@
           "activationCount": 1,
           "expiresAt": null,
           "issuedAt": "2026-10-15T00:02:30.000Z",
+          "keyHash": "6c4da264b754f4825e5bdebdb98f49a289a7e61129e64eee9d455f0c4e553ca2",
           "maxActivations": null,
           "mode": "test",
           "nonce": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "productId": "prod_123",
           "status": "active"
         },
         "x-payri-scope": []
@@ -16490,7 +16843,7 @@
     },
     "/v1/portal-sessions": {
       "post": {
-        "description": "구독 식별자 또는 구매자 이메일로 제한된 구매자 포털 세션을 만들어요. Idempotency-Key는 24시간 보관해요.",
+        "description": "구독 식별자 또는 구매자 이메일로 제한된 구매자 포털 세션을 만들어요. flow를 지정하면 구독 화면을 바로 열어요. Idempotency-Key는 24시간 보관해요.",
         "operationId": "PortalSessionsV1Controller_create",
         "parameters": [
           {
@@ -16512,6 +16865,7 @@
                 "default": {
                   "summary": "구독 기반 포털 세션",
                   "value": {
+                    "flow": "continue",
                     "returnUrl": "https://shop.example.com/account",
                     "subscriptionId": "sub_123"
                   }
@@ -16532,7 +16886,7 @@
                   "expiresAt": "2026-10-15T01:00:00.000Z",
                   "mode": "test",
                   "token": "eyJhbGciOi...",
-                  "url": "https://payri.kr/portal#token=eyJhbGciOi..."
+                  "url": "https://payri.kr/portal/subscriptions/sub_123/continue#token=eyJhbGciOi..."
                 },
                 "schema": {
                   "$ref": "#/components/schemas/V1PortalSessionResponse"
@@ -16563,7 +16917,7 @@
                   "details": {
                     "fields": [
                       {
-                        "field": "subscriptionId",
+                        "field": "flow",
                         "message": "필수 값이에요."
                       }
                     ]
@@ -16738,6 +17092,8 @@
           "VALIDATION_FAILED",
           "BAD_REQUEST",
           "SUBSCRIPTION_NOT_FOUND",
+          "PASS_NOT_CONTINUABLE",
+          "PASS_CONTINUE_WINDOW_CLOSED",
           "CHECKOUT_URL_INVALID",
           "RETURN_URL_NOT_ALLOWED",
           "IDEMPOTENCY_KEY_CONFLICT",
@@ -16748,6 +17104,7 @@
         "x-payri-mode-isolated": true,
         "x-payri-request-example": {
           "body": {
+            "flow": "continue",
             "returnUrl": "https://shop.example.com/account",
             "subscriptionId": "sub_123"
           },
@@ -16761,7 +17118,7 @@
           "expiresAt": "2026-10-15T01:00:00.000Z",
           "mode": "test",
           "token": "eyJhbGciOi...",
-          "url": "https://payri.kr/portal#token=eyJhbGciOi..."
+          "url": "https://payri.kr/portal/subscriptions/sub_123/continue#token=eyJhbGciOi..."
         },
         "x-payri-scope": [
           "subscriptions:write"
@@ -16832,6 +17189,7 @@
                             }
                           ],
                           "createdAt": "2026-10-01T00:00:00.000Z",
+                          "creditWalletProductId": null,
                           "deliverable": {
                             "fileName": "guide.pdf",
                             "fileSize": 102400,
@@ -16881,6 +17239,7 @@
                                 "features": null,
                                 "id": "option_20gb",
                                 "monthlyAmount": null,
+                                "monthlyCredits": null,
                                 "name": "20GB",
                                 "soldOut": false,
                                 "stockLimit": 10,
@@ -16903,7 +17262,8 @@
                           "saleStartsAt": null,
                           "status": "active",
                           "stockLimit": null,
-                          "summary": "바로 내려받는 가이드예요."
+                          "summary": "바로 내려받는 가이드예요.",
+                          "trial": null
                         }
                       ],
                       "limit": 20,
@@ -16924,6 +17284,7 @@
                             }
                           ],
                           "createdAt": "2026-10-01T00:00:00.000Z",
+                          "creditWalletProductId": null,
                           "deliverable": {
                             "fileName": "guide.pdf",
                             "fileSize": 102400,
@@ -16968,7 +17329,8 @@
                           "saleStartsAt": null,
                           "status": "active",
                           "stockLimit": null,
-                          "summary": "바로 내려받는 가이드예요."
+                          "summary": "바로 내려받는 가이드예요.",
+                          "trial": null
                         }
                       ],
                       "limit": 20,
@@ -16989,6 +17351,7 @@
                             }
                           ],
                           "createdAt": "2026-10-01T00:00:00.000Z",
+                          "creditWalletProductId": "prod_credit_wallet_123",
                           "deliverable": {
                             "fileName": "guide.pdf",
                             "fileSize": 102400,
@@ -17030,6 +17393,7 @@
                                 ],
                                 "id": "plan_basic",
                                 "monthlyAmount": 9900,
+                                "monthlyCredits": 100,
                                 "name": "Basic",
                                 "soldOut": null,
                                 "stockLimit": null,
@@ -17052,7 +17416,12 @@
                           "saleStartsAt": null,
                           "status": "active",
                           "stockLimit": null,
-                          "summary": "바로 내려받는 가이드예요."
+                          "summary": "바로 내려받는 가이드예요.",
+                          "trial": {
+                            "credits": 100,
+                            "days": 7,
+                            "requirement": "phone"
+                          }
                         }
                       ],
                       "limit": 20,
@@ -17244,6 +17613,7 @@
                 }
               ],
               "createdAt": "2026-10-01T00:00:00.000Z",
+              "creditWalletProductId": null,
               "deliverable": {
                 "fileName": "guide.pdf",
                 "fileSize": 102400,
@@ -17293,6 +17663,7 @@
                     "features": null,
                     "id": "option_20gb",
                     "monthlyAmount": null,
+                    "monthlyCredits": null,
                     "name": "20GB",
                     "soldOut": false,
                     "stockLimit": 10,
@@ -17315,7 +17686,8 @@
               "saleStartsAt": null,
               "status": "active",
               "stockLimit": null,
-              "summary": "바로 내려받는 가이드예요."
+              "summary": "바로 내려받는 가이드예요.",
+              "trial": null
             }
           ],
           "limit": 20,
@@ -17359,6 +17731,7 @@
                         }
                       ],
                       "createdAt": "2026-10-01T00:00:00.000Z",
+                      "creditWalletProductId": null,
                       "deliverable": {
                         "fileName": "guide.pdf",
                         "fileSize": 102400,
@@ -17408,6 +17781,7 @@
                             "features": null,
                             "id": "option_20gb",
                             "monthlyAmount": null,
+                            "monthlyCredits": null,
                             "name": "20GB",
                             "soldOut": false,
                             "stockLimit": 10,
@@ -17430,7 +17804,8 @@
                       "saleStartsAt": null,
                       "status": "active",
                       "stockLimit": null,
-                      "summary": "바로 내려받는 가이드예요."
+                      "summary": "바로 내려받는 가이드예요.",
+                      "trial": null
                     }
                   },
                   "single": {
@@ -17444,6 +17819,7 @@
                         }
                       ],
                       "createdAt": "2026-10-01T00:00:00.000Z",
+                      "creditWalletProductId": null,
                       "deliverable": {
                         "fileName": "guide.pdf",
                         "fileSize": 102400,
@@ -17488,7 +17864,8 @@
                       "saleStartsAt": null,
                       "status": "active",
                       "stockLimit": null,
-                      "summary": "바로 내려받는 가이드예요."
+                      "summary": "바로 내려받는 가이드예요.",
+                      "trial": null
                     }
                   },
                   "subscription": {
@@ -17502,6 +17879,7 @@
                         }
                       ],
                       "createdAt": "2026-10-01T00:00:00.000Z",
+                      "creditWalletProductId": "prod_credit_wallet_123",
                       "deliverable": {
                         "fileName": "guide.pdf",
                         "fileSize": 102400,
@@ -17543,6 +17921,7 @@
                             ],
                             "id": "plan_basic",
                             "monthlyAmount": 9900,
+                            "monthlyCredits": 100,
                             "name": "Basic",
                             "soldOut": null,
                             "stockLimit": null,
@@ -17565,7 +17944,12 @@
                       "saleStartsAt": null,
                       "status": "active",
                       "stockLimit": null,
-                      "summary": "바로 내려받는 가이드예요."
+                      "summary": "바로 내려받는 가이드예요.",
+                      "trial": {
+                        "credits": 100,
+                        "days": 7,
+                        "requirement": "phone"
+                      }
                     }
                   }
                 },
@@ -17742,6 +18126,7 @@
             }
           ],
           "createdAt": "2026-10-01T00:00:00.000Z",
+          "creditWalletProductId": null,
           "deliverable": {
             "fileName": "guide.pdf",
             "fileSize": 102400,
@@ -17791,6 +18176,7 @@
                 "features": null,
                 "id": "option_20gb",
                 "monthlyAmount": null,
+                "monthlyCredits": null,
                 "name": "20GB",
                 "soldOut": false,
                 "stockLimit": 10,
@@ -17813,7 +18199,8 @@
           "saleStartsAt": null,
           "status": "active",
           "stockLimit": null,
-          "summary": "바로 내려받는 가이드예요."
+          "summary": "바로 내려받는 가이드예요.",
+          "trial": null
         },
         "x-payri-scope": [
           "products:read"
@@ -19883,6 +20270,412 @@
         ]
       }
     },
+    "/v1/subscriptions/trials": {
+      "post": {
+        "description": "등록된 구독 상품의 체험을 바로 시작해요. 주문은 0원으로 생성되고 구매자 메일은 보내지 않아요. Idempotency-Key는 24시간 보관해요.",
+        "operationId": "SubscriptionsV1Controller_startTrial",
+        "parameters": [
+          {
+            "description": "POST 요청의 중복 실행을 막는 키예요. 24시간 보관하며 본문이 다른 요청에는 같은 키를 쓸 수 없어요.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V1StartTrialDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "amount": 9900,
+                  "billingInterval": "monthly",
+                  "buyerEmail": "buyer@example.com",
+                  "buyerName": "홍길동",
+                  "cancelAtPeriodEnd": true,
+                  "continuableFrom": "2026-10-25T00:00:00.000Z",
+                  "currency": "KRW",
+                  "currentPeriodEnd": "2026-11-01T00:00:00.000Z",
+                  "currentPeriodStart": "2026-10-25T00:00:00.000Z",
+                  "customerId": "cus_123",
+                  "customerLink": "assigned",
+                  "customerRef": "user_123",
+                  "deliveredAt": null,
+                  "deliveryNote": null,
+                  "deliverySource": null,
+                  "endReason": null,
+                  "endedAt": null,
+                  "history": [],
+                  "id": "sub_123",
+                  "mode": "test",
+                  "parentSubscriptionId": null,
+                  "passSource": "trial",
+                  "pastDueSince": null,
+                  "pendingPriceChange": null,
+                  "planId": "plan_basic",
+                  "productId": "prod_123",
+                  "productName": "멤버십",
+                  "quantity": 1,
+                  "refundEligibleUntil": "2026-10-08T00:00:00.000Z",
+                  "refundTerms": {
+                    "dayRounding": "ceil",
+                    "initialFullRefundDays": 7,
+                    "listAmounts": null,
+                    "noRefundForUsedMonths": false,
+                    "penalty": {
+                      "currency": "KRW",
+                      "fixedAmount": 0,
+                      "rateBps": 0
+                    },
+                    "policyType": "within_7days",
+                    "renewalFullRefundDays": 0,
+                    "requireApproval": false,
+                    "restrictRepeatFullRefund": true,
+                    "yearlyDiscountClawback": false
+                  },
+                  "scheduledChange": {
+                    "billingInterval": null,
+                    "effectiveAt": "2026-11-01T00:00:00.000Z",
+                    "planId": null,
+                    "quantity": null,
+                    "type": "cancel"
+                  },
+                  "startedAt": "2026-10-01T00:00:00.000Z",
+                  "status": "active",
+                  "testRenewalOutcome": "succeed",
+                  "usagePeriod": {
+                    "end": "2026-11-01T00:00:00.000Z",
+                    "recordedAt": "2026-10-02T02:30:00.000Z",
+                    "start": "2026-10-01T00:00:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/V1SubscriptionResponse"
+                }
+              }
+            },
+            "description": "요청 결과를 반환해요.",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/XRateLimitLimit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/XRateLimitRemaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/XRateLimitReset"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "VALIDATION_FAILED",
+                  "details": {
+                    "fields": [
+                      {
+                        "field": "productId",
+                        "message": "필수 값이에요."
+                      }
+                    ]
+                  },
+                  "message": "요청 필드를 확인해 주세요.",
+                  "statusCode": 400
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "요청 값이 올바르지 않아요.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "API_KEY_INVALID",
+                  "message": "API 키가 없거나 올바르지 않아요.",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "API 키가 없거나 올바르지 않아요.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "API_KEY_SCOPE_MISSING",
+                  "details": {
+                    "required": [
+                      "subscriptions:write"
+                    ]
+                  },
+                  "message": "요청에 필요한 권한이 없어요.",
+                  "statusCode": 403
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "PRODUCT_NOT_FOUND",
+                  "message": "요청한 리소스를 찾을 수 없어요.",
+                  "statusCode": 404
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "요청한 리소스를 찾을 수 없어요.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "IDEMPOTENCY_KEY_CONFLICT",
+                  "message": "같은 Idempotency-Key 를 다른 요청에 사용할 수 없어요.",
+                  "statusCode": 409
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "현재 상태에서 처리할 수 없거나 멱등키 충돌이 있어요.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "잠시 후 다시 시도해 주세요.",
+                  "statusCode": 429
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "호출 한도를 초과했어요.",
+            "headers": {
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              },
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/XRateLimitLimit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/XRateLimitRemaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/XRateLimitReset"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "INTERNAL_ERROR",
+                  "message": "요청을 처리하는 중 오류가 발생했어요.",
+                  "statusCode": 500
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "요청을 처리하는 중 오류가 발생했어요.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "무료 체험 구독 시작",
+        "tags": [
+          "구독"
+        ],
+        "x-payri-error-codes": [
+          "API_KEY_INVALID",
+          "API_KEY_IP_NOT_ALLOWED",
+          "API_KEY_SCOPE_MISSING",
+          "RATE_LIMITED",
+          "VALIDATION_FAILED",
+          "METADATA_INVALID",
+          "PRODUCT_NOT_FOUND",
+          "PRODUCT_ARCHIVED",
+          "SOLD_OUT",
+          "NOT_STARTED",
+          "ENDED",
+          "TRIAL_SUBSCRIPTION_ONLY",
+          "ADDON_REQUIRES_SUBSCRIPTION",
+          "TRIAL_DAYS_REQUIRED",
+          "NO_PLAN",
+          "SUBSCRIPTION_ALREADY_ACTIVE",
+          "TRIAL_VERIFICATION_INVALID",
+          "TRIAL_ALREADY_USED",
+          "CUSTOMER_NOT_FOUND",
+          "CUSTOMER_ID_AND_REF_CONFLICT",
+          "CUSTOMER_SERVICE_REQUIRES_REF",
+          "IDEMPOTENCY_KEY_CONFLICT",
+          "IDEMPOTENCY_IN_PROGRESS",
+          "INTERNAL_ERROR"
+        ],
+        "x-payri-idempotent": true,
+        "x-payri-mode-isolated": true,
+        "x-payri-request-example": {
+          "body": {
+            "customer": {
+              "email": "buyer@example.com",
+              "name": "홍길동",
+              "phone": "01012345678"
+            },
+            "customerRef": "member_123",
+            "interval": "monthly",
+            "metadata": {
+              "campaign": "trial"
+            },
+            "planId": "plan_basic",
+            "productId": "prod_123"
+          },
+          "headers": {
+            "Authorization": "Bearer <API key>",
+            "Idempotency-Key": "trial-subscription-001"
+          },
+          "method": "POST",
+          "url": "https://api.payri.kr/v1/subscriptions/trials"
+        },
+        "x-payri-response-example": {
+          "amount": 9900,
+          "billingInterval": "monthly",
+          "buyerEmail": "buyer@example.com",
+          "buyerName": "홍길동",
+          "cancelAtPeriodEnd": true,
+          "continuableFrom": "2026-10-25T00:00:00.000Z",
+          "currency": "KRW",
+          "currentPeriodEnd": "2026-11-01T00:00:00.000Z",
+          "currentPeriodStart": "2026-10-25T00:00:00.000Z",
+          "customerId": "cus_123",
+          "customerLink": "assigned",
+          "customerRef": "user_123",
+          "deliveredAt": null,
+          "deliveryNote": null,
+          "deliverySource": null,
+          "endReason": null,
+          "endedAt": null,
+          "history": [],
+          "id": "sub_123",
+          "mode": "test",
+          "parentSubscriptionId": null,
+          "passSource": "trial",
+          "pastDueSince": null,
+          "pendingPriceChange": null,
+          "planId": "plan_basic",
+          "productId": "prod_123",
+          "productName": "멤버십",
+          "quantity": 1,
+          "refundEligibleUntil": "2026-10-08T00:00:00.000Z",
+          "refundTerms": {
+            "dayRounding": "ceil",
+            "initialFullRefundDays": 7,
+            "listAmounts": null,
+            "noRefundForUsedMonths": false,
+            "penalty": {
+              "currency": "KRW",
+              "fixedAmount": 0,
+              "rateBps": 0
+            },
+            "policyType": "within_7days",
+            "renewalFullRefundDays": 0,
+            "requireApproval": false,
+            "restrictRepeatFullRefund": true,
+            "yearlyDiscountClawback": false
+          },
+          "scheduledChange": {
+            "billingInterval": null,
+            "effectiveAt": "2026-11-01T00:00:00.000Z",
+            "planId": null,
+            "quantity": null,
+            "type": "cancel"
+          },
+          "startedAt": "2026-10-01T00:00:00.000Z",
+          "status": "active",
+          "testRenewalOutcome": "succeed",
+          "usagePeriod": {
+            "end": "2026-11-01T00:00:00.000Z",
+            "recordedAt": "2026-10-02T02:30:00.000Z",
+            "start": "2026-10-01T00:00:00.000Z"
+          }
+        },
+        "x-payri-scope": [
+          "subscriptions:write"
+        ]
+      }
+    },
     "/v1/subscriptions/{id}": {
       "get": {
         "description": "구독의 공개 상태, 청구 기간과 예약 변경 정보를 조회해요.",
@@ -20186,7 +20979,7 @@
     },
     "/v1/subscriptions/{id}/cancel": {
       "post": {
-        "description": "기간 종료 시점 또는 즉시 해지해요. timing은 필수예요. Idempotency-Key는 24시간 보관해요.",
+        "description": "기간 종료 시점 또는 즉시 해지해요. 즉시 해지로 추가 상품을 포함한 환불이 발생하면 refunds:write도 필요해요. timing은 필수예요. Idempotency-Key는 24시간 보관해요.",
         "operationId": "SubscriptionsV1Controller_cancel",
         "parameters": [
           {
@@ -23099,6 +23892,218 @@
         "x-payri-scope": []
       }
     },
+    "subscription.pass_will_end": {
+      "post": {
+        "description": "체험 또는 쿠폰 1회권이 종료되기 전에 이어가기를 안내할 시점이 되면 보내요. 본문과 data의 mode는 test 또는 live예요.",
+        "operationId": "webhook_subscription_pass_will_end",
+        "parameters": [
+          {
+            "description": "이벤트 ID예요. 본문 id와 같고 재시도에도 유지돼요.",
+            "in": "header",
+            "name": "webhook-id",
+            "required": true,
+            "schema": {
+              "example": "evt_123",
+              "type": "string"
+            }
+          },
+          {
+            "description": "서명 시각을 초 단위 문자열로 전달해요.",
+            "in": "header",
+            "name": "webhook-timestamp",
+            "required": true,
+            "schema": {
+              "example": "1792022400",
+              "type": "string"
+            }
+          },
+          {
+            "description": "HMAC-SHA256 v1 서명 목록이에요.",
+            "in": "header",
+            "name": "webhook-signature",
+            "required": true,
+            "schema": {
+              "example": "v1,base64...",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "default": {
+                  "summary": "subscription.pass_will_end 이벤트 예시",
+                  "value": {
+                    "createdAt": "2026-10-15T00:00:00.000Z",
+                    "data": {
+                      "amount": 9900,
+                      "billingInterval": "monthly",
+                      "buyerEmail": "buyer@example.com",
+                      "buyerName": "홍길동",
+                      "cancelAtPeriodEnd": true,
+                      "continuableFrom": "2026-10-25T00:00:00.000Z",
+                      "currency": "KRW",
+                      "currentPeriodEnd": "2026-11-01T00:00:00.000Z",
+                      "currentPeriodStart": "2026-10-25T00:00:00.000Z",
+                      "customerId": "cus_123",
+                      "customerLink": "assigned",
+                      "customerRef": "user_123",
+                      "deliveredAt": null,
+                      "deliveryNote": null,
+                      "deliverySource": null,
+                      "endReason": null,
+                      "endedAt": null,
+                      "history": [],
+                      "id": "sub_123",
+                      "mode": "test",
+                      "parentSubscriptionId": null,
+                      "passSource": "trial",
+                      "pastDueSince": null,
+                      "pendingPriceChange": null,
+                      "planId": "plan_basic",
+                      "productId": "prod_123",
+                      "productName": "멤버십",
+                      "quantity": 1,
+                      "refundEligibleUntil": "2026-10-08T00:00:00.000Z",
+                      "refundTerms": {
+                        "dayRounding": "ceil",
+                        "initialFullRefundDays": 7,
+                        "listAmounts": null,
+                        "noRefundForUsedMonths": false,
+                        "penalty": {
+                          "currency": "KRW",
+                          "fixedAmount": 0,
+                          "rateBps": 0
+                        },
+                        "policyType": "within_7days",
+                        "renewalFullRefundDays": 0,
+                        "requireApproval": false,
+                        "restrictRepeatFullRefund": true,
+                        "yearlyDiscountClawback": false
+                      },
+                      "scheduledChange": {
+                        "billingInterval": null,
+                        "effectiveAt": "2026-11-01T00:00:00.000Z",
+                        "planId": null,
+                        "quantity": null,
+                        "type": "cancel"
+                      },
+                      "startedAt": "2026-10-01T00:00:00.000Z",
+                      "status": "active",
+                      "testRenewalOutcome": "succeed",
+                      "usagePeriod": {
+                        "end": "2026-11-01T00:00:00.000Z",
+                        "recordedAt": "2026-10-02T02:30:00.000Z",
+                        "start": "2026-10-01T00:00:00.000Z"
+                      }
+                    },
+                    "id": "evt_123",
+                    "mode": "test",
+                    "type": "subscription.pass_will_end"
+                  }
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/V1WebhookEnvelope_subscription_pass_will_end"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "2XX": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "received": true
+                },
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "이벤트를 수신했어요."
+          }
+        },
+        "security": [],
+        "summary": "subscription.pass_will_end",
+        "x-payri-error-codes": [],
+        "x-payri-mode-isolated": true,
+        "x-payri-request-example": {
+          "createdAt": "2026-10-15T00:00:00.000Z",
+          "data": {
+            "amount": 9900,
+            "billingInterval": "monthly",
+            "buyerEmail": "buyer@example.com",
+            "buyerName": "홍길동",
+            "cancelAtPeriodEnd": true,
+            "continuableFrom": "2026-10-25T00:00:00.000Z",
+            "currency": "KRW",
+            "currentPeriodEnd": "2026-11-01T00:00:00.000Z",
+            "currentPeriodStart": "2026-10-25T00:00:00.000Z",
+            "customerId": "cus_123",
+            "customerLink": "assigned",
+            "customerRef": "user_123",
+            "deliveredAt": null,
+            "deliveryNote": null,
+            "deliverySource": null,
+            "endReason": null,
+            "endedAt": null,
+            "history": [],
+            "id": "sub_123",
+            "mode": "test",
+            "parentSubscriptionId": null,
+            "passSource": "trial",
+            "pastDueSince": null,
+            "pendingPriceChange": null,
+            "planId": "plan_basic",
+            "productId": "prod_123",
+            "productName": "멤버십",
+            "quantity": 1,
+            "refundEligibleUntil": "2026-10-08T00:00:00.000Z",
+            "refundTerms": {
+              "dayRounding": "ceil",
+              "initialFullRefundDays": 7,
+              "listAmounts": null,
+              "noRefundForUsedMonths": false,
+              "penalty": {
+                "currency": "KRW",
+                "fixedAmount": 0,
+                "rateBps": 0
+              },
+              "policyType": "within_7days",
+              "renewalFullRefundDays": 0,
+              "requireApproval": false,
+              "restrictRepeatFullRefund": true,
+              "yearlyDiscountClawback": false
+            },
+            "scheduledChange": {
+              "billingInterval": null,
+              "effectiveAt": "2026-11-01T00:00:00.000Z",
+              "planId": null,
+              "quantity": null,
+              "type": "cancel"
+            },
+            "startedAt": "2026-10-01T00:00:00.000Z",
+            "status": "active",
+            "testRenewalOutcome": "succeed",
+            "usagePeriod": {
+              "end": "2026-11-01T00:00:00.000Z",
+              "recordedAt": "2026-10-02T02:30:00.000Z",
+              "start": "2026-10-01T00:00:00.000Z"
+            }
+          },
+          "id": "evt_123",
+          "mode": "test",
+          "type": "subscription.pass_will_end"
+        },
+        "x-payri-response-example": {
+          "received": true
+        },
+        "x-payri-scope": []
+      }
+    },
     "subscription.payment_failed": {
       "post": {
         "description": "구독 갱신 결제가 실패하면 보내요. 본문과 data의 mode는 test 또는 live예요.",
@@ -23891,9 +24896,25 @@
     }
   },
   "x-payri-error-catalog": {
+    "ADDON_ALREADY_ATTACHED": {
+      "message": "요청을 현재 상태에서 처리할 수 없어요.",
+      "status": 409
+    },
+    "ADDON_INTERVAL_UNSUPPORTED": {
+      "message": "요청을 현재 상태에서 처리할 수 없어요.",
+      "status": 409
+    },
+    "ADDON_NOT_AVAILABLE": {
+      "message": "요청을 현재 상태에서 처리할 수 없어요.",
+      "status": 409
+    },
     "ADDON_PARENT_NOT_ELIGIBLE": {
       "message": "요청을 현재 상태에서 처리할 수 없어요.",
       "status": 409
+    },
+    "ADDON_QUANTITY_INVALID": {
+      "message": "요청 필드를 확인해 주세요.",
+      "status": 400
     },
     "ADDON_REQUIRES_SUBSCRIPTION": {
       "message": "요청을 현재 상태에서 처리할 수 없어요.",
@@ -24316,6 +25337,10 @@
       "message": "요청을 현재 상태에서 처리할 수 없어요.",
       "status": 409
     },
+    "NO_PLAN": {
+      "message": "요청 필드를 확인해 주세요.",
+      "status": 400
+    },
     "NO_SCHEDULED_CHANGE": {
       "message": "요청 필드를 확인해 주세요.",
       "status": 400
@@ -24325,7 +25350,15 @@
       "status": 404
     },
     "PASS_CONTINUE_REQUIRED": {
-      "message": "요청을 현재 상태에서 처리할 수 없어요.",
+      "message": "체험 이어가기를 먼저 완료해 주세요.",
+      "status": 409
+    },
+    "PASS_CONTINUE_WINDOW_CLOSED": {
+      "message": "이어가기 신청 기간이 지났어요.",
+      "status": 409
+    },
+    "PASS_NOT_CONTINUABLE": {
+      "message": "이 1회권은 지금 이어갈 수 없어요.",
       "status": 409
     },
     "PAYMENT_AMOUNT_LIMIT_EXCEEDED": {
@@ -24460,6 +25493,10 @@
       "message": "요청한 리소스를 찾을 수 없어요.",
       "status": 404
     },
+    "PROVIDER_NO_RECURRING": {
+      "message": "요청 필드를 확인해 주세요.",
+      "status": 400
+    },
     "PUBLIC_CONTACT_VERIFICATION_REQUIRED": {
       "message": "요청을 현재 상태에서 처리할 수 없어요.",
       "status": 409
@@ -24557,12 +25594,24 @@
       "message": "요청을 현재 상태에서 처리할 수 없어요.",
       "status": 409
     },
+    "TRIAL_ALREADY_USED": {
+      "message": "이미 무료 체험을 사용했어요.",
+      "status": 409
+    },
     "TRIAL_COUPON_NOT_ALLOWED": {
       "message": "무료 체험 세션에는 쿠폰을 함께 사용할 수 없어요.",
       "status": 400
     },
+    "TRIAL_DAYS_REQUIRED": {
+      "message": "체험 일수를 지정해 주세요.",
+      "status": 400
+    },
     "TRIAL_SUBSCRIPTION_ONLY": {
       "message": "요청 필드를 확인해 주세요.",
+      "status": 400
+    },
+    "TRIAL_VERIFICATION_INVALID": {
+      "message": "체험 인증 정보를 확인해 주세요.",
       "status": 400
     },
     "VALIDATION_FAILED": {

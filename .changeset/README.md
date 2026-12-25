@@ -9,10 +9,16 @@
 pnpm changeset
 ```
 
-릴리즈(빌드 후 게시):
+버전과 체인지로그 반영:
 
 ```sh
-pnpm release
+pnpm changeset version
+```
+
+게시는 `packages/sdk`에서 실행합니다:
+
+```sh
+pnpm publish
 ```
 
 > workspace 프로토콜(`workspace:^`)이 실제 버전으로 치환되도록 반드시 pnpm으로

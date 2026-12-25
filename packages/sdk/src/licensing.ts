@@ -53,38 +53,30 @@ export class PayriLicensing {
     });
   }
 
-  /** 라이선스 키를 검증하며, 없는 키는 'not_found' 상태를 반환합니다. */
+  /** 라이선스 키를 검증하며, 없는 키는 'not_found', 해제된 기기는 'deactivated' 상태를 반환합니다. */
   verify(params: VerifyLicenseParams): Promise<LicenseCheckResult> {
-    return this.call('/v1/licenses/verify', {
-      productId: this.productId,
-      key: params.key,
-      ...(params.activationId !== undefined ? { activationId: params.activationId } : {}),
-      nonce: createNonce(),
-    }, true);
+    return this.call('verify', { key: params.key, activationId: params.activationId });
   }
 
   /** 라이선스 키를 활성화하며, 없는 키는 'not_found' 상태를 반환합니다. */
   activate(params: ActivateLicenseParams): Promise<LicenseCheckResult> {
-    return this.call('/v1/licenses/activate', {
-      productId: this.productId,
-      key: params.key,
-      ...(params.label !== undefined ? { label: params.label } : {}),
-      nonce: createNonce(),
-    }, false);
+    return this.call('activate', { key: params.key, label: params.label });
   }
 
   /** 라이선스 활성화를 해제하며, 없는 키는 'not_found' 상태를 반환합니다. */
   deactivate(params: DeactivateLicenseParams): Promise<LicenseCheckResult> {
-    return this.call('/v1/licenses/deactivate', {
-      productId: this.productId,
-      key: params.key,
-      activationId: params.activationId,
-      nonce: createNonce(),
-    }, true);
+    return this.call('deactivate', { key: params.key, activationId: params.activationId });
   }
 
-  private async call(path: string, body: Record<string, string>, retryable: boolean): Promise<LicenseCheckResult> {
-    const raw = await this.http.requestRaw({ method: 'POST', path, body }, { retryable });
+  private async call(
+    action: LicenseCheckResult['action'],
+    params: { key: string; activationId?: string | undefined; label?: string | undefined },
+  ): Promise<LicenseCheckResult> {
+    const body = { productId: this.productId, ...params, nonce: createNonce() };
+    const raw = await this.http.requestRaw(
+      { method: 'POST', path: `/v1/licenses/${action}`, body },
+      { retryable: action !== 'activate' },
+    );
     const signatureHeader = raw.headers.get('Payri-Signature');
     const signature = parseSignatureHeader(signatureHeader);
     if (!signature) throw new PayriLicenseSignatureError('MISSING_SIGNATURE');
@@ -123,12 +115,29 @@ export class PayriLicensing {
     if (!Number.isFinite(issuedAt) || Math.abs(Date.now() - issuedAt) > 300_000) {
       throw new PayriLicenseSignatureError('RESPONSE_EXPIRED');
     }
+    const digest = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(body.key));
+    if (
+      parsed.action !== action
+      || parsed.productId !== body.productId
+      || parsed.keyHash !== toHex(new Uint8Array(digest))
+    ) {
+      throw new PayriLicenseSignatureError('REQUEST_MISMATCH');
+    }
+    if (
+      body.activationId !== undefined && parsed.status !== 'not_found'
+      && (!isRecord(parsed.activation) || parsed.activation.id !== body.activationId)
+    ) {
+      throw new PayriLicenseSignatureError('REQUEST_MISMATCH');
+    }
     return parsed as unknown as LicenseCheckResult;
   }
 }
 
 function createNonce(): string {
-  const bytes = globalThis.crypto.getRandomValues(new Uint8Array(32));
+  return toHex(globalThis.crypto.getRandomValues(new Uint8Array(32)));
+}
+
+function toHex(bytes: Uint8Array): string {
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 

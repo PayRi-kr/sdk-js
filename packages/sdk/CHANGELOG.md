@@ -1,5 +1,29 @@
 # @payri/sdk
 
+## 1.2.0
+
+### Minor Changes
+
+- f0b400c: 체크아웃 세션 생성 요청과 응답에 추가 상품 연결용 `subscriptionId`와 `quantity`를 추가했습니다.
+
+  추가 상품 오류 코드 `ADDON_NOT_AVAILABLE`, `ADDON_ALREADY_ATTACHED`, `ADDON_INTERVAL_UNSUPPORTED`, `ADDON_QUANTITY_INVALID`를 추가했습니다.
+
+- f0b400c: 서버에서 무료 체험 구독을 시작하는 `subscriptions.startTrial()`과 포털의 바로가기 화면 `flow` 옵션을 추가했습니다.
+
+  상품 응답의 체험·구독 크레딧 설정, 체험/쿠폰 1회권 이어가기 정보와 `subscription.pass_will_end` 웹훅 타입을 반영했습니다.
+
+  체험 시작 요청의 문자열 `metadata`와 체험·크레딧 수량의 정수 범위를 명세에 맞췄습니다.
+
+### Patch Changes
+
+- 7af4ddd: `PayriLicensing`이 서명된 응답의 `action`·`productId`·`keyHash`를 요청과 대조하고, `activationId`를 보낸 요청은 응답의 `activation.id`도 대조합니다.
+
+  값이 요청과 다르면 `PayriLicenseSignatureError`(`REQUEST_MISMATCH`)를 던지므로 다른 키나 다른 상품에 대해 서명된 응답을 받아들이지 않습니다.
+
+  `PayriLicensing`을 사용하는 앱은 이 버전 이상으로 올려 주세요.
+
+  `LicenseCheckStatus`에 해제된 기기를 검증했을 때의 상태 `deactivated`를 추가했습니다.
+
 ## 1.1.0
 
 - 서비스 이용 상품의 전달 완료와 구독의 이용 달별 이용을 기록하는 `entitlements.deliver()`를 추가했습니다.

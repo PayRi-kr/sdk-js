@@ -177,7 +177,19 @@ API 키에 `entitlements:write` 권한이 필요합니다.
 
 기본 구독에 연결된 추가 상품 구독은 `subscriptions.list({ parentSubscriptionId })`로 조회하고, 권한의 `addons`와 `quantity`로 적용된 추가 상품과 수량을 확인해 주세요.
 
-추가 상품은 구매자 포털에서만 구매하거나 수량을 변경할 수 있으며, 단독 체크아웃 세션을 만들면 `ADDON_REQUIRES_SUBSCRIPTION` 오류가 발생합니다.
+서버에서는 `checkout.sessions.create()`에 기본 구독의 `subscriptionId`와 `quantity`를 함께 지정해 추가 상품 체크아웃을 만들 수 있으며, 이때 요금제·결제 주기·체험·쿠폰·고객 필드는 보낼 수 없습니다.
+
+```ts
+await payri.checkout.sessions.create({
+  productId: 'prod_addon_123',
+  subscriptionId: 'sub_123',
+  quantity: 2,
+  successUrl: `${APP_URL}/checkout/success`,
+  cancelUrl: `${APP_URL}/checkout/cancel`,
+});
+```
+
+`subscriptionId` 없이 추가 상품 체크아웃을 만들면 `ADDON_REQUIRES_SUBSCRIPTION` 오류가 발생하며, 수량 변경은 구매자 포털에서 해 주세요.
 
 기본 구독 권한의 `addons`에는 끝난 추가 상품도 `status`와 함께 남으므로, 이용 한도를 합산할 때는 `status`가 `active`나 `past_due`인 항목의 `quantity`만 더해 주세요.
 
@@ -318,6 +330,36 @@ PayRi에 문의할 때는 `error.requestId` 값을 함께 알려 주세요.
 
 API 키에는 조회를 위한 `credits:read` 권한과 차감·취소·지급·회수를 위한 `credits:write` 권한이 필요합니다.
 
+## 체험 구독
+
+상품에 설정된 체험은 `products.retrieve()` 응답의 `trial`에서 확인할 수 있습니다. 서버에서 고객 이메일과 `customerRef` 또는 `customerId`를 지정해 체험을 시작해 주세요. `trialDays`를 직접 지정하면 1~30일 정수로 설정하고, `metadata`에는 문자열 값만 넣을 수 있습니다.
+
+```ts
+const trialSubscription = await payri.subscriptions.startTrial({
+  productId,
+  planId: 'plan_basic',
+  interval: 'monthly',
+  customerRef,
+  customer: { email: 'buyer@example.com', name: '홍길동' },
+  metadata: { campaign: 'fall' },
+}, { idempotencyKey: `trial:${customerRef}:${productId}` });
+```
+
+체험을 유료 구독으로 이어갈 때는 해당 구독으로 `continue` 포털 세션을 만들고 응답의 `url`로 이동시켜 주세요.
+
+```ts
+export async function createTrialContinuePortalUrl(trialSubscriptionId: string) {
+  const portal = await payri.portalSessions.create({
+    subscriptionId: trialSubscriptionId,
+    flow: 'continue',
+    returnUrl: `${APP_URL}/account`,
+  });
+  return portal.url;
+}
+```
+
+`flow`는 `plan`, `continue`, `payment_method` 중 하나이며, 지정할 때는 `subscriptionId`가 필요합니다. `continue`는 이어가기 가능한 체험 또는 쿠폰 1회권에서 사용할 수 있습니다.
+
 ## 구독 관리와 환불
 
 구매자가 플랜·결제 수단을 바꾸거나 해지하도록 하려면 서버에서 포털 세션을 만들고 응답의 `url`로 이동시켜 주세요.
@@ -402,6 +444,8 @@ if (shouldApprove(refundRequest)) {
 ```
 
 API 키에는 해지 미리보기에 `subscriptions:read`, 해지와 포털 세션에 `subscriptions:write`, 환불 요청 조회에 `refunds:read`, 주문 환불과 환불 요청 처리에 `refunds:write` 권한이 필요합니다.
+
+즉시 해지로 추가 상품을 포함한 환불이 발생하면 `refunds:write` 권한도 필요합니다.
 
 해지·환불 계산 규칙은 [구독 API 안내](https://docs.payri.kr/developers/rest-api/subscriptions)와 [환불 API 안내](https://docs.payri.kr/developers/rest-api/refunds), 포털은 [포털 세션 안내](https://docs.payri.kr/developers/rest-api/portal-sessions)를 참고해 주세요.
 
@@ -619,7 +663,13 @@ test 키로 발급한 라이선스는 `mode`가 `test`이므로 배포한 앱에
 
 `verify()`에 저장한 `activationId`를 함께 보내야 응답의 `activation`이 채워집니다.
 
-응답 서명 검증에 실패하면 `PayriLicenseSignatureError`가 발생하며 이때는 기능을 허용하지 마세요.
+해제된 기기의 `activationId`로 `verify()`를 호출하면 `status`가 `deactivated`이고 `activation.deactivatedAt`에 해제 시각이 담깁니다.
+
+SDK는 응답 서명과 함께 응답이 보낸 요청의 동작·상품·키·기기에 대한 것인지도 확인합니다.
+
+검증에 실패하면 `PayriLicenseSignatureError`가 발생하며 이때는 기능을 허용하지 마세요.
+
+응답이 요청과 일치하지 않으면 오류의 `reason`은 `REQUEST_MISMATCH`입니다.
 
 자세한 내용은 [라이선스 안내](https://docs.payri.kr/developers/licensing)를 참고해 주세요.
 

@@ -6,13 +6,16 @@ export type Product = components['schemas']['V1ProductResponse'];
 /** 상품의 추가 상품 설정입니다. */
 export type ProductAddon = components['schemas']['V1ProductAddon'];
 
+/** 구독 상품의 무료 체험 설정입니다. 기간은 1~30일, 크레딧은 0~10,000,000의 정수입니다. */
+export type ProductTrial = components['schemas']['V1ProductTrial'];
+
 /** 상품 가격 정보를 나타냅니다. */
 export type Pricing = Product['pricing'];
 
 /** 단건 옵션 상품의 선택 항목입니다. */
 export type ProductOptionAxis = components['schemas']['V1ProductOptionAxis'];
 
-/** 상품 요금제 또는 단건 옵션 정보를 나타냅니다. */
+/** 상품 요금제 또는 단건 옵션 정보를 나타냅니다. 월간 크레딧은 null 또는 0~10,000,000의 정수입니다. */
 export type PricingPlan = NonNullable<Pricing['plans']>[number];
 
 /** 상품 전달 정보를 나타냅니다. */

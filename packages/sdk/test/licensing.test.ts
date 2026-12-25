@@ -1,10 +1,13 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { createHash } from 'node:crypto';
+import { afterAll, beforeAll, describe, expect, expectTypeOf, it, vi } from 'vitest';
 import {
   PayriApiError,
   PayriLicenseSignatureError,
   PayriLicensing,
   PayriRateLimitError,
   type FetchLike,
+  type LicenseCheckResult,
+  type LicenseCheckStatus,
 } from '../src/index.js';
 import { LICENSE_SIGNING_KEYS } from '../src/internal/license-signing-keys.js';
 
@@ -67,15 +70,27 @@ function mockFetch(options: MockOptions = {}): { fetch: FetchLike; calls: Call[]
       body,
     };
     calls.push(call);
-    const responseBody = options.body?.(String(body.nonce), index) ?? {
+    const action = new URL(call.url).pathname.split('/').pop();
+    const issuedAt = new Date().toISOString();
+    const responseBody = {
+      action,
+      productId: body.productId,
+      keyHash: createHash('sha256').update(String(body.key), 'utf8').digest('hex'),
       status: 'active',
       expiresAt: null,
       maxActivations: 3,
-      activationCount: 1,
+      activationCount: action === 'deactivate' ? 0 : 1,
       mode: 'test',
-      activation: null,
+      activation: body.activationId === undefined ? null : {
+        id: body.activationId,
+        label: null,
+        activatedAt: issuedAt,
+        lastVerifiedAt: null,
+        deactivatedAt: action === 'deactivate' ? issuedAt : null,
+      },
       nonce: body.nonce,
-      issuedAt: new Date().toISOString(),
+      issuedAt,
+      ...options.body?.(String(body.nonce), index),
     };
     const signedText = JSON.stringify(responseBody);
     let responseText = signedText;
@@ -129,7 +144,7 @@ describe('PayriLicensing', () => {
     const first = await client.verify({ key: 'license-key' });
     const second = await client.verify({ key: 'license-key', activationId: 'act_1' });
     expect(first).toMatchObject({ status: 'active', mode: 'test', activationCount: 1 });
-    expect(second.status).toBe('active');
+    expect(second).toMatchObject({ status: 'active', activation: { id: 'act_1' } });
     const nonces = calls.map(({ body }) => String(body.nonce));
     expect(nonces[0]).not.toBe(nonces[1]);
     for (const nonce of nonces) {
@@ -142,6 +157,60 @@ describe('PayriLicensing', () => {
       'https://api.example.test/v1/licenses/verify',
       'https://api.example.test/v1/licenses/verify',
     ]);
+  });
+
+  it('checks the exact UTF-8 key without trimming or normalizing it', async () => {
+    const key = '  한글-e\u0301-KEY\t';
+    const { client } = create();
+    const result = await client.activate({ key });
+    expect(result).toMatchObject({
+      action: 'activate',
+      productId: 'prod_1',
+      keyHash: createHash('sha256').update(key, 'utf8').digest('hex'),
+    });
+    expectTypeOf<LicenseCheckResult['action']>().toEqualTypeOf<'verify' | 'activate' | 'deactivate'>();
+    expectTypeOf(result.productId).toEqualTypeOf<string>();
+    expectTypeOf(result.keyHash).toEqualTypeOf<string>();
+    expectTypeOf<LicenseCheckStatus>().toEqualTypeOf<'active' | 'expired' | 'revoked' | 'not_found' | 'deactivated'>();
+  });
+
+  it.each([
+    ['action', undefined],
+    ['action', 'activate'],
+    ['productId', undefined],
+    ['productId', 'prod_other'],
+    ['keyHash', undefined],
+    ['keyHash', createHash('sha256').update('other').digest('hex')],
+    ['keyHash', createHash('sha256').update('key').digest('hex').toUpperCase()],
+  ] as const)('rejects a signed response with %s = %s, including not_found', async (field, value) => {
+    for (const status of ['active', 'not_found']) {
+      const { client } = create({ body: () => ({ status, [field]: value }) });
+      await expect(client.verify({ key: 'key' })).rejects.toMatchObject({ reason: 'REQUEST_MISMATCH' });
+    }
+  });
+
+  it.each(['verify', 'deactivate'] as const)('requires the requested activation for %s', async (action) => {
+    for (const activation of [undefined, null, {}, { id: 'act_other' }]) {
+      const { client } = create({ body: () => ({ activation }) });
+      await expect(client[action]({ key: 'key', activationId: 'act_1' }))
+        .rejects.toMatchObject({ reason: 'REQUEST_MISMATCH' });
+    }
+  });
+
+  it('distinguishes a deactivated device on verify from the result of deactivate', async () => {
+    const params = { key: 'key', activationId: 'act_1' };
+    const released = await create().client.deactivate(params);
+    expect(released).toMatchObject({
+      action: 'deactivate', status: 'active', activation: { id: 'act_1', deactivatedAt: expect.any(String) },
+    });
+    const { client } = create({ body: () => ({
+      status: 'deactivated', activationCount: 0, activation: released.activation,
+    }) });
+    await expect(client.verify(params)).resolves.toMatchObject({
+      action: 'verify', status: 'deactivated', activation: released.activation,
+    });
+    await expect(client.verify({ ...params, activationId: 'act_other' }))
+      .rejects.toMatchObject({ reason: 'REQUEST_MISMATCH' });
   });
 
   it('verifies signatures with a base64 SPKI DER Ed25519 public key', async () => {
@@ -169,17 +238,11 @@ describe('PayriLicensing', () => {
   });
 
   it('checks nonce and issuedAt freshness after signature verification', async () => {
-    const mismatch = create({ body: (nonce) => ({
-      status: 'active', expiresAt: null, maxActivations: null, activationCount: 0,
-      mode: 'test', activation: null, nonce: `${nonce}x`, issuedAt: new Date().toISOString(),
-    }) });
+    const mismatch = create({ body: (nonce) => ({ nonce: `${nonce}x` }) });
     await expect(mismatch.client.verify({ key: 'x' })).rejects.toMatchObject({ reason: 'NONCE_MISMATCH' });
 
     for (const delta of [-6, 6]) {
-      const expired = create({ body: (nonce) => ({
-        status: 'active', expiresAt: null, maxActivations: null, activationCount: 0,
-        mode: 'test', activation: null, nonce, issuedAt: new Date(Date.now() + delta * 60_000).toISOString(),
-      }) });
+      const expired = create({ body: () => ({ issuedAt: new Date(Date.now() + delta * 60_000).toISOString() }) });
       await expect(expired.client.verify({ key: 'x' })).rejects.toMatchObject({ reason: 'RESPONSE_EXPIRED' });
     }
   });
@@ -211,13 +274,14 @@ describe('PayriLicensing', () => {
     expect(calls[0]!.body.nonce).toBe(calls[1]!.body.nonce);
   });
 
-  it('returns a signed 200 response with not_found for an unknown license key', async () => {
-    const { client, calls } = create({ body: (nonce) => ({
-      status: 'not_found', expiresAt: null, maxActivations: null, activationCount: 0,
-      mode: 'test', activation: null, nonce, issuedAt: new Date().toISOString(),
+  it.each(['verify', 'activate', 'deactivate'] as const)('accepts signed not_found without an activation for %s', async (action) => {
+    const { client, calls } = create({ body: () => ({
+      status: 'not_found', maxActivations: null, activationCount: 0, activation: null,
     }) });
-    const result = await client.verify({ key: 'missing' });
-    expect(result.status).toBe('not_found');
+    const result = action === 'activate'
+      ? await client.activate({ key: 'missing' })
+      : await client[action]({ key: 'missing', activationId: 'act_1' });
+    expect(result).toMatchObject({ action, status: 'not_found', activation: null });
     expect(calls[0]!.responseStatus).toBe(200);
     expect(result.nonce).toBe(calls[0]!.body.nonce);
     expect(calls[0]!.responseHeaders.has('Payri-Signature')).toBe(true);

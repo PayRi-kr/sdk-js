@@ -30,6 +30,9 @@ export type SubscriptionEndedData = components['schemas']['V1WebhookData_subscri
 /** 구독 결제 실패 이벤트 data입니다. */
 export type SubscriptionPaymentFailedData = components['schemas']['V1WebhookData_subscription_payment_failed'];
 
+/** 구독 1회권 종료 예정 이벤트 data입니다. */
+export type SubscriptionPassWillEndData = components['schemas']['V1WebhookData_subscription_pass_will_end'];
+
 /** 권한 변경 웹훅 data의 형태입니다. */
 export type EntitlementUpdatedData = components['schemas']['V1WebhookData_entitlement_updated'];
 
@@ -75,6 +78,9 @@ export type SubscriptionEndedEvent = components['schemas']['V1WebhookEnvelope_su
 /** 구독 결제 실패 이벤트입니다. */
 export type SubscriptionPaymentFailedEvent = components['schemas']['V1WebhookEnvelope_subscription_payment_failed'];
 
+/** 구독 1회권 종료 예정 이벤트입니다. */
+export type SubscriptionPassWillEndEvent = components['schemas']['V1WebhookEnvelope_subscription_pass_will_end'];
+
 /** 환불 요청 접수 이벤트입니다. */
 export type RefundRequestedEvent = components['schemas']['V1WebhookEnvelope_refund_requested'];
 
@@ -107,6 +113,7 @@ export type PayriWebhookEvent =
   | SubscriptionUpdatedEvent
   | SubscriptionEndedEvent
   | SubscriptionPaymentFailedEvent
+  | SubscriptionPassWillEndEvent
   | RefundRequestedEvent
   | RefundApprovedEvent
   | RefundRejectedEvent

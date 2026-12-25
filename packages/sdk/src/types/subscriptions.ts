@@ -1,5 +1,6 @@
 import type { components, operations } from '../generated/v1.js';
 import type { RefundRequest } from './refund-requests.js';
+import type { CustomerSelector } from './common.js';
 
 /** 구독 응답입니다. */
 export type Subscription = components['schemas']['V1SubscriptionResponse'];
@@ -77,3 +78,9 @@ export type SubscriptionListParams = NonNullable<operations['SubscriptionsV1Cont
 
 /** 구독 목록 응답입니다. */
 export type SubscriptionListResponse = components['schemas']['V1SubscriptionPageResponse'];
+
+/** 구독 상품의 무료 체험 시작 요청입니다. 고객 ID 또는 외부 고객 ID 중 하나를 지정하고, 체험 기간은 1~30일 정수로 입력합니다. metadata 값은 문자열이어야 합니다. */
+export type StartTrialParams = Omit<
+  components['schemas']['V1StartTrialDto'],
+  'customerId' | 'customerRef' | 'service'
+> & CustomerSelector;

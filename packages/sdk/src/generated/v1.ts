@@ -15,7 +15,7 @@ export interface paths {
         put?: never;
         /**
          * 결제 세션 생성
-         * @description 상품 식별자로 test 또는 live 결제 세션을 만들어요. 옵션 상품은 판매 중 옵션이 2개 이상이면 planId가 필요하고, 하나면 생략할 때 그 옵션을 선택해요. 옵션 상품에는 interval을 보낼 수 없어요. 공개 연락처 인증이 끝나지 않은 스토어는 409 응답을 돌려줘요. Idempotency-Key는 24시간 보관해요.
+         * @description 상품 식별자로 test 또는 live 결제 세션을 만들어요. 체험 중인 고객의 대기 1회권에는 이어가기 세션을 만들어요. 추가 상품은 subscriptionId와 quantity로 기본 구독에 연결해요. 옵션 상품은 판매 중 옵션이 2개 이상이면 planId가 필요하고, 하나면 생략할 때 그 옵션을 선택해요. 옵션 상품에는 interval을 보낼 수 없어요. 공개 연락처 인증이 끝나지 않은 스토어는 409 응답을 돌려줘요. Idempotency-Key는 24시간 보관해요.
          */
         post: operations["CheckoutV1Controller_create"];
         delete?: never;
@@ -667,7 +667,7 @@ export interface paths {
         put?: never;
         /**
          * 구매자 포털 세션 생성
-         * @description 구독 식별자 또는 구매자 이메일로 제한된 구매자 포털 세션을 만들어요. Idempotency-Key는 24시간 보관해요.
+         * @description 구독 식별자 또는 구매자 이메일로 제한된 구매자 포털 세션을 만들어요. flow를 지정하면 구독 화면을 바로 열어요. Idempotency-Key는 24시간 보관해요.
          */
         post: operations["PortalSessionsV1Controller_create"];
         delete?: never;
@@ -836,6 +836,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/subscriptions/trials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 무료 체험 구독 시작
+         * @description 등록된 구독 상품의 체험을 바로 시작해요. 주문은 0원으로 생성되고 구매자 메일은 보내지 않아요. Idempotency-Key는 24시간 보관해요.
+         */
+        post: operations["SubscriptionsV1Controller_startTrial"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/subscriptions/{id}": {
         parameters: {
             query?: never;
@@ -867,7 +887,7 @@ export interface paths {
         put?: never;
         /**
          * 구독 해지
-         * @description 기간 종료 시점 또는 즉시 해지해요. timing은 필수예요. Idempotency-Key는 24시간 보관해요.
+         * @description 기간 종료 시점 또는 즉시 해지해요. 즉시 해지로 추가 상품을 포함한 환불이 발생하면 refunds:write도 필요해요. timing은 필수예요. Idempotency-Key는 24시간 보관해요.
          */
         post: operations["SubscriptionsV1Controller_cancel"];
         delete?: never;
@@ -1138,6 +1158,26 @@ export interface webhooks {
         patch?: never;
         trace?: never;
     };
+    "subscription.pass_will_end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * subscription.pass_will_end
+         * @description 체험 또는 쿠폰 1회권이 종료되기 전에 이어가기를 안내할 시점이 되면 보내요. 본문과 data의 mode는 test 또는 live예요.
+         */
+        post: operations["webhook_subscription_pass_will_end"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "subscription.payment_failed": {
         parameters: {
             query?: never;
@@ -1382,6 +1422,12 @@ export interface components {
              */
             buyerEmail?: string;
             /**
+             * @description 포털에서 바로 열 화면이에요. subscriptionId와 함께 보내야 해요.
+             * @example continue
+             * @enum {string}
+             */
+            flow?: "plan" | "continue" | "payment_method";
+            /**
              * @description 포털에서 돌아갈 때 사용할 URL이에요. 숍에 등록한 리디렉트 호스트와 그 하위 도메인의 https URL만 받아요. test 키는 http://localhost와 http://127.0.0.1도 받아요. URL에 사용자 정보(user:pass@)를 포함할 수 없어요. URL 형식·프로토콜·사용자 정보가 잘못되면 400 CHECKOUT_URL_INVALID, 허용 호스트가 아니면 400 RETURN_URL_NOT_ALLOWED 오류가 나요.
              * @example https://shop.example.com/account
              */
@@ -1607,6 +1653,11 @@ export interface components {
              */
             cancelUrl: string | null;
             /**
+             * @description 체험 또는 쿠폰 1회권 이어가기 대상 구독 식별자예요.
+             * @example null
+             */
+            continuesSubscriptionId: string | null;
+            /**
              * @description 결제 화면에 미리 적용할 쿠폰 코드예요. 구매자는 다른 쿠폰으로 바꿀 수 없어요. 구독 상품에 쿠폰을 쓰면 자동 갱신 없는 1회권으로 결제돼요. trialDays와 함께 쓸 수 없어요. 세션을 만들 때와 결제할 때 쿠폰 상태·만료·사용 한도·상품 범위를 확인해요.
              * @example null
              */
@@ -1664,11 +1715,21 @@ export interface components {
              */
             productId: string;
             /**
+             * @description 추가 상품 수량이에요.
+             * @example null
+             */
+            quantity: number | null;
+            /**
              * @description 결제 세션 상태예요.
              * @example open
              * @enum {string}
              */
             status: "open" | "completed" | "expired";
+            /**
+             * @description 추가 상품을 붙일 기본 구독 식별자예요.
+             * @example null
+             */
+            subscriptionId: string | null;
             /**
              * @description 결제 완료 후 이동할 URL이에요.
              * @example null
@@ -1681,7 +1742,7 @@ export interface components {
             trialDays: number | null;
             /**
              * @description 구매자가 열 결제 페이지 URL이에요.
-             * @example https://payri.kr/checkout/cs_123
+             * @example https://payri.kr/pay/link_123?session=cs_123
              */
             url: string;
         };
@@ -1734,10 +1795,20 @@ export interface components {
              */
             productId: string;
             /**
+             * @description 추가 상품 수량이에요. 1~999개로 설정할 수 있어요.
+             * @example 2
+             */
+            quantity?: number;
+            /**
              * @description 외부 고객 ID의 서비스 구분자예요. customerRef와 함께 보내 주세요.
              * @example course
              */
             service?: string;
+            /**
+             * @description 추가 상품을 붙일 기본 구독 식별자예요.
+             * @example sub_123
+             */
+            subscriptionId?: string;
             /**
              * @description 결제 완료 후 구매자를 돌려보낼 URL이에요. 숍에 등록한 리디렉트 호스트와 그 하위 도메인의 https URL만 받아요. test 키는 http://localhost와 http://127.0.0.1도 받아요. URL에 사용자 정보(user:pass@)를 포함할 수 없어요. URL 형식·프로토콜·사용자 정보가 잘못되면 400 CHECKOUT_URL_INVALID, 허용 호스트가 아니면 400 RETURN_URL_NOT_ALLOWED 오류가 나요.
              * @example https://shop.example.com/complete
@@ -2158,11 +2229,11 @@ export interface components {
              */
             productId: string;
             /**
-             * @description 무료 크레딧 지급 사유예요.
+             * @description 무료 크레딧 지급 사유예요. subscription은 구독 크레딧(셀러가 직접 지급할 수 없음)이에요.
              * @example promotion
              * @enum {string}
              */
-            reason: "promotion" | "compensation" | "bonus" | "trial" | "other";
+            reason: "promotion" | "compensation" | "bonus" | "trial" | "subscription" | "other";
         };
         V1CreditLedgerPageResponse: {
             /** @description 페이지에 포함된 크레딧 원장 목록이에요. */
@@ -2671,6 +2742,12 @@ export interface components {
             lastVerifiedAt: string | null;
         };
         V1LicenseAppResponse: {
+            /**
+             * @description 서명한 요청의 동작이에요. 호출한 경로와 대조해 주세요.
+             * @example verify
+             * @enum {string}
+             */
+            action: "verify" | "activate" | "deactivate";
             /** @description 이번 요청과 연결된 활성화 정보예요. */
             activation: components["schemas"]["V1LicenseAppActivation"] | null;
             /**
@@ -2689,6 +2766,11 @@ export interface components {
              */
             issuedAt: string;
             /**
+             * @description 요청한 키의 UTF-8 원문에 대한 SHA-256 소문자 hex와 대조해 주세요.
+             * @example 6c4da264b754f4825e5bdebdb98f49a289a7e61129e64eee9d455f0c4e553ca2
+             */
+            keyHash: string;
+            /**
              * @description 허용된 최대 활성화 수예요. 무제한이면 null이에요.
              * @example null
              */
@@ -2705,11 +2787,16 @@ export interface components {
              */
             nonce: string;
             /**
-             * @description 라이선스 검증 결과예요.
+             * @description 요청한 상품 ID와 일치해야 해요.
+             * @example prod_123
+             */
+            productId: string;
+            /**
+             * @description 라이선스 검증 결과예요. 해제된 기기로 검증하면 deactivated예요.
              * @example active
              * @enum {string}
              */
-            status: "active" | "expired" | "revoked" | "not_found";
+            status: "active" | "expired" | "revoked" | "not_found" | "deactivated";
         };
         V1LicenseDeactivateRequestDto: {
             /**
@@ -3386,7 +3473,7 @@ export interface components {
             token: string;
             /**
              * @description 구매자 포털에 접속할 URL이에요.
-             * @example https://payri.kr/portal#token=...
+             * @example https://payri.kr/portal/subscriptions/sub_123/continue#token=...
              */
             url: string;
         };
@@ -3553,6 +3640,11 @@ export interface components {
              */
             monthlyAmount: number | null;
             /**
+             * @description 월마다 지급하는 크레딧 수량이에요.
+             * @example null
+             */
+            monthlyCredits: number | null;
+            /**
              * @description 플랜 이름이에요.
              * @example Basic
              */
@@ -3667,6 +3759,11 @@ export interface components {
              * @example 2026-10-15T00:00:00.000Z
              */
             createdAt: string;
+            /**
+             * @description 구독 크레딧을 적립할 지갑 상품 식별자예요.
+             * @example null
+             */
+            creditWalletProductId: string | null;
             /** @description 상품 전달 정보예요. */
             deliverable: components["schemas"]["V1ProductDeliverable"];
             /**
@@ -3760,6 +3857,8 @@ export interface components {
              * @example 바로 내려받는 가이드예요.
              */
             summary: string;
+            /** @description 구독 상품의 무료 체험 설정이에요. */
+            trial: components["schemas"]["V1ProductTrial"] | null;
         };
         V1ProductSubscriptionRefundTerms: {
             /**
@@ -3795,6 +3894,24 @@ export interface components {
              * @example false
              */
             yearlyDiscountClawback: boolean | null;
+        };
+        V1ProductTrial: {
+            /**
+             * @description 무료 체험 기간에 지급하는 크레딧 수량이에요.
+             * @example 0
+             */
+            credits: number;
+            /**
+             * @description 무료 체험 기간이에요.
+             * @example 7
+             */
+            days: number;
+            /**
+             * @description 체험 전에 필요한 인증 유형이에요.
+             * @example none
+             * @enum {string}
+             */
+            requirement: "none" | "phone" | "identity";
         };
         V1RecordDeliveryDto: {
             /**
@@ -4069,6 +4186,60 @@ export interface components {
             updatedAt: string;
             /** @description 환불 처리 전에 확인할 안내 목록이에요. */
             warnings?: components["schemas"]["V1Warning"][];
+        };
+        V1StartTrialDto: {
+            /** @description 체험 구독을 시작할 구매자 정보예요. */
+            customer: components["schemas"]["V1TrialCustomerDto"];
+            /**
+             * @description PayRi 고객 식별자예요. customerRef와 customerId 중 하나가 필요해요.
+             * @example cus_123
+             */
+            customerId?: string;
+            /**
+             * @description 고객 식별자예요. customerId와 customerRef 중 하나가 필요해요.
+             * @example member_123
+             */
+            customerRef?: string;
+            /**
+             * @description 과금 주기예요. 월 금액이 있으면 monthly, 아니면 yearly가 기본값이에요.
+             * @example monthly
+             * @enum {string}
+             */
+            interval?: "monthly" | "yearly";
+            /**
+             * @description 결제 후 웹훅과 조회 응답에서 받을 문자열 메타데이터예요.
+             * @example {
+             *       "campaign": "fall"
+             *     }
+             */
+            metadata?: {
+                [key: string]: string;
+            };
+            /**
+             * @description 구독 플랜 식별자예요.
+             * @example plan_basic
+             */
+            planId?: string;
+            /**
+             * @description 체험을 시작할 구독 상품 식별자예요.
+             * @example prod_123
+             */
+            productId: string;
+            /**
+             * @description customerRef가 속한 셀러 서비스예요.
+             * @example course
+             */
+            service?: string;
+            /**
+             * @description 체험 기간이에요. 생략하면 상품에 설정한 체험 기간을 사용해요.
+             * @example 14
+             */
+            trialDays?: number;
+            /**
+             * @description 기존 API 전화번호 또는 본인확인 식별자예요.
+             * @example pv_123
+             */
+            verificationId?: string;
         };
         V1SubscriptionChange: {
             /**
@@ -4496,6 +4667,23 @@ export interface components {
              */
             type: "downgrade" | "interval_change" | "cancel" | "quantity_change";
         };
+        V1TrialCustomerDto: {
+            /**
+             * @description 구매자 이메일 주소예요.
+             * @example buyer@example.com
+             */
+            email: string;
+            /**
+             * @description 구매자 이름이에요.
+             * @example 홍길동
+             */
+            name?: string;
+            /**
+             * @description 구매자 연락처예요.
+             * @example 01012345678
+             */
+            phone?: string;
+        };
         V1UpdateCustomerRequestDto: {
             /** @description 고객에 외부 ID가 없을 때만 새 ID를 설정해요. 설정한 ID는 바꿀 수 없어요. */
             customerRef?: string | null;
@@ -4695,6 +4883,14 @@ export interface components {
              * @example 10000
              */
             refundAmount?: number;
+        };
+        /** subscription.pass_will_end webhook data */
+        V1WebhookData_subscription_pass_will_end: components["schemas"]["V1SubscriptionResponse"] & {
+            /**
+             * @description 이벤트의 결제 환경이에요.
+             * @enum {string}
+             */
+            mode: "live" | "test";
         };
         /** subscription.payment_failed webhook data */
         V1WebhookData_subscription_payment_failed: components["schemas"]["V1SubscriptionResponse"] & {
@@ -5045,6 +5241,32 @@ export interface components {
              */
             type: "subscription.ended";
         };
+        /** subscription.pass_will_end webhook envelope */
+        V1WebhookEnvelope_subscription_pass_will_end: {
+            /**
+             * Format: date-time
+             * @description 이벤트가 생성된 시각이에요.
+             */
+            createdAt: string;
+            /** @description 체험 또는 쿠폰 1회권의 종료 임박 이벤트 데이터예요. */
+            data: components["schemas"]["V1WebhookData_subscription_pass_will_end"];
+            /**
+             * @description 이벤트를 유일하게 구분해요.
+             * @example evt_123
+             */
+            id: string;
+            /**
+             * @description 이벤트의 결제 환경이에요.
+             * @enum {string}
+             */
+            mode: "live" | "test";
+            /**
+             * @description 구독한 웹훅 이벤트 이름이에요.
+             * @constant
+             * @enum {string}
+             */
+            type: "subscription.pass_will_end";
+        };
         /** subscription.payment_failed webhook envelope */
         V1WebhookEnvelope_subscription_payment_failed: {
             /**
@@ -5242,6 +5464,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "cancelUrl": "https://shop.example.com/cancel",
+                     *       "continuesSubscriptionId": null,
                      *       "couponCode": null,
                      *       "createdAt": "2026-10-15T00:00:00.000Z",
                      *       "customer": {
@@ -5259,10 +5482,12 @@ export interface operations {
                      *       "mode": "test",
                      *       "orderId": null,
                      *       "productId": "prod_123",
+                     *       "quantity": null,
                      *       "status": "open",
+                     *       "subscriptionId": null,
                      *       "successUrl": "https://shop.example.com/complete",
                      *       "trialDays": null,
-                     *       "url": "https://payri.kr/checkout/cs_123"
+                     *       "url": "https://payri.kr/pay/link_123?session=cs_123"
                      *     }
                      */
                     "application/json": components["schemas"]["V1CheckoutSessionResponse"];
@@ -5431,6 +5656,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "cancelUrl": "https://shop.example.com/cancel",
+                     *       "continuesSubscriptionId": null,
                      *       "couponCode": null,
                      *       "createdAt": "2026-10-15T00:00:00.000Z",
                      *       "customer": {
@@ -5448,10 +5674,12 @@ export interface operations {
                      *       "mode": "test",
                      *       "orderId": null,
                      *       "productId": "prod_123",
+                     *       "quantity": null,
                      *       "status": "open",
+                     *       "subscriptionId": null,
                      *       "successUrl": "https://shop.example.com/complete",
                      *       "trialDays": null,
-                     *       "url": "https://payri.kr/checkout/cs_123"
+                     *       "url": "https://payri.kr/pay/link_123?session=cs_123"
                      *     }
                      */
                     "application/json": components["schemas"]["V1CheckoutSessionResponse"];
@@ -8715,6 +8943,7 @@ export interface operations {
                 content: {
                     /**
                      * @example {
+                     *       "action": "activate",
                      *       "activation": {
                      *         "activatedAt": "2026-10-15T00:02:00.000Z",
                      *         "deactivatedAt": null,
@@ -8725,9 +8954,11 @@ export interface operations {
                      *       "activationCount": 1,
                      *       "expiresAt": null,
                      *       "issuedAt": "2026-10-15T00:02:30.000Z",
+                     *       "keyHash": "6c4da264b754f4825e5bdebdb98f49a289a7e61129e64eee9d455f0c4e553ca2",
                      *       "maxActivations": null,
                      *       "mode": "test",
                      *       "nonce": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                     *       "productId": "prod_123",
                      *       "status": "active"
                      *     }
                      */
@@ -8811,6 +9042,7 @@ export interface operations {
                 content: {
                     /**
                      * @example {
+                     *       "action": "deactivate",
                      *       "activation": {
                      *         "activatedAt": "2026-10-15T00:02:00.000Z",
                      *         "deactivatedAt": "2026-10-15T00:03:00.000Z",
@@ -8821,9 +9053,11 @@ export interface operations {
                      *       "activationCount": 0,
                      *       "expiresAt": null,
                      *       "issuedAt": "2026-10-15T00:03:00.000Z",
+                     *       "keyHash": "6c4da264b754f4825e5bdebdb98f49a289a7e61129e64eee9d455f0c4e553ca2",
                      *       "maxActivations": null,
                      *       "mode": "test",
                      *       "nonce": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                     *       "productId": "prod_123",
                      *       "status": "active"
                      *     }
                      */
@@ -8956,6 +9190,7 @@ export interface operations {
                 content: {
                     /**
                      * @example {
+                     *       "action": "verify",
                      *       "activation": {
                      *         "activatedAt": "2026-10-15T00:02:00.000Z",
                      *         "deactivatedAt": null,
@@ -8966,9 +9201,11 @@ export interface operations {
                      *       "activationCount": 1,
                      *       "expiresAt": null,
                      *       "issuedAt": "2026-10-15T00:02:30.000Z",
+                     *       "keyHash": "6c4da264b754f4825e5bdebdb98f49a289a7e61129e64eee9d455f0c4e553ca2",
                      *       "maxActivations": null,
                      *       "mode": "test",
                      *       "nonce": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                     *       "productId": "prod_123",
                      *       "status": "active"
                      *     }
                      */
@@ -10534,7 +10771,7 @@ export interface operations {
                      *       "expiresAt": "2026-10-15T01:00:00.000Z",
                      *       "mode": "test",
                      *       "token": "eyJhbGciOi...",
-                     *       "url": "https://payri.kr/portal#token=eyJhbGciOi..."
+                     *       "url": "https://payri.kr/portal/subscriptions/sub_123/continue#token=eyJhbGciOi..."
                      *     }
                      */
                     "application/json": components["schemas"]["V1PortalSessionResponse"];
@@ -10553,7 +10790,7 @@ export interface operations {
                      *       "details": {
                      *         "fields": [
                      *           {
-                     *             "field": "subscriptionId",
+                     *             "field": "flow",
                      *             "message": "필수 값이에요."
                      *           }
                      *         ]
@@ -12104,6 +12341,237 @@ export interface operations {
             };
         };
     };
+    SubscriptionsV1Controller_startTrial: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description POST 요청의 중복 실행을 막는 키예요. 24시간 보관하며 본문이 다른 요청에는 같은 키를 쓸 수 없어요. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V1StartTrialDto"];
+            };
+        };
+        responses: {
+            /** @description 요청 결과를 반환해요. */
+            201: {
+                headers: {
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "amount": 9900,
+                     *       "billingInterval": "monthly",
+                     *       "buyerEmail": "buyer@example.com",
+                     *       "buyerName": "홍길동",
+                     *       "cancelAtPeriodEnd": true,
+                     *       "continuableFrom": "2026-10-25T00:00:00.000Z",
+                     *       "currency": "KRW",
+                     *       "currentPeriodEnd": "2026-11-01T00:00:00.000Z",
+                     *       "currentPeriodStart": "2026-10-25T00:00:00.000Z",
+                     *       "customerId": "cus_123",
+                     *       "customerLink": "assigned",
+                     *       "customerRef": "user_123",
+                     *       "deliveredAt": null,
+                     *       "deliveryNote": null,
+                     *       "deliverySource": null,
+                     *       "endReason": null,
+                     *       "endedAt": null,
+                     *       "history": [],
+                     *       "id": "sub_123",
+                     *       "mode": "test",
+                     *       "parentSubscriptionId": null,
+                     *       "passSource": "trial",
+                     *       "pastDueSince": null,
+                     *       "pendingPriceChange": null,
+                     *       "planId": "plan_basic",
+                     *       "productId": "prod_123",
+                     *       "productName": "멤버십",
+                     *       "quantity": 1,
+                     *       "refundEligibleUntil": "2026-10-08T00:00:00.000Z",
+                     *       "refundTerms": {
+                     *         "dayRounding": "ceil",
+                     *         "initialFullRefundDays": 7,
+                     *         "listAmounts": null,
+                     *         "noRefundForUsedMonths": false,
+                     *         "penalty": {
+                     *           "currency": "KRW",
+                     *           "fixedAmount": 0,
+                     *           "rateBps": 0
+                     *         },
+                     *         "policyType": "within_7days",
+                     *         "renewalFullRefundDays": 0,
+                     *         "requireApproval": false,
+                     *         "restrictRepeatFullRefund": true,
+                     *         "yearlyDiscountClawback": false
+                     *       },
+                     *       "scheduledChange": {
+                     *         "billingInterval": null,
+                     *         "effectiveAt": "2026-11-01T00:00:00.000Z",
+                     *         "planId": null,
+                     *         "quantity": null,
+                     *         "type": "cancel"
+                     *       },
+                     *       "startedAt": "2026-10-01T00:00:00.000Z",
+                     *       "status": "active",
+                     *       "testRenewalOutcome": "succeed",
+                     *       "usagePeriod": {
+                     *         "end": "2026-11-01T00:00:00.000Z",
+                     *         "recordedAt": "2026-10-02T02:30:00.000Z",
+                     *         "start": "2026-10-01T00:00:00.000Z"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["V1SubscriptionResponse"];
+                };
+            };
+            /** @description 요청 값이 올바르지 않아요. */
+            400: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "VALIDATION_FAILED",
+                     *       "details": {
+                     *         "fields": [
+                     *           {
+                     *             "field": "productId",
+                     *             "message": "필수 값이에요."
+                     *           }
+                     *         ]
+                     *       },
+                     *       "message": "요청 필드를 확인해 주세요.",
+                     *       "statusCode": 400
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description API 키가 없거나 올바르지 않아요. */
+            401: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_INVALID",
+                     *       "message": "API 키가 없거나 올바르지 않아요.",
+                     *       "statusCode": 401
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 키의 IP 주소가 허용되지 않거나 필요한 권한이 없어요. */
+            403: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "API_KEY_SCOPE_MISSING",
+                     *       "details": {
+                     *         "required": [
+                     *           "subscriptions:write"
+                     *         ]
+                     *       },
+                     *       "message": "요청에 필요한 권한이 없어요.",
+                     *       "statusCode": 403
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청한 리소스를 찾을 수 없어요. */
+            404: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "PRODUCT_NOT_FOUND",
+                     *       "message": "요청한 리소스를 찾을 수 없어요.",
+                     *       "statusCode": 404
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 현재 상태에서 처리할 수 없거나 멱등키 충돌이 있어요. */
+            409: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "IDEMPOTENCY_KEY_CONFLICT",
+                     *       "message": "같은 Idempotency-Key 를 다른 요청에 사용할 수 없어요.",
+                     *       "statusCode": 409
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 호출 한도를 초과했어요. */
+            429: {
+                headers: {
+                    "Retry-After": components["headers"]["RetryAfter"];
+                    "X-RateLimit-Limit": components["headers"]["XRateLimitLimit"];
+                    "X-RateLimit-Remaining": components["headers"]["XRateLimitRemaining"];
+                    "X-RateLimit-Reset": components["headers"]["XRateLimitReset"];
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "RATE_LIMITED",
+                     *       "message": "잠시 후 다시 시도해 주세요.",
+                     *       "statusCode": 429
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description 요청을 처리하는 중 오류가 발생했어요. */
+            500: {
+                headers: {
+                    "X-Request-Id": components["headers"]["XRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "code": "INTERNAL_ERROR",
+                     *       "message": "요청을 처리하는 중 오류가 발생했어요.",
+                     *       "statusCode": 500
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     SubscriptionsV1Controller_get: {
         parameters: {
             query?: never;
@@ -13290,6 +13758,42 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["V1WebhookEnvelope_subscription_ended"];
+            };
+        };
+        responses: {
+            /** @description 이벤트를 수신했어요. */
+            "2XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "received": true
+                     *     }
+                     */
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    webhook_subscription_pass_will_end: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 이벤트 ID예요. 본문 id와 같고 재시도에도 유지돼요. */
+                "webhook-id": string;
+                /** @description 서명 시각을 초 단위 문자열로 전달해요. */
+                "webhook-timestamp": string;
+                /** @description HMAC-SHA256 v1 서명 목록이에요. */
+                "webhook-signature": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V1WebhookEnvelope_subscription_pass_will_end"];
             };
         };
         responses: {
